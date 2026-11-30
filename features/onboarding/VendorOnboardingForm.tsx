@@ -15,7 +15,7 @@ import { CurrencyChoice } from "@/components/currency/CurrencyChoice";
 import type { SupportedCurrency } from "@/lib/currency";
 import { inferMoneyRange, vendorPriceRanges } from "@/lib/estimate-ranges";
 import { YesSelect } from "@/components/ui/YesSelect";
-import { countryOptions } from "@/lib/countries";
+import { countryOptions, resolveBusinessCountry } from "@/lib/countries";
 import { validateVendorPriceRange } from "@/lib/vendors/pricing";
 
 export type VendorOnboardingValue = {
@@ -76,16 +76,19 @@ async function removeImage(url: string) {
 export function VendorOnboardingForm({
   accountType = "Vendor",
   initialValue,
+  regionalCountry,
 }: {
   accountType?: "Vendor" | "Venue";
   initialValue?: VendorOnboardingValue;
+  regionalCountry?: string;
 }) {
   // Keep venue defaults distinct from vendor defaults because venue accounts have a separate service boundary.
   const router = useRouter();
   const { language, text } = useLanguage();
   const { currency: regionalCurrency } = useCurrency();
   const [value, setValue] = useState(() => {
-    const startingValue = initialValue ?? emptyValue;
+    const initial = initialValue ?? emptyValue;
+    const startingValue = { ...initial, ...resolveBusinessCountry(initial, regionalCountry) };
     if (accountType !== "Venue") {
       return {
         ...startingValue,
@@ -205,6 +208,10 @@ export function VendorOnboardingForm({
     const claimingExisting = Boolean(selectedBusinessProfileId);
     if (!claimingExisting && !value.services.length) {
       toast.error(text("Select at least one service."));
+      return;
+    }
+    if (!claimingExisting && !value.countryCode) {
+      toast.error(text("Select a country"));
       return;
     }
     // Reject an inverted range before sending it to the API so the user receives immediate feedback.
@@ -397,12 +404,16 @@ export function VendorOnboardingForm({
             id="vendor-service-area"
             name="serviceArea"
             onChange={(countryCode) =>
-              setValue((current) => ({ ...current, serviceArea: countryCode, countryCode }))
+              setValue((current) =>
+                current.countryCode === countryCode
+                  ? current
+                  : { ...current, serviceArea: countryCode, countryCode },
+              )
             }
             options={countryOptions(language)}
             placeholder={text("Select a country")}
             required={!selectedBusinessProfileId}
-            value={value.serviceArea || value.countryCode}
+            value={value.countryCode}
           />
         </label>
         {(claimsLoading || claimableProfiles.length > 0) && (

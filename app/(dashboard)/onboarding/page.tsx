@@ -40,12 +40,13 @@ export default async function OnboardingPage() {
       .toArray(),
   ]);
   const requestHeaders = await headers();
+  const regionalCountry =
+    requestHeaders.get("x-country-code") ??
+    detectCountry(new Request("http://localhost", { headers: requestHeaders }));
   const accountCurrency: SupportedCurrency =
     user?.currency === "ZAR" || user?.currency === "USD"
       ? user.currency
-      : currencyForCountry(
-          detectCountry(new Request("http://localhost", { headers: requestHeaders })),
-        );
+      : currencyForCountry(regionalCountry);
   if (session.user.role === "Vendor" || session.user.role === "Venue") {
     const initialVendor: VendorOnboardingValue = {
       businessName: String(vendor?.businessName ?? ""),
@@ -92,7 +93,11 @@ export default async function OnboardingPage() {
           }
           description="Add the services your business offers and the details couples can view."
         />
-        <VendorOnboardingForm accountType={session.user.role} initialValue={initialVendor} />
+        <VendorOnboardingForm
+          accountType={session.user.role}
+          initialValue={initialVendor}
+          regionalCountry={regionalCountry}
+        />
       </div>
     );
   }

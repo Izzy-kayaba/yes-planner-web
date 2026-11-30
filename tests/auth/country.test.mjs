@@ -1,7 +1,7 @@
 // Purpose: implements tests/auth/country.test.mjs for the Yes Planner web application.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { countryDisplayName, countryOptions } from "../../lib/countries.ts";
+import { countryDisplayName, countryOptions, resolveBusinessCountry } from "../../lib/countries.ts";
 import { appendCountryPath, appendZaPath, normalizeCountry } from "../../lib/country.ts";
 
 test("normalizes SA to the ISO country code ZA", () => {
@@ -41,4 +41,27 @@ test("all selectable country codes have matching names in English and French", (
       assert.equal(countryDisplayName(value, language), label, value);
     }
   }
+});
+
+test("preselected vendor countries provide both values required at save", () => {
+  assert.deepEqual(resolveBusinessCountry({ countryCode: "", serviceArea: "" }, "ZA"), {
+    countryCode: "ZA",
+    serviceArea: "ZA",
+  });
+  assert.deepEqual(resolveBusinessCountry({ countryCode: "ZA", serviceArea: "" }), {
+    countryCode: "ZA",
+    serviceArea: "ZA",
+  });
+  assert.deepEqual(resolveBusinessCountry({ countryCode: "", serviceArea: "France" }, "ZA"), {
+    countryCode: "FR",
+    serviceArea: "France",
+  });
+  assert.deepEqual(
+    resolveBusinessCountry({ countryCode: "US", serviceArea: "Portland, Oregon" }, "ZA"),
+    { countryCode: "US", serviceArea: "Portland, Oregon" },
+  );
+  assert.deepEqual(resolveBusinessCountry({ countryCode: "", serviceArea: "" }, "XX"), {
+    countryCode: "",
+    serviceArea: "",
+  });
 });

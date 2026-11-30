@@ -42,3 +42,16 @@ export function countryDisplayName(value: string, locale: string) {
   if (!code) return name;
   return countryNames[locale === "fr" ? "fr" : "en"].of(code) ?? name;
 }
+
+// A displayed country and the values sent with a business profile must agree.
+export function resolveBusinessCountry(
+  location: { countryCode: string; serviceArea: string },
+  regionalCountry = "",
+) {
+  const options = new Set<string>(getCountries());
+  const countryCode = [location.countryCode, location.serviceArea, regionalCountry]
+    .map(countryCodeFromValue)
+    .find((code) => options.has(code)) ?? "";
+  const serviceArea = location.serviceArea.trim() || countryCode;
+  return { countryCode, serviceArea };
+}
