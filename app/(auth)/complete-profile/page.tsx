@@ -8,6 +8,9 @@ import { getTextTranslator } from "@/lib/i18n-server";
 
 export default async function CompleteProfilePage() {
   const session = await requirePageRole();
+  if (session.user.role === "Vendor" && !session.user.emailVerified) {
+    redirect("/check-vendor-email");
+  }
   const text = await getTextTranslator();
   const user = await mongoDb.collection("user").findOne({ email: session.user.email });
   const requiresBusinessName =

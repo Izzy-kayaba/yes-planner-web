@@ -173,7 +173,13 @@ export function EntityDialog({
   }
 
   return (
-    <Modal open={open} title={title} description={description} onClose={onClose}>
+    <Modal
+      open={open}
+      title={title}
+      description={description}
+      onClose={onClose}
+      managesBodyScroll
+    >
       <form className="entity-dialog-form" key={formKey} onSubmit={submit} ref={formRef} noValidate>
         <div className="entity-dialog-body grid gap-4">
           {fields.map((field) => (

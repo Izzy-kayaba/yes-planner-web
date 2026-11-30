@@ -1,3 +1,4 @@
+import { nonReservedAdminAccountFilter } from "@/lib/admin/reserved-accounts";
 import { MongoServerError, ObjectId, type ClientSession } from "mongodb";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -87,7 +88,7 @@ export async function POST(request: Request) {
   const execute = async (session?: ClientSession) => {
     const user = await mongoDb
       .collection("user")
-      .findOne({ _id: new ObjectId(data.userId) }, { session });
+      .findOne({ _id: new ObjectId(data.userId), ...nonReservedAdminAccountFilter }, { session });
     const type = user?.accountType ?? user?.role;
     if (
       !user ||

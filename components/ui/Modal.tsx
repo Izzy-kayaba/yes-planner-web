@@ -11,21 +11,30 @@ export function Modal({
   description,
   children,
   onClose,
+  managesBodyScroll = false,
 }: {
   open: boolean;
   title: string;
   description?: string;
   children: ReactNode;
   onClose: () => void;
+  managesBodyScroll?: boolean;
 }) {
   const { text } = useLanguage();
   const dialogRef = useRef<HTMLElement>(null);
-  const returnFocusRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!open) return;
-    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const focusable = getFocusable(dialogRef.current);
-    focusable[0]?.focus();
+    const previousFocus = document.activeElement;
+    getFocusable(dialogRef.current)[0]?.focus({ preventScroll: true });
+    return () => {
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -48,7 +57,6 @@ export function Modal({
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       window.removeEventListener("keydown", closeOnEscape);
-      returnFocusRef.current?.focus();
     };
   }, [open, onClose]);
 
@@ -63,13 +71,13 @@ export function Modal({
       }}
     >
       <section
-        className="yes-modal-scroll flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-yes-line bg-yes-surface p-6 shadow-yes max-sm:max-h-[calc(100vh-1.5rem)] max-sm:rounded-xl max-sm:p-4"
+        className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-yes-line bg-yes-surface p-6 shadow-yes max-sm:max-h-[calc(100dvh-2rem)] max-sm:rounded-xl max-sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
         ref={dialogRef}
       >
-        <header className="mb-5 flex items-start justify-between gap-5">
+        <header className="mb-5 flex shrink-0 items-start justify-between gap-5">
           <div>
             <h2 id="modal-title" className="text-2xl">
               {text(title)}
@@ -85,7 +93,13 @@ export function Modal({
             <X size={18} />
           </button>
         </header>
-        {children}
+        {managesBodyScroll ? (
+          children
+        ) : (
+          <div className="yes-modal-scroll min-h-0 overflow-y-auto overscroll-contain p-0.5">
+            {children}
+          </div>
+        )}
       </section>
     </div>
   );

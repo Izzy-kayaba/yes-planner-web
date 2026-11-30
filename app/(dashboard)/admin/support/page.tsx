@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { AdminSupportPanel } from "@/features/admin/AdminSupportPanel";
 import { requirePlatformPagePermission } from "@/lib/auth/platform-admin";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
-import { paginatedResult, parsePagination } from "@/lib/api/pagination";
+import { ADMIN_TABLE_PAGE_SIZE, paginatedResult, parsePagination } from "@/lib/api/pagination";
 import { getTextTranslator } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,7 +16,7 @@ export default async function AdminSupportPage() {
   const authorization = await requirePlatformPagePermission("support.view");
   await ensureMongoIndexes();
   const text = await getTextTranslator();
-  const pagination = parsePagination(new URLSearchParams(), 25, 100)!;
+  const pagination = parsePagination(new URLSearchParams(), ADMIN_TABLE_PAGE_SIZE)!;
   const totalItems = await mongoDb.collection("supportRequests").countDocuments();
   const requests = await mongoDb
     .collection("supportRequests")

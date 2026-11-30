@@ -23,6 +23,7 @@ type RegistrationDependencies = {
     password: string;
     name: string;
     headers: Headers;
+    callbackURL?: string;
   }): Promise<Response>;
   updateUser(email: string, details: Omit<Registration, "email" | "password">): Promise<void>;
   provisionVendorListing?(
@@ -76,6 +77,7 @@ export function createRegistrationHandler(dependencies: RegistrationDependencies
         password: parsed.data.password,
         name: `${parsed.data.firstName} ${parsed.data.lastName}`,
         headers: request.headers,
+        ...(accountType === "Vendor" ? { callbackURL: "/check-vendor-email" } : {}),
       });
     } catch (error) {
       dependencies.reportError(error);

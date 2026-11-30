@@ -172,8 +172,6 @@ export function AdminUsersPanel({
     }
   }
 
-  const visibleUsers = preview ? users.slice(0, 4) : users;
-
   return (
     <article className="panel">
       <div className="panel-header">
@@ -201,7 +199,7 @@ export function AdminUsersPanel({
               value: accountType,
               options: [
                 { value: "all", label: text("All account types") },
-                ...["Couple", "Vendor", "Venue", "Guest", "SystemAdmin"].map((value) => ({
+                ...["Couple", "Vendor", "Venue", "Guest"].map((value) => ({
                   value,
                   label: text(value),
                 })),
@@ -226,17 +224,17 @@ export function AdminUsersPanel({
         />
       )}
       <div className="listing-table-shell">
-        {visibleUsers.length ? (
+        {users.length ? (
           preview ? (
             <div className="admin-account-preview" aria-label={text("Recent accounts")}>
-              {visibleUsers.map((user) => (
+              {users.map((user) => (
                 <div className="admin-account-preview-row" key={user.id}>
                   <span className="avatar">{getInitials(user.name)}</span>
                   <span className="admin-account-preview-copy">
                     <strong>{user.name}</strong>
                     {user.email && <small>{user.email}</small>}
                   </span>
-                  <StatusPill tone={user.role === "SystemAdmin" ? "rose" : "neutral"}>
+                  <StatusPill tone="neutral">
                     {text(user.role)}
                   </StatusPill>
                 </div>
@@ -256,7 +254,7 @@ export function AdminUsersPanel({
                 </tr>
               </thead>
               <tbody>
-                {visibleUsers.map((user) => (
+                {users.map((user) => (
                   <tr className="border-b border-yes-line last:border-0" key={user.id}>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
@@ -266,7 +264,7 @@ export function AdminUsersPanel({
                     </td>
                     <td className="px-4 py-4 text-yes-muted">{user.email}</td>
                     <td className="px-4 py-4">
-                      <StatusPill tone={user.role === "SystemAdmin" ? "rose" : "neutral"}>
+                      <StatusPill tone="neutral">
                         {user.role}
                       </StatusPill>
                     </td>
@@ -340,6 +338,8 @@ export function AdminUsersPanel({
           pageSize={pagination.pageSize}
           total={pagination.totalItems}
           onChange={(page) => void loadPage(page)}
+          disabled={loading}
+          alwaysShow
         />
       )}
       <UserManagementDialog

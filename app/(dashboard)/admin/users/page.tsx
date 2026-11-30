@@ -1,11 +1,12 @@
 // Purpose: implements app/(dashboard)/admin/users/page.tsx for the Yes Planner web application.
+import { nonReservedAdminAccountFilter } from "@/lib/admin/reserved-accounts";
 import { loadUserBusinesses } from "@/lib/admin/user-businesses";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { AdminUsersPanel } from "@/features/admin/AdminUsersPanel";
 import { requirePlatformPagePermission } from "@/lib/auth/platform-admin";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
-import { paginatedResult, parsePagination } from "@/lib/api/pagination";
+import { ADMIN_TABLE_PAGE_SIZE, paginatedResult, parsePagination } from "@/lib/api/pagination";
 import { getTextTranslator } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,11 +18,11 @@ export default async function AdminUsersPage() {
   const access = await requirePlatformPagePermission("users.view");
   await ensureMongoIndexes();
   const text = await getTextTranslator();
-  const pagination = parsePagination(new URLSearchParams(), 25, 100)!;
-  const totalItems = await mongoDb.collection("user").countDocuments();
+  const pagination = parsePagination(new URLSearchParams(), ADMIN_TABLE_PAGE_SIZE)!;
+  const totalItems = await mongoDb.collection("user").countDocuments(nonReservedAdminAccountFilter);
   const users = await mongoDb
     .collection("user")
-    .find({}, { projection: { name: 1, email: 1, role: 1, accountType: 1, id: 1 } })
+    .find(nonReservedAdminAccountFilter, { projection: { name: 1, email: 1, role: 1, accountType: 1, id: 1 } })
     .sort({ createdAt: -1, _id: -1 })
     .limit(pagination.pageSize)
     .toArray();

@@ -13,8 +13,12 @@ export const POST = createRegistrationHandler({
   ensureIndexes: ensureMongoIndexes,
   isAllowedRole: isSelfServiceRole,
   findUser: (query) => users.findOne(query, { projection: { _id: 1 } }),
-  signUp: ({ email, password, name, headers }) =>
-    auth.api.signUpEmail({ body: { email, password, name }, headers, asResponse: true }),
+  signUp: ({ email, password, name, headers, callbackURL }) =>
+    auth.api.signUpEmail({
+      body: { email, password, name, callbackURL },
+      headers,
+      asResponse: true,
+    }),
   updateUser: async (email, details) => {
     await users.updateOne({ email }, { $set: { ...details, updatedAt: new Date() } });
   },

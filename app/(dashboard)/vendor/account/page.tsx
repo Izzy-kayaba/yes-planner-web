@@ -1,4 +1,5 @@
 // Purpose: implements app/(dashboard)/vendor/account/page.tsx for the Yes Planner web application.
+import { supportedCurrency } from "@/lib/currency";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
   VendorOnboardingForm,
@@ -35,6 +36,7 @@ export default async function VendorAccountPage() {
         vendor?.startingPriceMinor ??
         0,
     ),
+    priceCurrency: supportedCurrency(vendor?.priceCurrency),
     startingPriceMinor: Number(vendor?.startingPriceMinor ?? 0),
     website: String(vendor?.website ?? ""),
     instagramHandle: String(vendor?.instagramHandle ?? ""),

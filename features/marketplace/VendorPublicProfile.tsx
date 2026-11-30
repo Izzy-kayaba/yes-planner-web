@@ -1,5 +1,6 @@
 "use client";
 
+import type { SupportedCurrency } from "@/lib/currency";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -12,7 +13,6 @@ import { apiRequest } from "@/lib/api/client";
 import { YesSelect } from "@/components/ui/YesSelect";
 import { CharacterCount } from "@/components/forms/CharacterCount";
 import { FieldLabel } from "@/components/forms/FieldLabel";
-import { inferMoneyRange, moneyRangeLabel, vendorPriceRanges } from "@/lib/estimate-ranges";
 import { BackButton } from "@/components/navigation/BackButton";
 import { formatVendorPriceRange } from "@/lib/vendors/pricing";
 
@@ -32,6 +32,7 @@ export function VendorPublicProfile({
     bio: string;
     services: string[];
     serviceArea: string;
+    priceCurrency?: SupportedCurrency;
     startingPriceMinor: number;
     startingPriceMinMinor: number;
     startingPriceMaxMinor: number;
@@ -50,20 +51,13 @@ export function VendorPublicProfile({
   claimStatus?: string;
 }) {
   const router = useRouter();
-  const { text, t } = useLanguage();
-  const { displayMoney } = useCurrency();
+  const { text } = useLanguage();
+  const { displayStoredMoney } = useCurrency();
   const [service, setService] = useState(vendor.services[0] ?? "");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [currentClaimStatus, setCurrentClaimStatus] = useState(claimStatus);
-  const selectedPriceRange = vendorPriceRanges.find(
-    (range) =>
-      range.id ===
-      (vendor.startingPriceRangeKey ||
-        inferMoneyRange(vendorPriceRanges, vendor.startingPriceMinor)),
-  );
-
   async function sendRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSending(true);
@@ -142,15 +136,13 @@ export function VendorPublicProfile({
           </div>
           <p className="mt-4 text-sm text-yes-muted">
             {vendor.serviceArea} ·{" "}
-            {vendor.startingPriceMinMinor !== vendor.startingPriceMaxMinor
+            {vendor.startingPriceMaxMinor > 0
               ? formatVendorPriceRange(
                   vendor.startingPriceMinMinor,
                   vendor.startingPriceMaxMinor,
-                  displayMoney,
+                  (amount) => displayStoredMoney(amount, vendor.priceCurrency),
                 )
-              : selectedPriceRange
-                ? moneyRangeLabel(selectedPriceRange, displayMoney, t)
-                : text("Quote required")}
+              : text("Quote required")}
           </p>
           <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold text-yes-wine">
             {vendor.phoneNumber && (

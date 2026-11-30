@@ -1,6 +1,7 @@
 "use client";
 // Purpose: implements features/weddings/sections/BookingsSection.tsx for the Yes Planner web application.
 
+import { currencyLabel, supportedCurrency } from "@/lib/currency";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -54,7 +55,7 @@ const seed: Booking[] = [
 ];
 export function BookingsSection() {
   const { text } = useLanguage();
-  const { currency, displayMoney, displayStoredMoney } = useCurrency();
+  const { currency, displayStoredMoney } = useCurrency();
   const { items, create, update, remove, page, setPage, pagination, loading } =
     useWorkspaceCollection<Booking>("bookings", seed);
   const connectedVendors = useConnectedVendors();
@@ -64,6 +65,13 @@ export function BookingsSection() {
   const [open, setOpen] = useState(false);
   const fields: EntityField[] = [
     {
+      name: "currency",
+      label: "Currency",
+      type: "select" as const,
+      required: true,
+      options: (["ZAR", "USD"] as const).map((value) => ({ value, label: currencyLabel(value) })),
+    },
+    {
       name: "vendor",
       label: "Vendor",
       type: "select",
@@ -71,7 +79,7 @@ export function BookingsSection() {
       required: true,
     },
     { name: "service", label: "Service", required: true },
-    { name: "amount", label: `Amount (${currency})`, type: "number", required: true },
+    { name: "amount", label: "Amount", type: "number", required: true, min: 0, step: "0.01" },
     {
       name: "status",
       label: "Status",
@@ -86,7 +94,7 @@ export function BookingsSection() {
       vendor: String(values.vendor),
       service: String(values.service),
       amountMinor: Math.round(Number(values.amount) * 100),
-      currency,
+      currency: supportedCurrency(values.currency) ?? editing?.currency ?? currency,
       status: String(values.status),
       next: String(values.next),
     };
@@ -125,9 +133,7 @@ export function BookingsSection() {
                 <article className="booking-card" key={booking.id}>
                   <p>{text(booking.service)}</p>
                   <h4>{booking.vendor}</h4>
-                  <strong>
-                    {displayStoredMoney(booking.amountMinor, booking.currency ?? "USD")}
-                  </strong>
+                  <strong>{displayStoredMoney(booking.amountMinor, booking.currency)}</strong>
                   <span>{text(booking.next)}</span>
                   <div className="flex gap-2">
                     <button
@@ -172,8 +178,12 @@ export function BookingsSection() {
         fields={fields}
         initialValues={
           editing
-            ? { ...editing, amount: editing.amountMinor / 100 }
-            : { status: "Pending", amount: 0 }
+            ? {
+                ...editing,
+                currency: editing.currency ?? currency,
+                amount: editing.amountMinor / 100,
+              }
+            : { currency, status: "Pending", amount: 0 }
         }
         onClose={() => setOpen(false)}
         onSave={save}

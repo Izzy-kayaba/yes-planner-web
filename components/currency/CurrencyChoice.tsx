@@ -9,19 +9,27 @@ export function CurrencyChoice({
   value,
   onChange,
   text,
+  field = "account",
 }: {
   value: SupportedCurrency;
   onChange: (value: SupportedCurrency) => void;
   text: (value: string) => string;
+  field?: "account" | "price" | "budget";
 }) {
+  const label =
+    field === "price"
+      ? "Price currency"
+      : field === "budget"
+        ? "Budget currency"
+        : "Currency for this account";
   return (
     <label>
-      <FieldLabel required>{text("Currency for this account")}</FieldLabel>
+      <FieldLabel required>{text(label)}</FieldLabel>
       <YesSelect
-        ariaLabel={text("Currency for this account")}
-        id="onboarding-currency"
+        ariaLabel={text(label)}
+        id={`onboarding-${field}-currency`}
         leadingIcon={<Coins size={15} aria-hidden="true" />}
-        name="currency"
+        name={`${field}Currency`}
         onChange={(next) => onChange(next as SupportedCurrency)}
         options={[
           { value: "ZAR", label: text(currencyLabel("ZAR")) },
@@ -30,7 +38,11 @@ export function CurrencyChoice({
         value={value}
       />
       <small className="form-hint">
-        {text("Choose your currency once. It cannot be changed later from the app.")}
+        {text(
+          field === "account"
+            ? "Choose your currency once. It cannot be changed later from the app."
+            : "Changing the currency does not convert the amount.",
+        )}
       </small>
     </label>
   );

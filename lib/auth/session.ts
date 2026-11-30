@@ -22,13 +22,17 @@ type ApiSessionResult =
 export async function getAuthorizedSession(requestHeaders?: Headers) {
   const session = await auth.api.getSession({ headers: requestHeaders ?? (await headers()) });
   if (!session) return null;
-  // Re-read the account status so platform suspension takes effect immediately, even when a session was already issued.
+  // Use fresh account state so verification and suspension take effect without requiring a new session.
   const storedRecord = await mongoDb
     .collection("user")
-    .findOne({ email: session.user.email }, { projection: { banned: 1, role: 1, accountType: 1 } });
+    .findOne(
+      { email: session.user.email },
+      { projection: { banned: 1, role: 1, accountType: 1, emailVerified: 1 } },
+    );
   if (storedRecord?.banned === true) return null;
   const storedUser = {
     ...session.user,
+    emailVerified: storedRecord?.emailVerified === true,
     role: storedRecord?.role ?? session.user.role,
     accountType:
       storedRecord?.accountType ?? (session.user as { accountType?: unknown }).accountType,

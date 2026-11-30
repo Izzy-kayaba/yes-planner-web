@@ -180,3 +180,20 @@ test("keeps the saved vendor name for automatic recovery if provisioning fails",
   assert.equal(calls.updates[0][1].publicBusinessName, "Example Studio");
   assert.equal(calls.errors, 1);
 });
+
+test("only vendor registration requests the vendor verification callback", async () => {
+  for (const accountType of ["Vendor", "Couple", "Venue"]) {
+    let callbackURL;
+    const { handler } = setup({
+      signUp: async (input) => {
+        callbackURL = input.callbackURL;
+        return Response.json({ user: { id: "user-1" } });
+      },
+    });
+    const response = await handler(
+      request({ ...validBody, accountType, publicBusinessName: "Example Studio" }),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(callbackURL, accountType === "Vendor" ? "/check-vendor-email" : undefined);
+  }
+});

@@ -99,23 +99,23 @@ export function canInvitePlatformStaffRole(
   inviterRoles: readonly PlatformStaffRole[],
   invitedRole: PlatformStaffRole,
 ) {
-  if (inviterRoles.includes("SuperAdmin")) return true;
-  return inviterRoles.includes("PlatformAdmin") && invitedRole !== "SuperAdmin";
+  return (
+    invitedRole !== "SuperAdmin" &&
+    (inviterRoles.includes("SuperAdmin") || inviterRoles.includes("PlatformAdmin"))
+  );
 }
 
-// Higher platform roles cannot be changed or removed by an equal or lower role.
+// System administrator access is reserved; platform admins cannot manage peers.
 export function canManagePlatformStaffTarget(
   actorRoles: readonly PlatformStaffRole[],
   targetRoles: readonly PlatformStaffRole[],
-  action: "update" | "delete",
 ) {
   const targetIsSuperAdmin = targetRoles.includes("SuperAdmin");
   const targetIsPlatformAdmin = targetRoles.includes("PlatformAdmin");
   const actorIsSuperAdmin = actorRoles.includes("SuperAdmin");
   const actorIsPlatformAdmin = actorRoles.includes("PlatformAdmin");
 
-  if (action === "delete" && targetIsSuperAdmin) return false;
-  if (targetIsSuperAdmin) return actorIsSuperAdmin;
+  if (targetIsSuperAdmin) return false;
   if (targetIsPlatformAdmin) return actorIsSuperAdmin;
   return actorIsSuperAdmin || actorIsPlatformAdmin;
 }

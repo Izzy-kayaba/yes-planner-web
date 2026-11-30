@@ -21,6 +21,7 @@ export function YesSelect({
   "aria-describedby": ariaDescribedBy,
   required = false,
   compact = false,
+  singleLine = false,
   leadingIcon,
   className,
   onChange,
@@ -37,6 +38,7 @@ export function YesSelect({
   "aria-describedby"?: string;
   required?: boolean;
   compact?: boolean;
+  singleLine?: boolean;
   leadingIcon?: ReactNode;
   className?: string;
   onChange?: (value: string) => void;
@@ -79,15 +81,18 @@ export function YesSelect({
 
       optionsElement.style.maxWidth = `${maxMenuWidth}px`;
       optionsElement.style.minWidth = `${Math.min(triggerRect.width, maxMenuWidth)}px`;
-      optionsElement.style.width = "max-content";
-      const contentWidth = optionsElement.getBoundingClientRect().width;
-      optionsElement.style.width = `${Math.min(
-        Math.max(triggerRect.width, contentWidth),
-        maxMenuWidth,
-      )}px`;
-      const preferredHeight = Math.min(optionsElement.scrollHeight, 260);
+      // The claim picker gets a little extra reading room without sizing to the longest listing.
+      const heightLimit = singleLine ? 336 : Infinity;
+      if (singleLine) {
+        optionsElement.style.width = `${Math.min(maxMenuWidth, Math.max(triggerRect.width, Math.min(520, triggerRect.width + 72)))}px`;
+      } else {
+        optionsElement.style.width = "max-content";
+        const contentWidth = optionsElement.getBoundingClientRect().width;
+        optionsElement.style.width = `${Math.min(Math.max(triggerRect.width, contentWidth), maxMenuWidth)}px`;
+      }
+      const preferredHeight = Math.min(optionsElement.scrollHeight, singleLine ? heightLimit : 260);
       const opensUp = spaceBelow < preferredHeight && spaceAbove > spaceBelow;
-      const availableHeight = Math.max(0, opensUp ? spaceAbove : spaceBelow);
+      const availableHeight = Math.max(0, Math.min(heightLimit, opensUp ? spaceAbove : spaceBelow));
       optionsElement.style.maxHeight = `${availableHeight}px`;
 
       const menuHeight = Math.min(optionsElement.scrollHeight, availableHeight);
@@ -115,7 +120,7 @@ export function YesSelect({
       window.removeEventListener("scroll", positionOptions, true);
       resizeObserver.disconnect();
     };
-  }, [compact, open, options.length]);
+  }, [compact, open, options.length, singleLine]);
 
   function select(nextValue: string) {
     if (value === undefined) setInternalValue(nextValue);
@@ -142,7 +147,15 @@ export function YesSelect({
   }
 
   return (
-    <div className={cn("yes-select", compact && "yes-select-compact", className)} ref={root}>
+    <div
+      className={cn(
+        "yes-select",
+        compact && "yes-select-compact",
+        singleLine && "yes-select-single-line",
+        className,
+      )}
+      ref={root}
+    >
       <input id={`${controlId}-value`} name={controlName} type="hidden" value={selectedValue} />
       <button
         id={controlId}
@@ -162,7 +175,10 @@ export function YesSelect({
       >
         <span className="yes-select-value">
           {leadingIcon && <span className="yes-select-leading-icon">{leadingIcon}</span>}
-          <span className={selected ? "" : "yes-select-placeholder"}>
+          <span
+            className={selected ? "" : "yes-select-placeholder"}
+            title={singleLine ? (selected?.label ?? placeholder) : undefined}
+          >
             {selected?.label ?? placeholder}
           </span>
         </span>
@@ -175,6 +191,7 @@ export function YesSelect({
             className={cn(
               "yes-select-options",
               compact && "yes-select-options-compact",
+              singleLine && "yes-select-options-single-line",
               isAdminTableSelect && "admin-table-select-options",
             )}
             id={`${controlId}-options`}
@@ -191,7 +208,7 @@ export function YesSelect({
                 tabIndex={0}
                 type="button"
               >
-                <span>{option.label}</span>
+                <span title={singleLine ? option.label : undefined}>{option.label}</span>
                 {option.value === selectedValue && <Check aria-hidden="true" size={15} />}
               </button>
             ))}

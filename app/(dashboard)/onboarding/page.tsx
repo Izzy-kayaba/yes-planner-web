@@ -1,4 +1,5 @@
 // Purpose: implements app/(dashboard)/onboarding/page.tsx for the Yes Planner web application.
+import { supportedCurrency } from "@/lib/currency";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -13,6 +14,7 @@ import {
 } from "@/features/onboarding/VendorOnboardingForm";
 import { requirePageRole } from "@/lib/auth/session";
 import { mongoDb } from "@/lib/mongodb";
+import { visibleVendorStages } from "@/lib/vendors/marketplace-visibility";
 import { vendorPriceRanges } from "@/lib/estimate-ranges";
 import { currencyForCountry, type SupportedCurrency } from "@/lib/currency";
 import { detectCountry } from "@/lib/country";
@@ -22,15 +24,19 @@ export const metadata: Metadata = { title: "Wedding details" };
 export default async function OnboardingPage() {
   if ((process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo") redirect("/dashboard");
   const session = await requirePageRole(["Couple", "Venue", "Vendor"]);
+  if (session.user.role === "Vendor" && !session.user.emailVerified)
+    redirect("/check-vendor-email");
   const [user, wedding, vendor, venueVendors] = await Promise.all([
     mongoDb.collection("user").findOne({ email: session.user.email }),
     mongoDb.collection("weddingProfiles").findOne({ ownerUserId: session.user.id }),
     mongoDb.collection("vendorProfiles").findOne({ ownerUserId: session.user.id }),
     mongoDb
       .collection("vendorProfiles")
-      .find({ published: true, services: "Venue" })
-      .project({ businessName: 1 })
-      .sort({ businessName: 1 })
+      .aggregate([
+        ...visibleVendorStages({ services: "Venue" }),
+        { $project: { businessName: 1 } },
+        { $sort: { businessName: 1 } },
+      ])
       .toArray(),
   ]);
   const requestHeaders = await headers();
@@ -50,20 +56,21 @@ export default async function OnboardingPage() {
       countryCode: String(vendor?.countryCode ?? ""),
       startingPriceMinMinor: Number(
         vendor?.startingPriceMinMinor ??
+          vendor?.startingPriceMinor ??
           vendorPriceRanges.find(
             (range) => range.id === String(vendor?.startingPriceRangeKey ?? ""),
           )?.minMinor ??
-          vendor?.startingPriceMinor ??
           0,
       ),
       startingPriceMaxMinor: Number(
         vendor?.startingPriceMaxMinor ??
+          vendor?.startingPriceMinor ??
           vendorPriceRanges.find(
             (range) => range.id === String(vendor?.startingPriceRangeKey ?? ""),
           )?.maxMinor ??
-          vendor?.startingPriceMinor ??
           0,
       ),
+      priceCurrency: supportedCurrency(vendor?.priceCurrency),
       startingPriceMinor: Number(vendor?.startingPriceMinor ?? 0),
       website: String(vendor?.website ?? ""),
       instagramHandle: String(vendor?.instagramHandle ?? ""),
@@ -78,7 +85,11 @@ export default async function OnboardingPage() {
       <div className="section-stack mx-auto w-full max-w-4xl">
         <PageHeader
           eyebrow={session.user.role === "Venue" ? "Venue organisation" : "Vendor workspace"}
-          title={vendor ? "Edit your public business profile" : "Set up your business workspace"}
+          title={
+            vendor && initialVendor.services.length > 0
+              ? "Edit your public business profile"
+              : "Complete your business profile"
+          }
           description="Add the services your business offers and the details couples can view."
         />
         <VendorOnboardingForm accountType={session.user.role} initialValue={initialVendor} />
@@ -96,7 +107,7 @@ export default async function OnboardingPage() {
     location: String(wedding?.location ?? ""),
     budgetMinor: Number(wedding?.budgetMinor ?? 0),
     budgetEnteredMinor: Number(wedding?.budgetEnteredMinor ?? wedding?.budgetMinor ?? 0),
-    budgetCurrency: wedding?.budgetCurrency === "ZAR" ? "ZAR" : "USD",
+    budgetCurrency: wedding ? (supportedCurrency(wedding.budgetCurrency) ?? "USD") : undefined,
     currency: accountCurrency,
     currencyPreferenceSet: user?.currencyPreferenceSet === true,
     estimatedGuests: Number(wedding?.estimatedGuests ?? 0),

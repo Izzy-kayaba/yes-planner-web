@@ -151,6 +151,10 @@ export function AuthForm({
         const platformRoles = await getPlatformRoles();
         authenticatedRole = platformRoles.length ? "PlatformAdmin" : authenticatedUser?.role;
       }
+      if (isRegister && authenticatedRole === "Vendor") {
+        window.location.replace(getPostAuthPath(authenticatedRole));
+        return;
+      }
       toast.success(text(isRegister ? "Your workspace is ready." : "Welcome back."));
       // A full navigation prevents the dashboard from rendering with a stale RSC session.
       window.location.replace(getPostAuthPath(authenticatedRole));

@@ -1,6 +1,7 @@
 "use client";
 // Purpose: implements features/marketplace/LiveMarketplace.tsx for the Yes Planner web application.
 
+import { formatMoneyNumber, type SupportedCurrency } from "@/lib/currency";
 import { BadgeCheck, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +22,7 @@ export type MarketplaceVendor = {
   services: string[];
   serviceArea: string;
   countryCode: string;
+  priceCurrency?: SupportedCurrency;
   startingPriceMinor: number;
   startingPriceMinMinor: number;
   startingPriceMaxMinor: number;
@@ -31,7 +33,7 @@ export type MarketplaceVendor = {
 
 export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
   const { language, text, t } = useLanguage();
-  const { displayMoney } = useCurrency();
+  const { currency, displayStoredMoney } = useCurrency();
   const [query, setQuery] = useState("");
   const [service, setService] = useState("All");
   const [priceRange, setPriceRange] = useState("All");
@@ -46,8 +48,9 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
       (service === "All" || vendor.services.includes(service)) &&
       (country === "All" || vendor.countryCode === country) &&
       (priceRange === "All" ||
-        (vendor.startingPriceRangeKey ||
-          inferMoneyRange(vendorPriceRanges, vendor.startingPriceMinor)) === priceRange) &&
+        (vendor.priceCurrency === currency &&
+          (vendor.startingPriceRangeKey ||
+            inferMoneyRange(vendorPriceRanges, vendor.startingPriceMinor)) === priceRange)) &&
       `${vendor.businessName} ${vendor.serviceArea} ${vendor.services.join(" ")}`
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -59,24 +62,12 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
   );
 
   function priceLabel(vendor: MarketplaceVendor) {
-    // Prefer the profile's explicit range; fall back to the legacy catalogue range for older profiles.
-    const range = vendorPriceRanges.find(
-      (item) =>
-        item.id ===
-        (vendor.startingPriceRangeKey ||
-          inferMoneyRange(vendorPriceRanges, vendor.startingPriceMinor)),
+    if (vendor.startingPriceMaxMinor <= 0) return text("Quote required");
+    return formatVendorPriceRange(
+      vendor.startingPriceMinMinor,
+      vendor.startingPriceMaxMinor,
+      (amount) => displayStoredMoney(amount, vendor.priceCurrency),
     );
-    if (!range) return text("Quote required");
-    if (vendor.startingPriceMinMinor !== vendor.startingPriceMaxMinor) {
-      return formatVendorPriceRange(
-        vendor.startingPriceMinMinor,
-        vendor.startingPriceMaxMinor,
-        displayMoney,
-      );
-    }
-    return range
-      ? moneyRangeLabel(range, displayMoney, t)
-      : displayMoney(vendor.startingPriceMinMinor);
   }
 
   return (
@@ -108,7 +99,7 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
             { value: "All", label: text("All prices") },
             ...vendorPriceRanges.map((range) => ({
               value: range.id,
-              label: moneyRangeLabel(range, displayMoney, t),
+              label: moneyRangeLabel(range, formatMoneyNumber, t),
             })),
           ]}
           value={priceRange}

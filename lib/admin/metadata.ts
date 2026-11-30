@@ -1,3 +1,4 @@
+import { countryDisplayName } from "@/lib/countries";
 import type { ObjectId } from "mongodb";
 
 export type AdminMetadataRow = { id: string; values: string[] };
@@ -49,4 +50,14 @@ export function businessMetadataRow(document: {
         : "Unclaimed",
     ],
   };
+}
+
+// Rank stored values by the names administrators see, not by their two-letter codes.
+export function sortedCountryValues(values: string[], locale: string) {
+  const collator = new Intl.Collator(locale, { sensitivity: "base" });
+  return values
+    .filter((value) => value.trim())
+    .map((value) => ({ value, label: countryDisplayName(value, locale) }))
+    .sort((left, right) => collator.compare(left.label, right.label))
+    .map(({ value }) => value);
 }

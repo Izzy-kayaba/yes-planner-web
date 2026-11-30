@@ -14,7 +14,6 @@ import {
   MoreHorizontal,
   PlugZap,
   ScrollText,
-  Search,
   Settings,
   ShieldCheck,
   Store,
@@ -25,14 +24,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Brand } from "@/components/ui/Brand";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { Modal } from "@/components/ui/Modal";
@@ -160,9 +152,7 @@ export function AppShell({
   const { resolvedTheme, setTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeReady, setThemeReady] = useState(false);
-  const [search, setSearch] = useState("");
   const [logoutOpen, setLogoutOpen] = useState(false);
-  const searchInput = useRef<HTMLInputElement>(null);
   const { data: session } = authClient.useSession();
   const demoMode = (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo";
   const role = shellData?.user.role ?? (session?.user.role as PlatformRole | undefined);
@@ -204,40 +194,6 @@ export function AppShell({
     const suffix = query.size ? `?${query.toString()}` : "";
     window.history.replaceState(null, "", `${window.location.pathname}${suffix}`);
   }, [text]);
-  useEffect(() => {
-    const focusSearch = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        searchInput.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", focusSearch);
-    return () => window.removeEventListener("keydown", focusSearch);
-  }, []);
-
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const term = search.trim().toLowerCase();
-    const section = [
-      "guests",
-      "budget",
-      "tasks",
-      "vendors",
-      "timeline",
-      "seating",
-      "documents",
-      "bookings",
-      "payments",
-      "notes",
-      "reports",
-    ].find((item) => item.includes(term) || term.includes(item));
-    router.push(
-      section && weddingKey
-        ? `/weddings/${weddingKey}/${section}`
-        : `/marketplace?query=${encodeURIComponent(term)}`,
-    );
-  }
-
   const darkMode = themeReady && resolvedTheme === "dark";
 
   async function signOut() {
@@ -383,27 +339,6 @@ export function AppShell({
             <span>{t("shell.planningMode")}</span>
           </div>
           <div className="topbar-actions">
-            <button
-              aria-label={t("common.search")}
-              className="icon-button quick-search-toggle"
-              onClick={() => searchInput.current?.focus()}
-              type="button"
-            >
-              <Search size={16} aria-hidden="true" />
-            </button>
-            <form className="quick-search" onSubmit={submitSearch}>
-              <Search size={16} aria-hidden="true" />
-              <input
-                id="global-search"
-                name="globalSearch"
-                ref={searchInput}
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                aria-label={t("shell.search")}
-                placeholder={t("common.search")}
-              />
-              <kbd>⌘ K</kbd>
-            </form>
             <LanguageSwitcher compact />
             <button
               className="icon-button"

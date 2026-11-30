@@ -2,7 +2,7 @@
 // Purpose: implements features/admin/AdminMetadataPanel.tsx for the Yes Planner web application.
 
 import { BadgeCheck, CircleDashed, CircleCheck, Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { AdminSearch } from "@/features/admin/AdminSearch";
 import { toast } from "sonner";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -16,7 +16,7 @@ import {
 import { StatusPill } from "@/components/ui/StatusPill";
 import { apiRequest } from "@/lib/api/client";
 import { useConfirmation } from "@/hooks/useConfirmation";
-import { countryOptions } from "@/lib/countries";
+import { countryCodeFromValue, countryDisplayName, countryOptions } from "@/lib/countries";
 import type { PaginatedResult, Pagination as PaginationMetadata } from "@/lib/api/contracts";
 import type { AdminMetadataRow } from "@/lib/admin/metadata";
 
@@ -67,6 +67,7 @@ export function AdminMetadataPanel({
       if (nextPublication !== "all") params.set("publication", nextPublication);
       if (nextClaim !== "all") params.set("claim", nextClaim);
       if (nextSort !== "default") params.set("sort", nextSort);
+      if (nextSort === "country") params.set("language", language);
       const result = await apiRequest<PaginatedResult<AdminMetadataRow>>(`${endpoint}?${params}`, {
         cache: "no-store",
       });
@@ -78,6 +79,13 @@ export function AdminMetadataPanel({
       setLoading(false);
     }
   }
+
+  const refreshCountrySort = useEffectEvent(() => {
+    if (sort === "country") void loadPage(1);
+  });
+  useEffect(() => {
+    refreshCountrySort();
+  }, [language]);
 
   function openEditor(mode: "create" | "edit", item?: AdminMetadataRow) {
     setEditor(mode);
@@ -227,7 +235,9 @@ export function AdminMetadataPanel({
                 <tr className="border-b border-yes-line last:border-0" key={item.id}>
                   {item.values.map((value, index) => (
                     <td className="px-4 py-3 text-yes-muted" key={`${item.id}-${index}`}>
-                      {columnIsClaimStatus(columns[index]) ? (
+                      {columns[index] === "Country" ? (
+                        countryDisplayName(value, language) || "-"
+                      ) : columnIsClaimStatus(columns[index]) ? (
                         <StatusPill tone={value === "Claimed" ? "sage" : "neutral"}>
                           {value === "Claimed" ? (
                             <BadgeCheck aria-hidden="true" className="mr-1.5" size={14} />
@@ -298,6 +308,8 @@ export function AdminMetadataPanel({
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={(page) => void loadPage(page)}
+        disabled={loading}
+        alwaysShow
       />
       <EntityDialog
         open={editor !== null}
@@ -361,13 +373,13 @@ function metadataInitialValues(
         displayName: values[0] ?? "",
         weddingDate: values[1] ?? "",
         venue: values[2] ?? "",
-        location: values[3] ?? "",
+        location: countryCodeFromValue(values[3] ?? ""),
       }
     : {
         businessName: values[0] ?? "",
         services: values[1] ?? "",
         serviceArea: values[2] ?? "",
-        countryCode: values[3] ?? "",
+        countryCode: countryCodeFromValue(values[3] ?? ""),
         published: values[4] === "Published",
       };
 }

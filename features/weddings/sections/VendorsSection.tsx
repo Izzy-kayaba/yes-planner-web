@@ -1,6 +1,7 @@
 "use client";
 // Purpose: implements features/weddings/sections/VendorsSection.tsx for the Yes Planner web application.
 
+import { currencyLabel, supportedCurrency } from "@/lib/currency";
 import { Heart, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -41,7 +42,7 @@ const seed: Vendor[] = vendors.map((vendor, index) => ({
 }));
 export function VendorsSection() {
   const { text } = useLanguage();
-  const { currency, displayMoney, displayStoredMoney } = useCurrency();
+  const { currency, displayStoredMoney } = useCurrency();
   const { items, create, update, remove, page, setPage, pagination, loading } =
     useWorkspaceCollection<Vendor>("vendors", seed);
   const connectedVendors = useConnectedVendors();
@@ -51,6 +52,13 @@ export function VendorsSection() {
   const [open, setOpen] = useState(false);
   const fields: EntityField[] = [
     {
+      name: "currency",
+      label: "Currency",
+      type: "select" as const,
+      required: true,
+      options: (["ZAR", "USD"] as const).map((value) => ({ value, label: currencyLabel(value) })),
+    },
+    {
       name: "name",
       label: "Vendor name",
       type: "select",
@@ -59,7 +67,7 @@ export function VendorsSection() {
     },
     { name: "category", label: "Category", required: true },
     { name: "rating", label: "Rating", type: "number", required: true },
-    { name: "price", label: `Price (${currency})`, type: "number", required: true },
+    { name: "price", label: "Price", type: "number", required: true, min: 0, step: "0.01" },
     {
       name: "status",
       label: "Status",
@@ -82,7 +90,7 @@ export function VendorsSection() {
       rating: base.rating,
       status: base.status,
       priceMinor: Math.round(Number(base.price) * 100),
-      currency,
+      currency: supportedCurrency(values.currency) ?? editing?.currency ?? currency,
       initials: getInitials(base.name),
       tone: editing?.tone ?? "rose",
       saved: editing?.saved ?? false,
@@ -165,7 +173,7 @@ export function VendorsSection() {
               </p>
               <strong>
                 {vendor.priceMinor
-                  ? displayStoredMoney(vendor.priceMinor, vendor.currency ?? "USD")
+                  ? displayStoredMoney(vendor.priceMinor, vendor.currency)
                   : text("Quote required")}
               </strong>
               <div className="flex gap-2">
@@ -211,8 +219,12 @@ export function VendorsSection() {
         fields={fields}
         initialValues={
           editing
-            ? { ...editing, price: editing.priceMinor / 100 }
-            : { status: "Shortlisted", rating: 5, price: 0 }
+            ? {
+                ...editing,
+                currency: editing.currency ?? currency,
+                price: editing.priceMinor / 100,
+              }
+            : { currency, status: "Shortlisted", rating: 5, price: 0 }
         }
         onClose={() => setOpen(false)}
         onSave={save}

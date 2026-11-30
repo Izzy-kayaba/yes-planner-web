@@ -1,6 +1,9 @@
 "use client";
 // Purpose: implements features/weddings/sections/PaymentsSection.tsx for the Yes Planner web application.
 
+import { useWorkspaceMoneySummary } from "@/hooks/useWorkspaceMoneySummary";
+import { workspaceMoneyTotals } from "@/lib/workspace-money";
+import { currencyLabel, supportedCurrency } from "@/lib/currency";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -56,7 +59,7 @@ const seed: Payment[] = [
 ];
 export function PaymentsSection() {
   const { text } = useLanguage();
-  const { currency, displayMoney, displayStoredMoney } = useCurrency();
+  const { currency, displayStoredMoney } = useCurrency();
   const { items, create, update, remove, page, setPage, pagination, loading } =
     useWorkspaceCollection<Payment>("payments", seed);
   const connectedVendors = useConnectedVendors();
@@ -65,6 +68,13 @@ export function PaymentsSection() {
   const [open, setOpen] = useState(false);
   const fields: EntityField[] = [
     {
+      name: "currency",
+      label: "Currency",
+      type: "select" as const,
+      required: true,
+      options: (["ZAR", "USD"] as const).map((value) => ({ value, label: currencyLabel(value) })),
+    },
+    {
       name: "vendor",
       label: "Vendor",
       type: "select",
@@ -72,7 +82,7 @@ export function PaymentsSection() {
       required: true,
     },
     { name: "reference", label: "Invoice reference", required: true },
-    { name: "amount", label: `Amount (${currency})`, type: "number", required: true },
+    { name: "amount", label: "Amount", type: "number", required: true, min: 0, step: "0.01" },
     { name: "due", label: "Due date", type: "date" as const, required: true },
     {
       name: "status",
@@ -87,7 +97,7 @@ export function PaymentsSection() {
       vendor: String(values.vendor),
       reference: String(values.reference),
       amountMinor: Math.round(Number(values.amount) * 100),
-      currency,
+      currency: supportedCurrency(values.currency) ?? editing?.currency ?? currency,
       due: String(values.due),
       status: String(values.status),
     };
@@ -96,11 +106,12 @@ export function PaymentsSection() {
   }
   function exportCsv() {
     const rows = [
-      ["Vendor", "Reference", `Amount ${currency}`, "Due", "Status"],
+      ["Vendor", "Reference", "Amount", "Currency", "Due", "Status"],
       ...items.map((item) => [
         item.vendor,
         item.reference,
-        String(item.amountMinor),
+        (item.amountMinor / 100).toFixed(2),
+        item.currency ?? "",
         item.due,
         item.status,
       ]),
@@ -120,9 +131,31 @@ export function PaymentsSection() {
     link.click();
     URL.revokeObjectURL(url);
   }
-  const paid = items
-    .filter((item) => item.status === "Paid")
-    .reduce((sum, item) => sum + item.amountMinor, 0);
+  const {
+    summary,
+    demo,
+    loading: totalsLoading,
+    error: totalsError,
+  } = useWorkspaceMoneySummary("payments", items);
+  const paid = demo
+    ? workspaceMoneyTotals(
+        items
+          .filter((item) => item.status === "Paid")
+          .map((item) => ({ ...item, currency: item.currency ?? currency })),
+      )
+    : (summary?.totals ?? []);
+  const paidLabel =
+    totalsLoading || totalsError
+      ? "—"
+      : paid.length
+        ? paid
+            .map((total) =>
+              total.currency
+                ? displayStoredMoney(total.committed, total.currency)
+                : `${displayStoredMoney(total.committed)} (${text("Unspecified currency")})`,
+            )
+            .join(" · ")
+        : displayStoredMoney(0, currency);
   return loading ? (
     <>
       <WorkspaceSkeleton variant="payments" />
@@ -133,8 +166,8 @@ export function PaymentsSection() {
         items={[
           {
             label: "Paid",
-            value: displayMoney(paid),
-            detail: "Recorded payments",
+            value: paidLabel,
+            detail: totalsError ? "Totals unavailable" : "Recorded payments",
             tone: "sage",
           },
           {
@@ -187,7 +220,10 @@ export function PaymentsSection() {
                 <small>{payment.reference}</small>
               </p>
               <b>
-                {displayStoredMoney(payment.amountMinor, payment.currency ?? "USD")}
+                {displayStoredMoney(
+                  payment.amountMinor,
+                  payment.currency ?? (demo ? currency : undefined),
+                )}
                 <small>
                   {text("Due")} {text(payment.due)}
                 </small>
@@ -247,8 +283,12 @@ export function PaymentsSection() {
         fields={fields}
         initialValues={
           editing
-            ? { ...editing, amount: editing.amountMinor / 100 }
-            : { status: "Scheduled", amount: 0 }
+            ? {
+                ...editing,
+                currency: editing.currency ?? currency,
+                amount: editing.amountMinor / 100,
+              }
+            : { currency, status: "Scheduled", amount: 0 }
         }
         onClose={() => setOpen(false)}
         onSave={save}

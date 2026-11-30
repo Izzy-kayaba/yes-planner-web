@@ -1,4 +1,41 @@
 export const frenchSupplementalLiterals: Record<string, string> = {
+  "Price currency": "Devise du prix",
+  "Budget currency": "Devise du budget",
+  "Changing the currency does not convert the amount.":
+    "Changer de devise ne convertit pas le montant.",
+  "Budget totals by currency": "Totaux du budget par devise",
+  "Unspecified currency": "Devise non précisée",
+  "Totals unavailable": "Totaux indisponibles",
+  "Choose a supported currency.": "Choisissez une devise prise en charge.",
+  "Prices must be whole minor-unit values.":
+    "Les prix doivent être des nombres entiers en unités monétaires mineures.",
+  "Cover photo preview": "Aperçu de la photo de couverture",
+  "Add a cover photo": "Ajoutez une photo de couverture",
+  "Choose a photo with the main subject in the centre so it looks good when cropped.":
+    "Choisissez une photo dont le sujet principal est centré pour un meilleur résultat après recadrage.",
+  "Uploading photos…": "Téléversement des photos…",
+  "Replace photo": "Remplacer la photo",
+  "Choose photo": "Choisir une photo",
+  "Work gallery": "Galerie de réalisations",
+  "Portfolio photo": "Photo du portfolio",
+  "Remove portfolio photo": "Retirer la photo du portfolio",
+  "Add photos": "Ajouter des photos",
+  "Start with your best work": "Commencez par vos plus belles réalisations",
+  "You can choose multiple photos at once.": "Vous pouvez sélectionner plusieurs photos à la fois.",
+  "Choose only as many photos as you have spaces left.":
+    "Sélectionnez uniquement autant de photos qu’il reste de places.",
+  "Verify your email address": "Vérifiez votre adresse e-mail",
+  "Open the verification link we sent to:": "Ouvrez le lien de vérification envoyé à :",
+  "Couples won’t be able to find your business until you verify your email. After verification, you can complete your business profile.":
+    "Les couples ne pourront pas trouver votre entreprise tant que vous n’aurez pas vérifié votre adresse e-mail. Vous pourrez ensuite compléter votre profil professionnel.",
+  "Resend verification email": "Renvoyer l’e-mail de vérification",
+  "Check verification status": "Vérifier le statut",
+  "We could not resend the email. Please try again.":
+    "Impossible de renvoyer l’e-mail. Veuillez réessayer.",
+  "Verification email sent. Check your inbox and spam folder.":
+    "E-mail de vérification envoyé. Vérifiez votre boîte de réception et vos courriers indésirables.",
+  "The vendor must verify their email before this claim can be approved.":
+    "Le prestataire doit vérifier son adresse e-mail avant que cette revendication puisse être approuvée.",
   "All wedding tools": "Tous les outils du mariage",
   "Wedding website": "Site du mariage",
   "Build the page your guests will see": "Construisez la page que vos invités verront",
@@ -379,8 +416,10 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Planning notes": "Notes de planification",
   "Business profile": "Profil professionnel",
   "Business name": "Nom de l'entreprise",
-  "Enter the business name couples will see.": "Saisissez le nom de l’entreprise que les couples verront.",
-  "Couples will see this name in the marketplace.": "Les couples verront ce nom sur la place de marché.",
+  "Enter the business name couples will see.":
+    "Saisissez le nom de l’entreprise que les couples verront.",
+  "Couples will see this name in the marketplace.":
+    "Les couples verront ce nom sur la place de marché.",
   "Contact name": "Nom du contact",
   "Business description": "Description de l'entreprise",
   "Services offered": "Services proposés",
@@ -687,6 +726,7 @@ export const frenchSupplementalLiterals: Record<string, string> = {
     "Votre accès en tant que lieu est en lecture seule. Le couple et son planificateur gèrent le mariage.",
   "Business verification": "Vérification des entreprises",
   "Pending claims": "Demandes en attente",
+  "View all pending claims": "Voir toutes les demandes en attente",
   Details: "Détails",
   Verify: "Vérifier",
   "No pending business claims.": "Aucune demande professionnelle en attente.",

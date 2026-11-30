@@ -526,20 +526,33 @@
   min-height: 50vh;
 }
 @layer components {
-  .skeleton-block { border-radius: 12px; }
+  .skeleton-block {
+    border-radius: 12px;
+  }
 }
 .skeleton-block {
   display: block;
-  background: linear-gradient(100deg, var(--surface-soft) 20%, color-mix(in srgb, var(--surface-soft) 65%, var(--surface)) 38%, var(--surface-soft) 56%);
+  background: linear-gradient(
+    100deg,
+    var(--surface-soft) 20%,
+    color-mix(in srgb, var(--surface-soft) 65%, var(--surface)) 38%,
+    var(--surface-soft) 56%
+  );
   background-size: 200% 100%;
   animation: workspace-skeleton-shimmer 1.4s ease-in-out infinite;
 }
 @keyframes workspace-skeleton-shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-block { animation: none; }
+  .skeleton-block {
+    animation: none;
+  }
 }
 .auth-home-mobile-static {
   position: static;
@@ -553,4 +566,26 @@
   :root {
     --font-size-14: 12px;
   }
+}
+
+/* A long business name should never change the field or menu row height. */
+.yes-select-single-line,
+.yes-select-single-line .yes-select-value,
+.yes-select-single-line .yes-select-value > span:last-child,
+.yes-select-options-single-line button > span:first-child {
+  min-width: 0;
+}
+.yes-select-single-line .yes-select-value > span:last-child,
+.yes-select-options-single-line button > span:first-child {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yes-select-options-single-line button {
+  min-height: 40px;
+}
+.yes-select-options-single-line button > svg,
+.yes-select-single-line .yes-select-chevron {
+  flex-shrink: 0;
 }

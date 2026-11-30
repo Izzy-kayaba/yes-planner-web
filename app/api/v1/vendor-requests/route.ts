@@ -6,6 +6,7 @@ import { requireApiSession } from "@/lib/auth/session";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
 import { after } from "next/server";
 import { notifyUserEvent } from "@/lib/whatsapp";
+import { visibleVendorStages } from "@/lib/vendors/marketplace-visibility";
 import { weddingPlanningService } from "@/lib/vendors/services";
 import { paginatedResult, parsePagination } from "@/lib/api/pagination";
 
@@ -72,11 +73,12 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ message: "Provide a service and valid message." }, { status: 400 });
   }
-  const [wedding, vendor] = await Promise.all([
+  const [wedding, [vendor]] = await Promise.all([
     mongoDb.collection("weddingProfiles").findOne({ ownerUserId: authentication.session.user.id }),
     mongoDb
       .collection("vendorProfiles")
-      .findOne({ ownerUserId: parsed.data.vendorUserId, published: true }),
+      .aggregate([...visibleVendorStages({ ownerUserId: parsed.data.vendorUserId }), { $limit: 1 }])
+      .toArray(),
   ]);
   if (!wedding) {
     return NextResponse.json({ message: "Complete your wedding profile first." }, { status: 409 });

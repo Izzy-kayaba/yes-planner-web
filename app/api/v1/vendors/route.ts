@@ -1,5 +1,7 @@
+import { supportedCurrency } from "@/lib/currency";
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/auth/session";
+import { visibleVendorStages } from "@/lib/vendors/marketplace-visibility";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
 import { paginatedResult, parsePagination } from "@/lib/api/pagination";
 
@@ -12,32 +14,44 @@ export async function GET(request: Request) {
     return NextResponse.json({ message: "Invalid pagination parameters." }, { status: 400 });
   }
   await ensureMongoIndexes();
-  const filter = { published: true };
-  const totalItems = await mongoDb.collection("vendorProfiles").countDocuments(filter);
-  const vendors = await mongoDb
+  const [page] = await mongoDb
     .collection("vendorProfiles")
-    .find(filter)
-    .project({
-      ownerUserId: 1,
-      businessName: 1,
-      bio: 1,
-      services: 1,
-      serviceArea: 1,
-      countryCode: 1,
-      startingPriceMinor: 1,
-      startingPriceMinMinor: 1,
-      startingPriceMaxMinor: 1,
-      startingPriceRangeKey: 1,
-      profileImage: 1,
-      portfolioImages: 1,
-      claimed: 1,
-      seeded: 1,
-      accountGenerated: 1,
-    })
-    .sort({ businessName: 1, _id: 1 })
-    .skip(pagination.skip)
-    .limit(pagination.pageSize)
+    .aggregate([
+      ...visibleVendorStages(),
+      {
+        $facet: {
+          count: [{ $count: "total" }],
+          items: [
+            { $sort: { businessName: 1, _id: 1 } },
+            { $skip: pagination.skip },
+            { $limit: pagination.pageSize },
+            {
+              $project: {
+                ownerUserId: 1,
+                businessName: 1,
+                bio: 1,
+                services: 1,
+                serviceArea: 1,
+                countryCode: 1,
+                priceCurrency: 1,
+                startingPriceMinor: 1,
+                startingPriceMinMinor: 1,
+                startingPriceMaxMinor: 1,
+                startingPriceRangeKey: 1,
+                profileImage: 1,
+                portfolioImages: 1,
+                claimed: 1,
+                seeded: 1,
+                accountGenerated: 1,
+              },
+            },
+          ],
+        },
+      },
+    ])
     .toArray();
+  const totalItems = Number(page?.count?.[0]?.total ?? 0);
+  const vendors = (page?.items ?? []) as import("mongodb").Document[];
   const items = vendors.map((vendor) => ({
     id: String(vendor._id),
     businessName: vendor.businessName,
@@ -45,6 +59,7 @@ export async function GET(request: Request) {
     services: vendor.services,
     serviceArea: vendor.serviceArea,
     countryCode: vendor.countryCode ?? "",
+    priceCurrency: supportedCurrency(vendor.priceCurrency) ?? null,
     startingPriceMinor: vendor.startingPriceMinor,
     startingPriceMinMinor: vendor.startingPriceMinMinor ?? vendor.startingPriceMinor,
     startingPriceMaxMinor: vendor.startingPriceMaxMinor ?? vendor.startingPriceMinor,

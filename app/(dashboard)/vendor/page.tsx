@@ -27,6 +27,8 @@ export default async function VendorPage({
   const demoMode = (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo";
   if (!demoMode) {
     const session = await requirePageRole(["Vendor", "Venue"]);
+    if (session.user.role === "Vendor" && !session.user.emailVerified)
+      redirect("/check-vendor-email");
     await ensureMongoIndexes();
     const params = await searchParams;
     const pagination =
@@ -99,6 +101,14 @@ export default async function VendorPage({
         </div>
       );
     }
+    // A verified starter card can already be visible; onboarding fills in the details without republishing it.
+    if (
+      session.user.role === "Vendor" &&
+      !pendingClaim &&
+      profile.accountGenerated === true &&
+      (!Array.isArray(profile.services) || profile.services.length === 0)
+    )
+      redirect("/onboarding");
     const collaborations = await mongoDb
       .collection("weddingCollaborators")
       .find({ userId: session.user.id, status: "Active" })

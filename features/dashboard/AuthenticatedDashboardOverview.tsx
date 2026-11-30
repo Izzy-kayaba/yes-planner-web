@@ -19,7 +19,7 @@ export function AuthenticatedDashboardOverview({
   compactHeader?: boolean;
 }) {
   const { language, text } = useLanguage();
-  const { displayMoney } = useCurrency();
+  const { displayStoredMoney } = useCurrency();
   const [greeting, setGreeting] = useState("Welcome");
 
   useEffect(() => setGreeting(greetingForNow(language)), [language]);
@@ -43,11 +43,15 @@ export function AuthenticatedDashboardOverview({
   const daysRemaining = daysUntil(wedding.weddingDate);
   const overdueCount = data.tasks.filter((task) => isOverdueTask(task.due, task.complete)).length;
   // The profile stores exact values; range keys are only onboarding compatibility data.
-  const budgetLabel = wedding.budgetMinor ? displayMoney(wedding.budgetMinor) : "—";
+  const budgetLabel = wedding.budgetMinor
+    ? displayStoredMoney(wedding.budgetMinor, wedding.budgetCurrency)
+    : "—";
   const guestLabel = String(wedding.estimatedGuests);
 
   return (
-    <div className={`dashboard-stack ${compactHeader ? "dashboard-overview-compact" : "dashboard-overview"}`}>
+    <div
+      className={`dashboard-stack ${compactHeader ? "dashboard-overview-compact" : "dashboard-overview"}`}
+    >
       {!compactHeader && (
         <>
           <PageHeader
@@ -59,14 +63,18 @@ export function AuthenticatedDashboardOverview({
                 <Link className="button button-primary" href={`/weddings/${wedding.weddingKey}`}>
                   {text("Open wedding")} <span>→</span>
                 </Link>
-                <Link className="button button-secondary" href={`/weddings/${wedding.weddingKey}/tasks`}>
+                <Link
+                  className="button button-secondary"
+                  href={`/weddings/${wedding.weddingKey}/tasks`}
+                >
                   {text(
                     overdueCount === 1
                       ? "Review 1 overdue task"
                       : overdueCount > 1
                         ? `Review ${overdueCount} overdue tasks`
                         : "Tasks",
-                  )} <span>→</span>
+                  )}{" "}
+                  <span>→</span>
                 </Link>
               </div>
             }
@@ -137,10 +145,7 @@ export function AuthenticatedDashboardOverview({
               <p className="eyebrow">{text("Your focus")}</p>
               <h3>{text("Planning tasks")}</h3>
             </div>
-            <Link
-              className="dashboard-task-link"
-              href={`/weddings/${wedding.weddingKey}/tasks`}
-            >
+            <Link className="dashboard-task-link" href={`/weddings/${wedding.weddingKey}/tasks`}>
               {text("View tasks")} →
             </Link>
           </div>
@@ -163,7 +168,7 @@ export function AuthenticatedDashboardOverview({
                     {isOverdueTask(task.due, task.complete) && (
                       <StatusPill tone="rose">{text("Overdue")}</StatusPill>
                     )}
-                    </span>
+                  </span>
                 </div>
               ))}
             </div>

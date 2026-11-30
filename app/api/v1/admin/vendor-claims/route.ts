@@ -5,7 +5,7 @@ import { requirePlatformApiPermission } from "@/lib/auth/platform-admin";
 import { recordAdminAuditEvent } from "@/lib/auth/admin-audit";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
 import { weddingPlanningService } from "@/lib/vendors/services";
-import { parsePagination } from "@/lib/api/pagination";
+import { ADMIN_TABLE_PAGE_SIZE, parsePagination } from "@/lib/api/pagination";
 import { listPendingVendorClaims } from "@/lib/vendors/claims";
 import { claimableListingFilter } from "@/lib/vendors/claimable-listing";
 import { parseAdminSearch } from "@/lib/admin/search";
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
   const authorization = await requirePlatformApiPermission(request.headers, "verification.view");
   if (authorization.error) return authorization.error;
   const searchParams = new URL(request.url).searchParams;
-  const pagination = parsePagination(searchParams);
+  const pagination = parsePagination(searchParams, ADMIN_TABLE_PAGE_SIZE);
   if (!pagination) {
     return NextResponse.json({ message: "Invalid pagination parameters." }, { status: 400 });
   }
@@ -86,13 +86,23 @@ export async function PATCH(request: Request) {
           .collection("user")
           .findOne(
             { _id: new ObjectId(claimantUserId) },
-            { projection: { accountType: 1, role: 1 } },
+            { projection: { accountType: 1, role: 1, emailVerified: 1 } },
           )
       : await mongoDb
           .collection("user")
-          .findOne({ id: claimantUserId }, { projection: { accountType: 1, role: 1 } });
+          .findOne(
+            { id: claimantUserId },
+            { projection: { accountType: 1, role: 1, emailVerified: 1 } },
+          );
     const isVenueAccount =
       claimantAccount?.accountType === "Venue" || claimantAccount?.role === "Venue";
+    // Keep the seeded listing live until its new vendor owner is eligible for marketplace visibility.
+    if (!isVenueAccount && claimantAccount?.emailVerified !== true) {
+      return NextResponse.json(
+        { message: "The vendor must verify their email before this claim can be approved." },
+        { status: 409 },
+      );
+    }
     const seededServices = Array.isArray(seededListing.services)
       ? seededListing.services.filter(
           (service: unknown) => !isVenueAccount || service !== weddingPlanningService,
@@ -161,11 +171,9 @@ export async function PATCH(request: Request) {
         );
       await transferSeededMediaOwnership(seededListing, claimantUserId);
       // Retain the source ID for claim history; never expose or re-seed it as another card.
-      await mongoDb
-        .collection("vendorProfiles")
-        .updateOne(listingFilter, {
-          $set: { published: false, duplicateOf: existingProfile._id, updatedAt: new Date() },
-        });
+      await mongoDb.collection("vendorProfiles").updateOne(listingFilter, {
+        $set: { published: false, duplicateOf: existingProfile._id, updatedAt: new Date() },
+      });
     } else {
       const attached = await mongoDb.collection("vendorProfiles").updateOne(listingFilter, {
         $set: {

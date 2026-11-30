@@ -1,12 +1,13 @@
+import { nonReservedAdminAccountFilter } from "@/lib/admin/reserved-accounts";
 import { loadUserBusinesses } from "@/lib/admin/user-businesses";
 import { GridFSBucket, ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAdminAuditEvent } from "@/lib/auth/admin-audit";
 import { requirePlatformApiPermission } from "@/lib/auth/platform-admin";
-import { accountTypes, isPlatformStaffRole } from "@/lib/auth/roles";
+import { accountTypes, isAccountType, isPlatformStaffRole } from "@/lib/auth/roles";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
-import { paginatedResult, parsePagination } from "@/lib/api/pagination";
+import { ADMIN_TABLE_PAGE_SIZE, paginatedResult, parsePagination } from "@/lib/api/pagination";
 import { escapedAdminSearch, parseAdminSearch } from "@/lib/admin/search";
 
 // Limit this list to System Admins and project only fields needed by the admin screen.
@@ -19,11 +20,14 @@ export async function GET(request: Request) {
     if (!/^[a-f\d]{24}$/i.test(detailUserId)) {
       return NextResponse.json({ message: "Provide a valid user." }, { status: 400 });
     }
-    const user = await mongoDb.collection("user").findOne({ _id: new ObjectId(detailUserId) });
+    const user = await mongoDb.collection("user").findOne({
+      _id: new ObjectId(detailUserId),
+      ...nonReservedAdminAccountFilter,
+    });
     if (!user) return NextResponse.json({ message: "User not found." }, { status: 404 });
     return NextResponse.json(await userAdministrationDetails(user));
   }
-  const pagination = parsePagination(searchParams);
+  const pagination = parsePagination(searchParams, ADMIN_TABLE_PAGE_SIZE);
   if (!pagination) {
     return NextResponse.json({ message: "Invalid pagination parameters." }, { status: 400 });
   }
@@ -37,7 +41,7 @@ export async function GET(request: Request) {
   await ensureMongoIndexes();
   const usersCollection = mongoDb.collection("user");
   const searchExpression = search ? { $regex: escapedAdminSearch(search), $options: "i" } : null;
-  const filter: Record<string, unknown> = {};
+  const filter: Record<string, unknown> = { ...nonReservedAdminAccountFilter };
   if (searchExpression) {
     filter.$or = [
       { name: searchExpression },
@@ -48,6 +52,9 @@ export async function GET(request: Request) {
   }
   const accountType = searchParams.get("accountType");
   if (accountType && accountType !== "all") {
+    if (!isAccountType(accountType)) {
+      return NextResponse.json({ message: "Invalid account type." }, { status: 400 });
+    }
     filter.$and = [
       {
         $or: [
@@ -190,7 +197,7 @@ export async function PATCH(request: Request) {
   const userId = new ObjectId(data.userId);
   const users = mongoDb.collection("user");
   const before = await users.findOne(
-    { _id: userId },
+    { _id: userId, ...nonReservedAdminAccountFilter },
     {
       projection: {
         name: 1,
@@ -219,7 +226,11 @@ export async function PATCH(request: Request) {
   if (data.status === "Suspended")
     updates.banReason = data.banReason ?? "Suspended by platform administration";
   if (data.status === "Active") updates.banReason = null;
-  await users.updateOne({ _id: userId }, { $set: updates });
+  const result = await users.updateOne(
+    { _id: userId, ...nonReservedAdminAccountFilter },
+    { $set: updates },
+  );
+  if (!result.matchedCount) return NextResponse.json({ message: "User not found." }, { status: 404 });
   if (data.revokeSessions)
     await mongoDb
       .collection("session")
@@ -270,7 +281,7 @@ export async function DELETE(request: Request) {
   }
   const userId = new ObjectId(parsed.data.userId);
   const users = mongoDb.collection("user");
-  const user = await users.findOne({ _id: userId }, { projection: { id: 1, platformRoles: 1 } });
+  const user = await users.findOne({ _id: userId, ...nonReservedAdminAccountFilter }, { projection: { id: 1, platformRoles: 1 } });
   if (!user) return NextResponse.json({ message: "User not found." }, { status: 404 });
   const userIds = [...new Set([parsed.data.userId, String(user.id ?? "")].filter(Boolean))];
   const platformRoles = Array.isArray(user.platformRoles)
@@ -318,7 +329,7 @@ export async function DELETE(request: Request) {
       .deleteMany({ $or: [{ senderUserId: userFilter }, { recipientUserId: userFilter }] }),
     mongoDb.collection("supportRequests").deleteMany({ requesterUserId: userFilter }),
     mongoDb.collection("platformStaffInvitations").deleteMany({ invitedBy: userFilter }),
-    users.deleteOne({ _id: userId }),
+    users.deleteOne({ _id: userId, ...nonReservedAdminAccountFilter }),
     mongoDb.collection("session").deleteMany({ userId: { $in: userIds } }),
     mongoDb.collection("account").deleteMany({ userId: { $in: userIds } }),
   ]);

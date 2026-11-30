@@ -12,7 +12,12 @@ import { YesSelect } from "@/components/ui/YesSelect";
 import { AdminSearch } from "@/features/admin/AdminSearch";
 import { apiRequest } from "@/lib/api/client";
 import type { PaginatedResult } from "@/lib/api/contracts";
-import { isPlatformStaffRole, platformStaffRoles, type PlatformStaffRole } from "@/lib/auth/roles";
+import {
+  assignablePlatformStaffRoles,
+  isAssignablePlatformStaffRole,
+  type AssignablePlatformStaffRole,
+  type PlatformStaffRole,
+} from "@/lib/auth/roles";
 
 type StaffAccount = {
   id: string;
@@ -26,17 +31,15 @@ export function AdminStaffPanel({
   initialAccounts,
   initialPagination,
   canManageStaff = true,
-  canCreateSuperAdmin = false,
 }: {
   initialAccounts: StaffAccount[];
   initialPagination: PaginatedResult<StaffAccount>["pagination"];
   canManageStaff?: boolean;
-  canCreateSuperAdmin?: boolean;
 }) {
   const { text } = useLanguage();
   const [accounts, setAccounts] = useState(initialAccounts);
   const [pagination, setPagination] = useState(initialPagination);
-  const [roleByUser, setRoleByUser] = useState<Record<string, PlatformStaffRole>>({});
+  const [roleByUser, setRoleByUser] = useState<Record<string, AssignablePlatformStaffRole>>({});
   const [saving, setSaving] = useState("");
   const [search, setSearch] = useState("");
   const [platformRole, setPlatformRole] = useState("all");
@@ -49,11 +52,11 @@ export function AdminStaffPanel({
   const [inviteLastName, setInviteLastName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [invitePassword, setInvitePassword] = useState("");
-  const [inviteRole, setInviteRole] = useState<PlatformStaffRole>("PlatformAdmin");
+  const [inviteRole, setInviteRole] = useState<AssignablePlatformStaffRole>("PlatformAdmin");
   const [pendingAction, setPendingAction] = useState<{
     account: StaffAccount;
     action: "grant" | "revoke" | "delete";
-    role: PlatformStaffRole;
+    role: AssignablePlatformStaffRole;
   } | null>(null);
 
   async function loadPage(
@@ -89,7 +92,7 @@ export function AdminStaffPanel({
   async function changeRole(
     account: StaffAccount,
     action: "grant" | "revoke" | "delete",
-    role: PlatformStaffRole,
+    role: AssignablePlatformStaffRole,
   ) {
     setSaving(account.id);
     try {
@@ -181,9 +184,7 @@ export function AdminStaffPanel({
             value: platformRole,
             options: [
               { value: "all", label: text("All platform roles") },
-              ...platformStaffRoles
-                .filter((role) => role !== "SuperAdmin")
-                .map((value) => ({ value, label: text(value) })),
+              ...assignablePlatformStaffRoles.map((value) => ({ value, label: text(value) })),
             ],
             onChange: (value) => {
               setPlatformRole(value);
@@ -224,16 +225,15 @@ export function AdminStaffPanel({
                 <div className="flex flex-wrap items-center gap-2 md:justify-end">
                   <YesSelect
                     ariaLabel={`${text("Platform role")} ${account.email}`}
-                    className="w-36 shrink-0"
-                    options={platformStaffRoles
-                      .filter((role) => role !== "SuperAdmin")
-                      .map((role) => ({
-                        value: role,
-                        label: text(role),
-                      }))}
+                    className="w-64 max-w-full"
+                    singleLine
+                    options={assignablePlatformStaffRoles.map((role) => ({
+                      value: role,
+                      label: text(role),
+                    }))}
                     value={roleByUser[account.id] ?? "PlatformAdmin"}
                     onChange={(role) => {
-                      if (isPlatformStaffRole(role)) {
+                      if (isAssignablePlatformStaffRole(role)) {
                         setRoleByUser((previous) => ({
                           ...previous,
                           [account.id]: role,
@@ -311,6 +311,8 @@ export function AdminStaffPanel({
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={(page) => void loadPage(page)}
+        disabled={loading}
+        alwaysShow
       />
       <Modal
         open={inviteOpen}
@@ -376,12 +378,14 @@ export function AdminStaffPanel({
             <YesSelect
               ariaLabel={text("Platform role")}
               className="w-full"
-              options={platformStaffRoles
-                .filter((role) => role !== "SuperAdmin")
-                .map((role) => ({ value: role, label: text(role) }))}
-              value={inviteRole === "SuperAdmin" ? "PlatformAdmin" : inviteRole}
+              singleLine
+              options={assignablePlatformStaffRoles.map((role) => ({
+                value: role,
+                label: text(role),
+              }))}
+              value={inviteRole}
               onChange={(role) => {
-                if (isPlatformStaffRole(role)) setInviteRole(role);
+                if (isAssignablePlatformStaffRole(role)) setInviteRole(role);
               }}
             />
           </label>

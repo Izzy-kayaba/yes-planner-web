@@ -3,12 +3,12 @@ import "server-only";
 
 import type { ObjectId } from "mongodb";
 import { mongoDb } from "@/lib/mongodb";
-import { paginatedResult, parsePagination } from "@/lib/api/pagination";
-import { businessMetadataRow, weddingMetadataRow } from "@/lib/admin/metadata";
+import { ADMIN_TABLE_PAGE_SIZE, paginatedResult, parsePagination } from "@/lib/api/pagination";
+import { businessMetadataRow, sortedCountryValues, weddingMetadataRow } from "@/lib/admin/metadata";
 import { escapedAdminSearch, parseAdminSearch } from "@/lib/admin/search";
 
 export async function listAdminWeddings(searchParams: URLSearchParams) {
-  const pagination = parsePagination(searchParams, 25, 100);
+  const pagination = parsePagination(searchParams, ADMIN_TABLE_PAGE_SIZE);
   if (!pagination) return null;
   const search = parseAdminSearch(searchParams);
   if (search === null) return null;
@@ -17,27 +17,46 @@ export async function listAdminWeddings(searchParams: URLSearchParams) {
     ? { $or: [{ displayName: expression }, { venue: expression }, { location: expression }] }
     : {};
   const sortBy = searchParams.get("sort");
-  const sort: Record<string, 1 | -1> =
-    sortBy === "name"
-      ? { displayName: 1, _id: 1 }
-      : sortBy === "country"
-        ? { location: 1, _id: 1 }
-        : { weddingDate: -1, _id: -1 };
   const collection = mongoDb.collection("weddingProfiles");
+  const projection = { displayName: 1, weddingDate: 1, venue: 1, location: 1 } as const;
   const totalItems = await collection.countDocuments(filter);
-  const documents = await collection
-    .find(filter)
-    .project<{
-      _id: ObjectId;
-      displayName?: unknown;
-      weddingDate?: unknown;
-      venue?: unknown;
-      location?: unknown;
-    }>({ displayName: 1, weddingDate: 1, venue: 1, location: 1 })
-    .sort(sort)
-    .skip(pagination.skip)
-    .limit(pagination.pageSize)
-    .toArray();
+  const language = searchParams.get("language") === "fr" ? "fr" : "en";
+  const sort: Record<string, 1 | -1> =
+    sortBy === "name" ? { displayName: 1, _id: 1 } : { weddingDate: -1, _id: -1 };
+  let documents;
+  if (sortBy === "country" && totalItems > 0) {
+    const storedCountries = await collection.distinct("location", filter);
+    const ordered = sortedCountryValues(
+      storedCountries.filter((value): value is string => typeof value === "string"),
+      language,
+    );
+    documents = await collection
+      .aggregate<{ _id: ObjectId }>([
+        { $match: filter },
+        {
+          $addFields: {
+            countryOrder: {
+              $let: {
+                vars: { rank: { $indexOfArray: [{ $literal: ordered }, "$location"] } },
+                in: { $cond: [{ $gte: ["$$rank", 0] }, "$$rank", ordered.length] },
+              },
+            },
+          },
+        },
+        { $sort: { countryOrder: 1, _id: 1 } },
+        { $skip: pagination.skip },
+        { $limit: pagination.pageSize },
+        { $project: projection },
+      ])
+      .toArray();
+  } else {
+    documents = await collection
+      .find(filter, { projection })
+      .sort(sort)
+      .skip(pagination.skip)
+      .limit(pagination.pageSize)
+      .toArray();
+  }
   return paginatedResult(
     documents.map(weddingMetadataRow),
     pagination.page,
@@ -47,7 +66,7 @@ export async function listAdminWeddings(searchParams: URLSearchParams) {
 }
 
 export async function listAdminBusinesses(searchParams: URLSearchParams, venuesOnly = false) {
-  const pagination = parsePagination(searchParams, 25, 100);
+  const pagination = parsePagination(searchParams, ADMIN_TABLE_PAGE_SIZE);
   if (!pagination) return null;
   const search = parseAdminSearch(searchParams);
   if (search === null) return null;

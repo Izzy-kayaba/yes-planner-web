@@ -9,13 +9,34 @@ export function currencyForCountry(country: string | null | undefined): Supporte
     : defaultCurrency;
 }
 
-export function formatMoney(amountMinor: number, currency: SupportedCurrency) {
+export function formatMoneyNumber(amountMinor: number) {
   const hasCents = Math.abs(amountMinor % 100) !== 0;
   const amount = (amountMinor / 100).toLocaleString("en-US", {
     maximumFractionDigits: hasCents ? 2 : 0,
     minimumFractionDigits: hasCents ? 2 : 0,
   });
+  return amount;
+}
+
+export function formatMoney(amountMinor: number, currency: SupportedCurrency) {
+  const amount = formatMoneyNumber(amountMinor);
   return currency === "ZAR" ? `R${amount}` : `${amount}$`;
+}
+
+export function supportedCurrency(value: unknown): SupportedCurrency | undefined {
+  return value === "USD" || value === "ZAR" ? value : undefined;
+}
+
+/** A viewer can change the presentation, never the denomination or the amount. */
+export function formatStoredMoney(
+  amountMinor: number,
+  stored: SupportedCurrency | undefined,
+  regional: SupportedCurrency,
+) {
+  const amount = formatMoneyNumber(amountMinor);
+  if (!stored) return amount;
+  if (stored !== regional) return `${stored} ${amount}`;
+  return stored === "ZAR" ? `R${amount}` : `USD ${amount}`;
 }
 
 export function currencyLabel(currency: SupportedCurrency) {
