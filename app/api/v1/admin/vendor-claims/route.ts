@@ -7,6 +7,7 @@ import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
 import { weddingPlanningService } from "@/lib/vendors/services";
 import { parsePagination } from "@/lib/api/pagination";
 import { listPendingVendorClaims } from "@/lib/vendors/claims";
+import { claimableListingFilter } from "@/lib/vendors/claimable-listing";
 import { parseAdminSearch } from "@/lib/admin/search";
 
 // Transfer seeded public images to the verified business owner so they can later replace or remove them.
@@ -72,11 +73,8 @@ export async function PATCH(request: Request) {
     const profileId = String(claim.profileId ?? "");
     if (!ObjectId.isValid(profileId))
       return NextResponse.json({ message: "The claimed listing is unavailable." }, { status: 409 });
-    const seededListing = await mongoDb.collection("vendorProfiles").findOne({
-      _id: new ObjectId(profileId),
-      seeded: true,
-      $or: [{ ownerUserId: { $exists: false } }, { ownerUserId: null }, { ownerUserId: "" }],
-    });
+    const listingFilter = claimableListingFilter(new ObjectId(profileId));
+    const seededListing = await mongoDb.collection("vendorProfiles").findOne(listingFilter);
     if (!seededListing)
       return NextResponse.json(
         { message: "The listing has already been claimed." },
@@ -162,29 +160,23 @@ export async function PATCH(request: Request) {
           { status: 409 },
         );
       await transferSeededMediaOwnership(seededListing, claimantUserId);
-      await mongoDb.collection("vendorProfiles").deleteOne({
-        _id: seededListing._id,
-        seeded: true,
-        $or: [{ ownerUserId: { $exists: false } }, { ownerUserId: null }, { ownerUserId: "" }],
-      });
+      // Retain the source ID for claim history; never expose or re-seed it as another card.
+      await mongoDb
+        .collection("vendorProfiles")
+        .updateOne(listingFilter, {
+          $set: { published: false, duplicateOf: existingProfile._id, updatedAt: new Date() },
+        });
     } else {
-      const attached = await mongoDb.collection("vendorProfiles").updateOne(
-        {
-          _id: seededListing._id,
-          seeded: true,
-          $or: [{ ownerUserId: { $exists: false } }, { ownerUserId: null }, { ownerUserId: "" }],
+      const attached = await mongoDb.collection("vendorProfiles").updateOne(listingFilter, {
+        $set: {
+          ownerUserId: claimantUserId,
+          claimed: true,
+          seeded: false,
+          published: true,
+          ...(isVenueAccount ? { services: seededServices } : {}),
+          updatedAt: new Date(),
         },
-        {
-          $set: {
-            ownerUserId: claimantUserId,
-            claimed: true,
-            seeded: false,
-            published: true,
-            ...(isVenueAccount ? { services: seededServices } : {}),
-            updatedAt: new Date(),
-          },
-        },
-      );
+      });
       if (!attached.matchedCount)
         return NextResponse.json(
           { message: "The listing has already been claimed." },

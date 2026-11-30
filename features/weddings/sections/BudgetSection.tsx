@@ -7,6 +7,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { Pagination } from "@/components/ui/Pagination";
 import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceExportActions } from "@/components/weddings/WorkspaceExportActions";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { useConfirmation } from "@/hooks/useConfirmation";
 import { budgetCategories } from "@/lib/demo-data";
@@ -30,31 +31,46 @@ const seed = budgetCategories.map((category, index) => ({
 export function BudgetSection() {
   const { text } = useLanguage();
   const { currency, displayMoney, displayStoredMoney } = useCurrency();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<BudgetCategory>("budget", seed);
   const confirmation = useConfirmation();
   const [editing, setEditing] = useState<BudgetCategory | null>(null);
   const [open, setOpen] = useState(false);
   const [estimatedBudgetMinor, setEstimatedBudgetMinor] = useState<number | null>(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileRequestVersion, setProfileRequestVersion] = useState(0);
   const fallbackBudgetMinor = seed.reduce((sum, item) => sum + item.budgetMinor, 0);
 
   useEffect(() => {
     if ((process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo") {
       setEstimatedBudgetMinor(fallbackBudgetMinor);
+      setProfileLoading(false);
+      setProfileError(null);
       return;
     }
+    setProfileLoading(true);
+    setProfileError(null);
     void apiRequest<{ budgetMinor?: number }>("/api/v1/wedding-profile")
       .then((profile) => {
         setEstimatedBudgetMinor(typeof profile.budgetMinor === "number" ? profile.budgetMinor : 0);
       })
-      .catch(() => setEstimatedBudgetMinor(0));
-  }, [fallbackBudgetMinor]);
+      .catch((requestError: Error) => {
+        setEstimatedBudgetMinor(null);
+        setProfileError(requestError.message);
+      })
+      .finally(() => setProfileLoading(false));
+  }, [fallbackBudgetMinor, profileRequestVersion]);
 
   const total = items.reduce((sum, item) => sum + item.budgetMinor, 0);
   const committed = items.reduce((sum, item) => sum + item.amountMinor, 0);
   const weddingBudget = estimatedBudgetMinor ?? total;
   const plannedCategories = total;
   const allocated = weddingBudget ? Math.round((committed / weddingBudget) * 100) : 0;
+  const retryBudget = () => {
+    retry();
+    setProfileRequestVersion((value) => value + 1);
+  };
   const fields = [
     { name: "name", label: "Budget item", required: true },
     {
@@ -62,12 +78,16 @@ export function BudgetSection() {
       label: `Committed amount (${currency})`,
       type: "number" as const,
       required: true,
+      min: 0,
+      step: "0.01",
     },
     {
       name: "budget",
       label: `Planned budget (${currency})`,
       type: "number" as const,
       required: true,
+      min: 0,
+      step: "0.01",
     },
     {
       name: "color",
@@ -94,7 +114,20 @@ export function BudgetSection() {
     else await create(input);
   }
 
-  return loading ? (
+  if (error || profileError) {
+    return (
+      <section className="panel budget-retry-state" role="alert">
+        <p className="eyebrow">{text("Budget unavailable")}</p>
+        <h3>{text("We could not load your budget yet.")}</h3>
+        <p>{text("Check your connection and try again.")}</p>
+        <button className="button button-primary" onClick={retryBudget} type="button">
+          {text("Try again")}
+        </button>
+      </section>
+    );
+  }
+
+  return loading || profileLoading ? (
     <WorkspaceSkeleton variant="budget" />
   ) : (
     <>
@@ -102,18 +135,20 @@ export function BudgetSection() {
         <div>
           <p className="eyebrow light">{text("Total wedding budget")}</p>
           <strong>{displayMoney(weddingBudget)}</strong>
-          <span>
-            {displayMoney(committed)} {text("committed")} ·{" "}
-            {displayMoney(weddingBudget - committed)} {text("remaining")} ·{" "}
-            {displayMoney(plannedCategories)} {text("planned in categories")}
+          <span className="budget-summary-breakdown">
+            {text("committed")}: {displayMoney(committed)} · {text("remaining")}: {displayMoney(weddingBudget - committed)} ·{" "}
+            {text("planned in categories")}: {plannedCategories ? displayMoney(plannedCategories) : text("No plan")}
           </span>
         </div>
         <div className="budget-donut">
           <span>
             <b>{allocated}%</b>
-            {text("allocated")}
+            {text("committed")}
           </span>
         </div>
+        <p className="budget-commitment-text">
+          <b>{allocated}%</b> {text("committed")}
+        </p>
       </section>
       <section className="panel">
         <div className="panel-header">
@@ -121,23 +156,30 @@ export function BudgetSection() {
             <p className="eyebrow">{text("Budget items")}</p>
             <h3>{text("Planned versus committed")}</h3>
           </div>
-          <button
-            className="button button-primary"
-            onClick={() => {
-              setEditing(null);
-              setOpen(true);
-            }}
-          >
-            <Plus size={15} /> {text("Add budget item")}
-          </button>
+          <div className="budget-panel-actions">
+            <button
+              className="button button-primary"
+              onClick={() => {
+                setEditing(null);
+                setOpen(true);
+              }}
+            >
+              <Plus size={15} /> {text("Add budget item")}
+            </button>
+            <WorkspaceExportActions section="budget" mobileCollapsible />
+          </div>
         </div>
         <div className="budget-bars">
           {items.map((item) => (
             <div className="budget-row" key={item.id}>
               <b>{text(item.name)}</b>
-              <small>
-                {displayStoredMoney(item.amountMinor, item.currency ?? "USD")} /{" "}
-                {displayStoredMoney(item.budgetMinor, item.currency ?? "USD")}
+              <small className="budget-row-values">
+                <span>
+                  {text("committed")}: {displayStoredMoney(item.amountMinor, item.currency ?? currency)}
+                </span>
+                <span>
+                  {text("planned")}: {item.budgetMinor ? displayStoredMoney(item.budgetMinor, item.currency ?? currency) : text("No plan")}
+                </span>
               </small>
               <span className="budget-row-actions">
                 <button
@@ -202,6 +244,7 @@ export function BudgetSection() {
               }
             : { color: "#8d4656", amount: 0, budget: 0 }
         }
+        submitLabel={editing ? "Save changes" : "Add budget item"}
         onClose={() => setOpen(false)}
         onSave={save}
       />

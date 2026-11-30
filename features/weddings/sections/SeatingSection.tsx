@@ -6,7 +6,7 @@ import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { EntityDialog, type EntityFormValue } from "@/components/forms/EntityDialog";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { MetricGrid, MetricGridSkeleton } from "@/features/weddings/MetricGrid";
+import { MetricGrid } from "@/features/weddings/MetricGrid";
 import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { useConfirmation } from "@/hooks/useConfirmation";
@@ -231,8 +231,7 @@ export function SeatingSection() {
 
   return tablesLoading || guestsLoading ? (
     <>
-      <MetricGridSkeleton />
-      <WorkspaceSkeleton variant="table" columns={4} />
+      <WorkspaceSkeleton variant="seating" />
     </>
   ) : (
     <>

@@ -15,15 +15,20 @@ import { FieldLabel } from "@/components/forms/FieldLabel";
 export function ProfileCompletionForm({
   firstName: initialFirstName,
   lastName: initialLastName,
+  phoneNumber: initialPhoneNumber = "",
+  requiresBusinessName = false,
 }: {
   firstName: string;
   lastName: string;
+  phoneNumber?: string;
+  requiresBusinessName?: boolean;
 }) {
   const router = useRouter();
   const { text } = useLanguage();
   const [firstName, setFirstName] = useState(initialFirstName);
   const [lastName, setLastName] = useState(initialLastName);
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState(initialPhoneNumber);
+  const [publicBusinessName, setPublicBusinessName] = useState("");
   const [saving, setSaving] = useState(false);
   const [defaultCountry, setDefaultCountry] = useState<Country>("ZA");
   useEffect(() => {
@@ -45,7 +50,12 @@ export function ProfileCompletionForm({
     try {
       await apiRequest("/api/v1/me", {
         method: "PATCH",
-        body: JSON.stringify({ firstName, lastName, phoneNumber }),
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          phoneNumber,
+          ...(requiresBusinessName ? { publicBusinessName } : {}),
+        }),
       });
       toast.success(text("Profile saved."));
       router.push("/dashboard");
@@ -94,6 +104,23 @@ export function ProfileCompletionForm({
           required
         />
       </label>
+      {requiresBusinessName && (
+        <label>
+          <FieldLabel required>{text("Business name")}</FieldLabel>
+          <input
+            name="publicBusinessName"
+            autoComplete="organization"
+            minLength={2}
+            maxLength={160}
+            value={publicBusinessName}
+            onChange={(event) => setPublicBusinessName(event.target.value)}
+            required
+          />
+          <small className="form-hint">
+            {text("Couples will see this name in the marketplace.")}
+          </small>
+        </label>
+      )}
       <p className="form-hint">
         {text("Use a WhatsApp-enabled number so other authorised users can contact you.")}
       </p>

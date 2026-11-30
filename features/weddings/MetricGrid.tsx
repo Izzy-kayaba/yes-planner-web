@@ -20,9 +20,11 @@ export function MetricGrid({ items }: { items: WeddingMetric[] }) {
 
 export function MetricGridSkeleton({
   count = 4,
+  announce = true,
   items,
 }: {
   count?: number;
+  announce?: boolean;
   items?: Array<Pick<WeddingMetric, "label" | "value" | "detail">>;
 }) {
   const skeletonItems =
@@ -36,9 +38,9 @@ export function MetricGridSkeleton({
   return (
     <section
       className="stats-grid"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading summary metrics"
+      role={announce ? "status" : undefined}
+      aria-busy={announce || undefined}
+      aria-label={announce ? "Loading summary metrics" : undefined}
     >
       {skeletonItems.map((item, index) => (
         <article

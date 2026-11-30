@@ -11,7 +11,7 @@ import {
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { StatusPill } from "@/components/ui/StatusPill";
-import { MetricGrid, MetricGridSkeleton } from "@/features/weddings/MetricGrid";
+import { MetricGrid } from "@/features/weddings/MetricGrid";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { getInitials } from "@/lib/initials";
 import { useConnectedVendors } from "@/hooks/useConnectedVendors";
@@ -125,8 +125,7 @@ export function PaymentsSection() {
     .reduce((sum, item) => sum + item.amountMinor, 0);
   return loading ? (
     <>
-      <MetricGridSkeleton />
-      <WorkspaceSkeleton variant="table" columns={5} />
+      <WorkspaceSkeleton variant="payments" />
     </>
   ) : (
     <>

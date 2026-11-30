@@ -115,7 +115,68 @@ test("accepts venue as a primary account type", async () => {
 test("keeps the old role field readable during migration", async () => {
   const { handler, calls } = setup();
   const { accountType, ...legacyBody } = validBody;
-  const response = await handler(request({ ...legacyBody, role: "Vendor" }));
+  const response = await handler(
+    request({ ...legacyBody, role: "Vendor", publicBusinessName: "Sarah Studio" }),
+  );
   assert.equal(response.status, 200);
   assert.equal(calls.updates[0][1].accountType, "Vendor");
+});
+
+test("vendor signup provisions marketplace visibility without a listing choice", async () => {
+  const listings = [];
+  const { handler, calls } = setup({
+    provisionVendorListing: async (email, businessName, phone) => {
+      assert.equal(calls.updates[0][1].publicBusinessName, "Example Studio");
+      listings.push({ email, businessName, phone });
+    },
+  });
+  const response = await handler(
+    request({
+      ...validBody,
+      accountType: "Vendor",
+      publicBusinessName: " Example Studio ",
+    }),
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(listings, [
+    { email: "sarah@example.com", businessName: "Example Studio", phone: "+27821234567" },
+  ]);
+});
+
+test("requires a public business name, never falling back to the private account name", async () => {
+  const { handler, calls } = setup();
+  const response = await handler(request({ ...validBody, accountType: "Vendor" }));
+  assert.equal(response.status, 400);
+  assert.equal(calls.signUps, 0);
+});
+
+test("does not store a public business name or provision a listing for couple or venue registration", async () => {
+  const { handler, calls } = setup({
+    provisionVendorListing: async () => assert.fail("unexpected listing"),
+  });
+  for (const accountType of ["Couple", "Venue"]) {
+    const response = await handler(
+      request({ ...validBody, accountType, publicBusinessName: "Ignored Name" }),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(Object.hasOwn(calls.updates.at(-1)[1], "publicBusinessName"), false);
+  }
+});
+
+test("keeps the saved vendor name for automatic recovery if provisioning fails", async () => {
+  const { handler, calls } = setup({
+    provisionVendorListing: async () => {
+      throw new Error("Temporary listing storage outage");
+    },
+  });
+  const response = await handler(
+    request({
+      ...validBody,
+      accountType: "Vendor",
+      publicBusinessName: "Example Studio",
+    }),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(calls.updates[0][1].publicBusinessName, "Example Studio");
+  assert.equal(calls.errors, 1);
 });

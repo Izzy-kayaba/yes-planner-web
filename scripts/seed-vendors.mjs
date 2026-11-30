@@ -5,11 +5,16 @@ import { GridFSBucket, MongoClient } from "mongodb";
 import { databaseEnvironment, parseScriptArguments } from "./environment.mjs";
 import { downloadLogo, normalizeLogoSourceUrl } from "./vendor-logo.mjs";
 
+import { chooseSeedTarget, seedKey } from "./vendor-seed-identity.mjs";
+
 const projectRoot = process.cwd();
 const { environment, positional } = parseScriptArguments(process.argv.slice(2));
 if (positional.length > 1) throw new Error("Pass at most one vendor data-file path.");
-const dataFile = positional[0] ?? "data.json";
-const countryFileCode = path.basename(dataFile).match(/^([a-z]{2})-data\.json$/i)?.[1]?.toUpperCase();
+const dataFile = positional[0] ?? "data/data.json";
+const countryFileCode = path
+  .basename(dataFile)
+  .match(/^([a-z]{2})-data\.json$/i)?.[1]
+  ?.toUpperCase();
 const { uri, databaseName } = databaseEnvironment(environment);
 process.stdout.write(`Target environment: ${environment} (${databaseName})\n`);
 
@@ -67,6 +72,13 @@ for (const vendor of vendors) {
   normalizeLogoSourceUrl(vendor.logoSourceUrl);
 }
 
+const inputKeys = new Set();
+for (const vendor of vendors) {
+  const key = seedKey(vendor);
+  if (inputKeys.has(key)) throw new Error("Repeated seed key for " + vendor.businessName);
+  inputKeys.add(key);
+}
+
 const client = new MongoClient(uri, { serverSelectionTimeoutMS: 15_000 });
 
 async function storeSeededLogo(database, vendor, sourceUrl) {
@@ -119,45 +131,95 @@ try {
     );
   }
 
+  await collection.createIndex(
+    { seedKey: 1 },
+    {
+      name: "vendor_profile_seed_key",
+      unique: true,
+      partialFilterExpression: { seedKey: { $type: "string" } },
+    },
+  );
+  const current = await collection.find({}).toArray();
+  const protectedIds = new Set(
+    (
+      await database
+        .collection("vendorClaims")
+        .find({ status: { $in: ["Pending", "Approved"] } }, { projection: { profileId: 1 } })
+        .toArray()
+    ).map((claim) => String(claim.profileId)),
+  );
   const seededOperations = [];
   let matchedWithoutChanges = 0;
   let plannedUpdates = 0;
   for (const vendor of vendors) {
-    const sourceUrl = normalizeLogoSourceUrl(vendor.logoSourceUrl);
-    const filter = vendor.source?.url
-      ? { seeded: true, "source.url": vendor.source.url }
-      : { seeded: true, businessName: vendor.businessName };
-    const existing = await collection.findOne(filter);
-    const seededVendor = { ...vendor, seeded: true };
-    if (sourceUrl) {
-      if (existing?.profileImage && existing.logoSourceUrl === sourceUrl) {
-        seededVendor.profileImage = existing.profileImage;
-      } else {
-        seededVendor.profileImage = await storeSeededLogo(database, vendor, sourceUrl);
-      }
-      seededVendor.logoSourceUrl = sourceUrl;
+    const key = seedKey(vendor);
+    const target = chooseSeedTarget(vendor, key, current);
+    const existing = target.profile;
+    if (target.action === "hold" || protectedIds.has(String(existing?._id))) {
+      console.log("Skipped ambiguous or protected vendor: " + vendor.businessName);
+      continue;
     }
-    const updates = changedFields(existing, seededVendor);
+    const {
+      _id,
+      createdAt,
+      updatedAt,
+      duplicateOf,
+      retiredAt,
+      claimRevision,
+      ownerUserId,
+      claimed,
+      published,
+      profileImage,
+      portfolioImages,
+      logoSourceUrl,
+      ...input
+    } = vendor;
+    const seededVendor = { ...input, seedKey: key, seeded: true };
+    const sourceUrl = normalizeLogoSourceUrl(logoSourceUrl);
+    if (sourceUrl && !existing?.profileImage) {
+      const logo = await storeSeededLogo(database, vendor, sourceUrl);
+      if (logo) {
+        seededVendor.profileImage = logo;
+        seededVendor.logoSourceUrl = sourceUrl;
+      }
+    }
     if (!existing) {
       seededOperations.push({
         updateOne: {
-          filter,
-          update: { $set: seededVendor, $setOnInsert: { createdAt: now } },
+          filter: { seedKey: key },
+          update: {
+            $setOnInsert: {
+              ...seededVendor,
+              published: published ?? true,
+              createdAt: now,
+              updatedAt: now,
+            },
+          },
           upsert: true,
         },
       });
-    } else if (Object.keys(updates).length > 0) {
-      plannedUpdates += 1;
-      seededOperations.push({
-        updateOne: {
-          filter,
-          update: { $set: { ...updates, updatedAt: now } },
-          upsert: false,
-        },
-      });
-    } else {
-      matchedWithoutChanges += 1;
+      continue;
     }
+    const updates = changedFields(existing, seededVendor);
+    if (!Object.keys(updates).length) {
+      matchedWithoutChanges += 1;
+      continue;
+    }
+    plannedUpdates += 1;
+    seededOperations.push({
+      updateOne: {
+        filter: {
+          _id: existing._id,
+          seeded: true,
+          published: true,
+          claimed: { $ne: true },
+          ownerUserId: existing.ownerUserId ?? null,
+          duplicateOf: { $exists: false },
+          updatedAt: existing.updatedAt ?? null,
+        },
+        update: { $set: { ...updates, updatedAt: now } },
+      },
+    });
   }
   const result = seededOperations.length
     ? await collection.bulkWrite(seededOperations, { ordered: false })

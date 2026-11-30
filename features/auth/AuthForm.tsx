@@ -33,20 +33,31 @@ const loginSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters."),
 });
 
-const registrationSchema = loginSchema.extend({
-  accountType: z.enum(["Couple", "Venue", "Vendor"]),
-  firstName: z.string().trim().min(2, "Enter your first name."),
-  lastName: z.string().trim().min(2, "Enter your last name."),
-  phoneNumber: z
-    .string()
-    .trim()
-    .refine((value) => isValidPhoneNumber(value), "Enter a valid phone number."),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters.")
-    .regex(/[0-9]/, "Add at least one number.")
-    .regex(/[^A-Za-z0-9]/, "Add at least one symbol."),
-});
+const registrationSchema = loginSchema
+  .extend({
+    accountType: z.enum(["Couple", "Venue", "Vendor"]),
+    publicBusinessName: z.string().trim().max(160).optional(),
+    firstName: z.string().trim().min(2, "Enter your first name."),
+    lastName: z.string().trim().min(2, "Enter your last name."),
+    phoneNumber: z
+      .string()
+      .trim()
+      .refine((value) => isValidPhoneNumber(value), "Enter a valid phone number."),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters.")
+      .regex(/[0-9]/, "Add at least one number.")
+      .regex(/[^A-Za-z0-9]/, "Add at least one symbol."),
+  })
+  .superRefine((values, ctx) => {
+    if (values.accountType === "Vendor" && (values.publicBusinessName?.length ?? 0) < 2) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["publicBusinessName"],
+        message: "Enter the business name couples will see.",
+      });
+    }
+  });
 
 type AccountType = "Couple" | "Venue" | "Vendor";
 
@@ -56,6 +67,7 @@ type AuthValues = {
   lastName: string;
   email: string;
   phoneNumber: string;
+  publicBusinessName?: string;
   password: string;
 };
 
@@ -123,9 +135,10 @@ export function AuthForm({
     try {
       let authenticatedRole: string | undefined;
       if (isRegister) {
-        const registration = result.data as RegisterInput;
+        const { publicBusinessName, ...registration } = result.data as RegisterInput;
         await getBackend().register({
           ...registration,
+          ...(registration.accountType === "Vendor" ? { publicBusinessName } : {}),
           phoneNumber: parsePhoneNumber(registration.phoneNumber).number,
         });
         const authenticatedUser = await waitForAuthenticatedSession();
@@ -223,6 +236,26 @@ export function AuthForm({
             )}
           </label>
         </div>
+      )}
+
+      {isRegister && selectedAccountType === "Vendor" && (
+        <label>
+          <FieldLabel required>{text("Business name")}</FieldLabel>
+          <input
+            {...register("publicBusinessName")}
+            id="auth-business-name"
+            autoComplete="organization"
+            maxLength={160}
+            aria-invalid={Boolean(errors.publicBusinessName)}
+            required
+          />
+          <small className={errors.publicBusinessName ? "form-error" : "form-hint"}>
+            {text(
+              errors.publicBusinessName?.message ??
+                "Couples will see this name in the marketplace.",
+            )}
+          </small>
+        </label>
       )}
 
       <label>

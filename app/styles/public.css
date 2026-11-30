@@ -1,5 +1,6 @@
 /* Public experience */
 .public-wedding {
+  position: relative;
   min-height: 100vh;
   --public-accent: #8b4055;
   --public-accent-soft: #e4cbd1;
@@ -8,6 +9,33 @@
   background: #f8f1ec;
   color: #2b2222;
 }
+.public-wedding-language {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 999px;
+  background: rgba(255,255,255,.72);
+  backdrop-filter: blur(10px);
+  color: #2b2222;
+  font-size: 12px;
+}
+.public-wedding-language span { padding: 0 6px; color: #74656a; }
+.public-wedding-language button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.public-wedding-language button[aria-pressed="true"] { background: var(--public-accent); color: white; }
 .public-wedding-night {
   --public-accent: #e4b8c0;
   --public-accent-soft: #5b3b49;
@@ -311,6 +339,19 @@
   min-height: 240px;
   border: 0;
 }
+.public-wedding-map-empty {
+  display: grid;
+  min-height: 260px;
+  place-content: center;
+  gap: 8px;
+  padding: 28px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  color: var(--muted);
+  text-align: center;
+}
+.public-wedding-map-empty strong { color: var(--ink); }
+.public-wedding-translation-note { display: block; margin-top: 12px; color: var(--muted); }
 .public-wedding-countdown {
   display: grid;
   min-width: min(100%, 390px);
@@ -433,6 +474,7 @@
     flex-direction: column-reverse;
     min-height: 0;
   }
+  .public-wedding-language { top: 12px; right: 12px; }
   .public-wedding-cover,
   .public-wedding-cover-placeholder {
     min-height: 52vh;

@@ -38,6 +38,7 @@ export type RegisterInput = LoginInput & {
   lastName: string;
   accountType: "Couple" | "Venue" | "Vendor";
   businessProfileId?: string;
+  publicBusinessName?: string;
 };
 
 export type AuthSession = {

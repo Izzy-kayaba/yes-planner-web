@@ -7,6 +7,7 @@ const registrationSchema = z.object({
   email: z.string().trim().email().max(254),
   phoneNumber: z.string().trim(),
   password: z.string().min(8).max(128),
+  publicBusinessName: z.string().trim().max(160).optional(),
   accountType: z.string().optional(),
   role: z.string().optional(),
 });
@@ -24,6 +25,13 @@ type RegistrationDependencies = {
     headers: Headers;
   }): Promise<Response>;
   updateUser(email: string, details: Omit<Registration, "email" | "password">): Promise<void>;
+  provisionVendorListing?(
+    email: string,
+    businessName: string,
+    phoneNumber: string,
+    request: Request,
+  ): Promise<void>;
+  scheduleWelcome?(email: string, accountType: string): void;
   reportError(error: unknown): void;
 };
 
@@ -38,6 +46,11 @@ export function createRegistrationHandler(dependencies: RegistrationDependencies
     const accountType = parsed.success ? (parsed.data.accountType ?? parsed.data.role) : undefined;
     if (!parsed.success || !dependencies.isAllowedRole(accountType ?? "")) {
       return json("Please provide valid registration details.", 400);
+    }
+
+    const publicBusinessName = parsed.data.publicBusinessName;
+    if (accountType === "Vendor" && (!publicBusinessName || publicBusinessName.length < 2)) {
+      return json("Enter the business name couples will see.", 400);
     }
 
     const phone = parsePhoneNumberFromString(parsed.data.phoneNumber);
@@ -78,7 +91,27 @@ export function createRegistrationHandler(dependencies: RegistrationDependencies
       phoneNumber,
       accountType,
       role: accountType,
+      ...(accountType === "Vendor" && publicBusinessName ? { publicBusinessName } : {}),
     });
+    if (accountType === "Vendor" && publicBusinessName) {
+      try {
+        await dependencies.provisionVendorListing?.(
+          email,
+          publicBusinessName,
+          phoneNumber,
+          request,
+        );
+      } catch (error) {
+        // Signup already succeeded. The vendor workspace repairs provisioning on arrival.
+        dependencies.reportError(error);
+      }
+    }
+    // Welcome delivery is a side effect of completed registration, not part of its success.
+    try {
+      if (accountType) dependencies.scheduleWelcome?.(email, accountType);
+    } catch (error) {
+      dependencies.reportError(error);
+    }
     return response;
   };
 }

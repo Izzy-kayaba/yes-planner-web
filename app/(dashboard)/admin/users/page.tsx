@@ -1,4 +1,5 @@
 // Purpose: implements app/(dashboard)/admin/users/page.tsx for the Yes Planner web application.
+import { loadUserBusinesses } from "@/lib/admin/user-businesses";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { AdminUsersPanel } from "@/features/admin/AdminUsersPanel";
@@ -20,14 +21,16 @@ export default async function AdminUsersPage() {
   const totalItems = await mongoDb.collection("user").countDocuments();
   const users = await mongoDb
     .collection("user")
-    .find({}, { projection: { name: 1, email: 1, role: 1, accountType: 1 } })
+    .find({}, { projection: { name: 1, email: 1, role: 1, accountType: 1, id: 1 } })
     .sort({ createdAt: -1, _id: -1 })
     .limit(pagination.pageSize)
     .toArray();
+  const businessesByUser = await loadUserBusinesses(users);
   const items = users.map((user) => ({
     id: String(user._id),
     name: String(user.name ?? user.email ?? "User"),
     email: String(user.email ?? ""),
+    businesses: businessesByUser.get(String(user._id)) ?? [],
     role: String(
       user.accountType ?? (user.role === "Planner" ? "Vendor" : (user.role ?? "Couple")),
     ),
@@ -43,6 +46,10 @@ export default async function AdminUsersPage() {
         initialUsers={items}
         initialPagination={paginatedResult(items, 1, pagination.pageSize, totalItems).pagination}
         canManage={access.permissions.includes("users.manage")}
+        canSetUpBusiness={
+          access.permissions.includes("users.manage") &&
+          access.permissions.includes("businesses.manage")
+        }
       />
       <p className="text-sm text-yes-muted">
         {text("Private wedding content is not included in user administration.")}

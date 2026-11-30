@@ -1,3 +1,4 @@
+import { sendVendorConnectionRequestEmail } from "@/lib/email";
 import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -146,6 +147,12 @@ export async function POST(request: Request) {
     notifyUserEvent(
       parsed.data.vendorUserId,
       `${wedding.displayName} sent a ${parsed.data.service} work request in Yes Planner.`,
+      (email) =>
+        sendVendorConnectionRequestEmail(
+          email,
+          String(wedding.displayName || "A couple"),
+          parsed.data.service,
+        ),
     ),
   );
   return NextResponse.json(publicRequest(result!), { status: 201 });

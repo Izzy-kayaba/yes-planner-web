@@ -383,6 +383,14 @@ export function AppShell({
             <span>{t("shell.planningMode")}</span>
           </div>
           <div className="topbar-actions">
+            <button
+              aria-label={t("common.search")}
+              className="icon-button quick-search-toggle"
+              onClick={() => searchInput.current?.focus()}
+              type="button"
+            >
+              <Search size={16} aria-hidden="true" />
+            </button>
             <form className="quick-search" onSubmit={submitSearch}>
               <Search size={16} aria-hidden="true" />
               <input

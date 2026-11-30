@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { ChevronDown } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { cn } from "@/lib/cn";
 import type { TranslationKey } from "@/lib/i18n";
@@ -46,20 +47,28 @@ export function WeddingNav({
     activeLink.current?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [navigationPathname]);
 
+  const visibleSections = sections.filter(([, slug]) => {
+    if (role === "Venue") return !slug;
+    if (slug === "website") return role === "Couple" || access === "FullManager";
+    if (role !== "Vendor") return true;
+    if (!slug) return true;
+    return isWorkspaceModule(slug) && canUseWorkspaceModule(role, slug, "read", access);
+  });
+  const currentSection =
+    visibleSections.find(([, slug]) => navigationPathname === (slug ? `${base}/${slug}` : base)) ??
+    visibleSections[0];
+
+  function labelFor(label: string) {
+    return label.startsWith("wedding.") ? t(label as TranslationKey) : text(label);
+  }
+
   return (
-    <nav
-      className="wedding-nav flex w-full min-w-0 max-w-full gap-1 overflow-x-auto rounded-xl border border-yes-line bg-yes-surface p-1.5 [scrollbar-width:none]"
-      aria-label={text("Wedding workspace")}
-    >
-      {sections
-        .filter(([, slug]) => {
-          if (role === "Venue") return !slug;
-          if (slug === "website") return role === "Couple" || access === "FullManager";
-          if (role !== "Vendor") return true;
-          if (!slug) return true;
-          return isWorkspaceModule(slug) && canUseWorkspaceModule(role, slug, "read", access);
-        })
-        .map(([label, slug]) => {
+    <div className="wedding-navigation">
+      <nav
+        className="wedding-nav wedding-nav-tabs flex w-full min-w-0 max-w-full gap-1 overflow-x-auto rounded-xl border border-yes-line bg-yes-surface p-1.5 [scrollbar-width:none]"
+        aria-label={text("Wedding workspace")}
+      >
+        {visibleSections.map(([label, slug]) => {
           const href = slug ? `${base}/${slug}` : base;
           const active = navigationPathname === href;
           return (
@@ -75,11 +84,37 @@ export function WeddingNav({
               key={label}
               ref={active ? activeLink : undefined}
             >
-              {label.startsWith("wedding.") ? t(label as TranslationKey) : text(label)}
+              {labelFor(label)}
             </Link>
           );
         })}
-    </nav>
+      </nav>
+      <details className="wedding-tools-menu">
+        <summary>
+          <span>{text("All wedding tools")}</span>
+          <strong>
+            {currentSection ? labelFor(currentSection[0]) : text("Wedding workspace")}
+          </strong>
+          <ChevronDown aria-hidden="true" size={17} />
+        </summary>
+        <div className="wedding-tools-menu-list">
+          {visibleSections.map(([label, slug]) => {
+            const href = slug ? `${base}/${slug}` : base;
+            const active = navigationPathname === href;
+            return (
+              <Link
+                aria-current={active ? "page" : undefined}
+                className={cn(active && "active")}
+                href={href}
+                key={label}
+              >
+                {labelFor(label)}
+              </Link>
+            );
+          })}
+        </div>
+      </details>
+    </div>
   );
 }
 

@@ -72,3 +72,29 @@ Add an explicit HTTPS image URL to a vendor record before seeding:
 The seed command accepts only JPG, PNG, WebP, or SVG files up to 5 MB. It records the source URL, stores the image in the existing public vendor-media collection, and writes the resulting `/api/v1/media/...` URL into `profileImage`. Re-running the command with unchanged input leaves unchanged records alone and reports them as `Matched without changes`. It does not scrape arbitrary page HTML or use a website favicon automatically. A platform operator must review and approve each direct logo URL before running the seed command.
 
 Country data files are kept at the project root using the pattern `<iso-alpha-2-lowercase>-data.json`, for example `za-data.json`, `us-data.json`, `cd-data.json`, `zm-data.json`, `zw-data.json`, `ng-data.json`, and `fr-data.json`. `data/country-regions.json` contains the 249 country records and their principal subdivisions. Empty country files are intentional until verified business profiles are researched and added; the system does not fabricate vendor listings. The seed command derives the expected country code from the filename and rejects a profile with a different ISO `countryCode`. The combined `data.json` remains available for compatibility.
+
+### Seeded business identity and duplicate retirement
+
+A seed source URL is editable metadata, not listing identity. Keep the existing
+seed key in the curated input when renaming or moving a business. Legacy seed
+rows first match by normalized country, business name and service area; ambiguous
+or account-owned profiles are skipped, never overwritten. A unique database
+index makes re-running the same seed key safe. Imports preserve existing photos.
+
+For the six October duplicate pairs only:
+
+1. Run the read-only check: `node scripts/retire-october-vendor-duplicates.mjs --env production`.
+   Review every hold. Verify the database backup and check for other operational
+   dependencies before applying. MongoDB production must support transactions.
+2. Deploy the claim guard first. Confirm a hidden or retired listing cannot be
+   newly claimed or approved and an eligible listing still accepts claims.
+3. Only then run the same command with `--apply --claim-guard-deployed`. The script
+   rechecks the 12 known IDs, source history, ownership, and claims, holds
+   ambiguous pairs, saves the two original records per affected pair, and
+   retires the duplicate without deleting it. Do not use the general seed script
+   to clean up duplicates.
+4. Independently verify one visible card per completed pair, the surviving
+   detail page, and the retired ID's claim behavior. Keep the rollback snapshots
+   until verification is complete. If rollback is needed, restore only these
+   recorded fields in a transaction after checking for later changes; never
+   overwrite new business activity.

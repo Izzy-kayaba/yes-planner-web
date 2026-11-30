@@ -2,5 +2,11 @@
 import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 
 export default function DashboardLoading() {
-  return <WorkspaceSkeleton variant="dashboard" label="Loading dashboard" />;
+  return (
+    <WorkspaceSkeleton
+      variant="dashboard"
+      demoLayout={process.env.NEXT_PUBLIC_DATA_SOURCE === "demo"}
+      label="Loading dashboard"
+    />
+  );
 }

@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/auth/session";
 import { isSelfServiceRole } from "@/lib/auth/roles";
 import { isExistingGoogleRegistration } from "@/lib/auth/social-registration";
+import { isNewSocialWelcomeRegistration } from "@/lib/auth/signup-welcome";
+import { scheduleSignupWelcome } from "@/lib/auth/schedule-signup-welcome";
 import { detectCountry } from "@/lib/country";
 import { currencyForCountry } from "@/lib/currency";
 import { mongoDb } from "@/lib/mongodb";
@@ -19,20 +21,18 @@ export async function GET(request: Request) {
     cookieStore.get("yes-pending-role")?.value;
   const authIntent = cookieStore.get("yes-auth-intent")?.value;
   const requestedProfileClaim = cookieStore.get("yes-pending-profile-claim")?.value;
-  const user = await mongoDb
-    .collection("user")
-    .findOne(
-      { email: authentication.session.user.email.toLowerCase() },
-      {
-        projection: {
-          createdAt: 1,
-          role: 1,
-          platformRoles: 1,
-          currency: 1,
-          currencyPreferenceSet: 1,
-        },
+  const user = await mongoDb.collection("user").findOne(
+    { email: authentication.session.user.email.toLowerCase() },
+    {
+      projection: {
+        createdAt: 1,
+        role: 1,
+        platformRoles: 1,
+        currency: 1,
+        currencyPreferenceSet: 1,
       },
-    );
+    },
+  );
   const existingGoogleAccount = isExistingGoogleRegistration(authIntent, user?.createdAt);
 
   if (existingGoogleAccount) {
@@ -43,7 +43,10 @@ export async function GET(request: Request) {
     return response;
   }
 
-  if (isSelfServiceRole(requestedAccountType)) {
+  const isPlatformUser =
+    user?.role === "SystemAdmin" ||
+    (Array.isArray(user?.platformRoles) && user.platformRoles.length > 0);
+  if (!isPlatformUser && isSelfServiceRole(requestedAccountType)) {
     await mongoDb.collection("user").updateOne(
       { email: authentication.session.user.email },
       {
@@ -59,10 +62,12 @@ export async function GET(request: Request) {
   // Give a new account the location-based starting currency without locking it;
   // onboarding remains the place where the user confirms the permanent choice.
   if (user?.currencyPreferenceSet !== true && !user?.currency) {
-    await mongoDb.collection("user").updateOne(
-      { email: authentication.session.user.email },
-      { $set: { currency: currencyForCountry(detectCountry(request)), updatedAt: new Date() } },
-    );
+    await mongoDb
+      .collection("user")
+      .updateOne(
+        { email: authentication.session.user.email },
+        { $set: { currency: currencyForCountry(detectCountry(request)), updatedAt: new Date() } },
+      );
   }
 
   let claimSubmissionFailed = false;
@@ -78,9 +83,14 @@ export async function GET(request: Request) {
     }
   }
 
-  const isPlatformUser =
-    user?.role === "SystemAdmin" ||
-    (Array.isArray(user?.platformRoles) && user.platformRoles.length > 0);
+  if (
+    !isPlatformUser &&
+    isSelfServiceRole(requestedAccountType) &&
+    isNewSocialWelcomeRegistration(authIntent, user?.createdAt)
+  ) {
+    scheduleSignupWelcome(authentication.session.user.email, requestedAccountType);
+  }
+
   const destination = isPlatformUser
     ? "/admin"
     : claimSubmissionFailed

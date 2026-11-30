@@ -1,6 +1,8 @@
 // Purpose: implements app/(dashboard)/vendor/page.tsx for the Yes Planner web application.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { ensureVendorAccountListing, vendorAccountCountry } from "@/lib/vendors/account-listing";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
@@ -20,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function VendorPage({
   searchParams,
 }: {
-  searchParams: Promise<{ requestsPage?: string }>;
+  searchParams: Promise<{ requestsPage?: string; claimSubmission?: string }>;
 }) {
   const demoMode = (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo";
   if (!demoMode) {
@@ -31,8 +33,14 @@ export default async function VendorPage({
       parsePagination(new URLSearchParams({ page: params.requestsPage ?? "1", pageSize: "25" })) ??
       parsePagination(new URLSearchParams())!;
     const requestFilter = { vendorUserId: session.user.id, status: "Pending" };
-    const [profile, totalRequests, requests] = await Promise.all([
+    let [profile, pendingClaim, totalRequests, requests] = await Promise.all([
       mongoDb.collection("vendorProfiles").findOne({ ownerUserId: session.user.id }),
+      mongoDb
+        .collection("vendorClaims")
+        .findOne(
+          { claimantUserId: session.user.id, status: "Pending" },
+          { projection: { businessName: 1, createdAt: 1 } },
+        ),
       mongoDb.collection("vendorRequests").countDocuments(requestFilter),
       mongoDb
         .collection("vendorRequests")
@@ -42,7 +50,55 @@ export default async function VendorPage({
         .limit(pagination.pageSize)
         .toArray(),
     ]);
-    if (!profile) redirect("/onboarding");
+    if (!profile && session.user.role === "Vendor") {
+      const user = await mongoDb
+        .collection("user")
+        .findOne(
+          { email: session.user.email },
+          { projection: { publicBusinessName: 1, phoneNumber: 1 } },
+        );
+      if (typeof user?.publicBusinessName === "string" && user.publicBusinessName.length >= 2) {
+        const request = new Request("http://localhost", { headers: await headers() });
+        await ensureVendorAccountListing(
+          session.user.id,
+          user.publicBusinessName,
+          vendorAccountCountry(request, String(user.phoneNumber ?? "")),
+        );
+        profile = await mongoDb
+          .collection("vendorProfiles")
+          .findOne({ ownerUserId: session.user.id });
+      }
+    }
+    if (!profile) {
+      if (!pendingClaim)
+        redirect(session.user.role === "Vendor" ? "/complete-profile" : "/onboarding");
+      const text = await getTextTranslator();
+      return (
+        <div className="section-stack">
+          <PageHeader
+            eyebrow={text("Vendor workspace")}
+            title={text("Your business claim is under review")}
+            description={text(
+              "The marketplace listing remains visible to couples while the ownership request is reviewed.",
+            )}
+          />
+          <section className="panel section-stack">
+            <div>
+              <p className="eyebrow">{text("Claim submitted")}</p>
+              <h2>{String(pendingClaim.businessName ?? text("Existing business listing"))}</h2>
+              <p className="text-yes-muted">
+                {text(
+                  "You can continue once an administrator verifies the business details and approves management access.",
+                )}
+              </p>
+            </div>
+            <Link className="button button-secondary" href="/onboarding">
+              {text("Review business details")}
+            </Link>
+          </section>
+        </div>
+      );
+    }
     const collaborations = await mongoDb
       .collection("weddingCollaborators")
       .find({ userId: session.user.id, status: "Active" })
@@ -78,7 +134,7 @@ export default async function VendorPage({
     return (
       <VendorWorkspace
         businessName={String(profile.businessName)}
-        contactName={String(profile.contactName)}
+        contactName={String(profile.contactName || profile.businessName)}
         portfolioCount={Array.isArray(profile.portfolioImages) ? profile.portfolioImages.length : 0}
         services={Array.isArray(profile.services) ? profile.services.map(String) : []}
         activeWeddings={activeWeddings.map((wedding) => ({

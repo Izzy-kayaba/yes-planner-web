@@ -10,9 +10,10 @@ export function currencyForCountry(country: string | null | undefined): Supporte
 }
 
 export function formatMoney(amountMinor: number, currency: SupportedCurrency) {
-  const amount = Math.round(amountMinor / 100).toLocaleString("en-US", {
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
+  const hasCents = Math.abs(amountMinor % 100) !== 0;
+  const amount = (amountMinor / 100).toLocaleString("en-US", {
+    maximumFractionDigits: hasCents ? 2 : 0,
+    minimumFractionDigits: hasCents ? 2 : 0,
   });
   return currency === "ZAR" ? `R${amount}` : `${amount}$`;
 }

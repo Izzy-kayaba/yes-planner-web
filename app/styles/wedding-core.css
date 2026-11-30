@@ -303,6 +303,64 @@
   color: #fff;
   font: 24px var(--display);
 }
+.budget-commitment-text {
+  display: none;
+}
+.budget-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+}
+.budget-export-menu {
+  position: relative;
+}
+.budget-export-menu > summary {
+  list-style: none;
+}
+.budget-export-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.budget-export-menu > div {
+  margin-top: 8px;
+}
+.budget-export-menu[open] > div {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 3;
+  min-width: max-content;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.budget-ring-skeleton {
+  width: 120px;
+  height: 120px;
+  justify-self: center;
+  display: block;
+  border: 14px solid color-mix(in srgb, #ead5b5 50%, transparent);
+  border-radius: 50%;
+  background: transparent;
+}
+.budget-retry-state {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.budget-retry-state p,
+.budget-retry-state h3 {
+  margin: 0;
+}
+.budget-row-values {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+}
 .payment-list {
   display: grid;
 }
@@ -1095,6 +1153,115 @@
 .seating-list-guests em {
   font-style: normal;
 }
+
+.wedding-navigation {
+  min-width: 0;
+  width: 100%;
+}
+
+.wedding-tools-menu {
+  display: none;
+  position: relative;
+  width: 100%;
+}
+
+.wedding-tools-menu summary {
+  min-height: 52px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.wedding-tools-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.wedding-tools-menu summary > span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wedding-tools-menu summary > strong {
+  min-width: 0;
+  justify-self: end;
+  overflow: hidden;
+  color: var(--wine);
+  font-size: 13px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wedding-tools-menu-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.wedding-tools-menu-list a {
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.wedding-tools-menu-list a:hover,
+.wedding-tools-menu-list a.active {
+  background: var(--surface-soft);
+  color: var(--wine);
+}
+
+.overview-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wedding-header-countdown {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.wedding-header-countdown strong {
+  color: var(--wine);
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
+}
+
 @media print {
   @page {
     size: A4 portrait;
@@ -2058,6 +2225,17 @@
   justify-content: flex-end;
   gap: 10px;
 }
+.publication-quick-actions {
+  display: none;
+}
+.publication-draft-note {
+  margin: 0;
+  border: 1px dashed var(--line);
+  border-radius: 11px;
+  padding: 11px 13px;
+  color: var(--muted);
+  font-size: 13px;
+}
 @media (max-width: 700px) {
   .publication-builder-intro {
     grid-template-columns: 1fr;
@@ -2087,4 +2265,41 @@
   .publication-actions > * {
     flex: 1 1 100%;
   }
+  .publication-quick-actions {
+    position: sticky;
+    top: 8px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: var(--shadow-soft);
+  }
+  .publication-quick-actions > * {
+    min-width: 0;
+  }
+  .publication-quick-actions > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.workspace-guest-skeleton-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.overview-ring-skeleton {
+  background: none;
+  border: 14px solid color-mix(in srgb, var(--surface-soft) 45%, transparent);
+}
+.workspace-budget-skeleton {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.workspace-budget-skeleton .budget-ring-skeleton {
+  border-color: var(--line);
 }

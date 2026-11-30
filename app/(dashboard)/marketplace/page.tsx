@@ -25,7 +25,9 @@ export default async function MarketplacePage() {
     startingPriceMaxMinor: Number(profile.startingPriceMaxMinor ?? profile.startingPriceMinor ?? 0),
     startingPriceRangeKey: String(profile.startingPriceRangeKey ?? ""),
     profileImage: String(profile.profileImage ?? ""),
-    claimed: Boolean(profile.claimed || (profile.ownerUserId && !profile.seeded)),
+    claimed: Boolean(
+      profile.claimed || (profile.ownerUserId && !profile.seeded && !profile.accountGenerated),
+    ),
   }));
   return <LiveMarketplace vendors={vendors} />;
 }

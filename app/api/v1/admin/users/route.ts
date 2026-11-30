@@ -1,3 +1,4 @@
+import { loadUserBusinesses } from "@/lib/admin/user-businesses";
 import { GridFSBucket, ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -68,18 +69,20 @@ export async function GET(request: Request) {
   const users = await mongoDb
     .collection("user")
     .find(filter, {
-      projection: { name: 1, email: 1, role: 1, accountType: 1, createdAt: 1, image: 1 },
+      projection: { name: 1, email: 1, role: 1, accountType: 1, createdAt: 1, image: 1, id: 1 },
     })
     .sort(sort)
     .skip(pagination.skip)
     .limit(pagination.pageSize)
     .toArray();
+  const businessesByUser = await loadUserBusinesses(users);
   const items = users.map((user: Record<string, unknown>) => ({
     id: String(user._id),
     name: user.name,
     email: user.email,
     role: user.role,
     accountType: user.accountType ?? (user.role === "Planner" ? "Vendor" : user.role),
+    businesses: businessesByUser.get(String(user._id)) ?? [],
     image: user.image ?? null,
     createdAt: user.createdAt,
   }));
@@ -124,7 +127,7 @@ async function userAdministrationDetails(user: Record<string, unknown>) {
       .collection("vendorProfiles")
       .find(
         { ownerUserId: { $in: userIds } },
-        { projection: { businessName: 1, services: 1, claimed: 1 } },
+        { projection: { businessName: 1, services: 1, claimed: 1, published: 1 } },
       )
       .toArray(),
   ]);
@@ -162,6 +165,7 @@ async function userAdministrationDetails(user: Record<string, unknown>) {
           ? business.services.filter((service): service is string => typeof service === "string")
           : [],
         claimed: business.claimed === true,
+        published: business.published === true,
       })),
     },
   };

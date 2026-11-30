@@ -2,7 +2,7 @@
 // Purpose: implements components/ui/Modal.tsx for the Yes Planner web application.
 
 import { X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function Modal({
@@ -19,13 +19,37 @@ export function Modal({
   onClose: () => void;
 }) {
   const { text } = useLanguage();
+  const dialogRef = useRef<HTMLElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!open) return;
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusable = getFocusable(dialogRef.current);
+    focusable[0]?.focus();
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const elements = getFocusable(dialogRef.current);
+      if (!elements.length) return;
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      returnFocusRef.current?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -39,10 +63,11 @@ export function Modal({
       }}
     >
       <section
-        className="yes-modal-scroll max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-yes-line bg-yes-surface p-6 shadow-yes max-sm:max-h-[calc(100vh-1.5rem)] max-sm:rounded-xl max-sm:p-4"
+        className="yes-modal-scroll flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-yes-line bg-yes-surface p-6 shadow-yes max-sm:max-h-[calc(100vh-1.5rem)] max-sm:rounded-xl max-sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
+        ref={dialogRef}
       >
         <header className="mb-5 flex items-start justify-between gap-5">
           <div>
@@ -63,5 +88,14 @@ export function Modal({
         {children}
       </section>
     </div>
+  );
+}
+
+function getFocusable(root: HTMLElement | null) {
+  if (!root) return [];
+  return Array.from(
+    root.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+    ),
   );
 }

@@ -10,16 +10,27 @@ export default async function CompleteProfilePage() {
   const session = await requirePageRole();
   const text = await getTextTranslator();
   const user = await mongoDb.collection("user").findOne({ email: session.user.email });
-  if (user?.phoneNumber) redirect("/dashboard");
+  const requiresBusinessName =
+    session.user.role === "Vendor" &&
+    !(await mongoDb
+      .collection("vendorProfiles")
+      .findOne({ ownerUserId: session.user.id }, { projection: { _id: 1 } }));
+  if (user?.phoneNumber && !requiresBusinessName) redirect("/dashboard");
   return (
     <div className="auth-card">
       <AuthHeading mode="register" />
       <div className="alert alert-info mb-5">
-        {text("A valid phone number is required before you continue.")}
+        {text(
+          requiresBusinessName
+            ? "Enter the business name couples will see."
+            : "A valid phone number is required before you continue.",
+        )}
       </div>
       <ProfileCompletionForm
         firstName={String(user?.firstName ?? "")}
         lastName={String(user?.lastName ?? "")}
+        phoneNumber={String(user?.phoneNumber ?? "")}
+        requiresBusinessName={requiresBusinessName}
       />
     </div>
   );

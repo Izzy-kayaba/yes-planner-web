@@ -383,10 +383,75 @@
   width: 36px;
   padding-inline: 0;
 }
+.admin-account-preview {
+  min-width: 0;
+}
+.admin-account-preview-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-account-preview-row:last-child {
+  border-bottom: 0;
+}
+.admin-account-preview-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.admin-account-preview-copy strong,
+.admin-account-preview-copy small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-account-preview-copy strong {
+  font-size: 14px;
+}
+.admin-account-preview-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.admin-preview-link {
+  color: var(--wine);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-preview-link:hover {
+  text-decoration: underline;
+}
 .admin-staff-row > div:first-child > strong {
   font-size: 15px;
 }
 @media (max-width: 520px) {
+  .admin-dashboard .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .admin-dashboard .stats-grid > article {
+    min-height: 0;
+    padding: 14px;
+  }
+  .admin-dashboard .dashboard-grid {
+    gap: 12px;
+  }
+  .admin-dashboard .claim-review-list > div {
+    min-height: 0;
+    padding-block: 9px;
+  }
+  .admin-account-preview-row {
+    gap: 9px;
+    padding-block: 10px;
+  }
+  .admin-account-preview-row .status-pill {
+    padding-inline: 7px;
+    font-size: 10px;
+  }
   .admin-user-row {
     grid-template-columns: 34px minmax(0, 1fr) auto auto;
     gap: 7px;

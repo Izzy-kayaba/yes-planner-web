@@ -18,6 +18,8 @@ export function useWorkspaceCollection<T extends { id: EntityId }>(
   const resolvedWeddingId = weddingId ?? params.weddingId ?? (demoMode ? "ruth-izzy" : "");
   const [items, setItems] = useState<T[]>(() => (demoMode ? seed : []));
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [requestVersion, setRequestVersion] = useState(0);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<Pagination>(() => ({
     page: 1,
@@ -36,6 +38,8 @@ export function useWorkspaceCollection<T extends { id: EntityId }>(
       setLoading(false);
       return;
     }
+    setLoading(true);
+    setError(null);
     getBackend()
       .list(resolvedWeddingId, module, seed, page, PAGE_SIZE)
       .then((result) => {
@@ -44,7 +48,12 @@ export function useWorkspaceCollection<T extends { id: EntityId }>(
           setPagination(result.pagination);
         }
       })
-      .catch((error: Error) => toast.error(error.message))
+      .catch((error: Error) => {
+        if (active) {
+          setError(error.message);
+          toast.error(error.message);
+        }
+      })
       .finally(() => {
         // Do not let a stale request change the loading state of the current view.
         if (active) setLoading(false);
@@ -52,7 +61,11 @@ export function useWorkspaceCollection<T extends { id: EntityId }>(
     return () => {
       active = false;
     };
-  }, [module, page, resolvedWeddingId]);
+  }, [module, page, requestVersion, resolvedWeddingId]);
+
+  const retry = useCallback(() => {
+    setRequestVersion((value) => value + 1);
+  }, []);
 
   const create = useCallback(
     async (value: Omit<T, "id">) => {
@@ -101,5 +114,5 @@ export function useWorkspaceCollection<T extends { id: EntityId }>(
     [items.length, module, page, resolvedWeddingId, seed],
   );
 
-  return { items, loading, create, update, remove, setItems, page, setPage, pagination };
+  return { items, loading, error, retry, create, update, remove, setItems, page, setPage, pagination };
 }

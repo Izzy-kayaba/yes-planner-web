@@ -4,6 +4,8 @@ import type { WeddingProfile } from "@/lib/dashboard/types";
 import { getTextTranslator } from "@/lib/i18n-server";
 import { getInitials } from "@/lib/initials";
 import type { PlatformRole } from "@/lib/auth/roles";
+import { getLocale } from "next-intl/server";
+import { daysUntil, formatDisplayDate } from "@/lib/date-time";
 
 export async function WeddingWorkspaceHeader({
   access,
@@ -15,9 +17,13 @@ export async function WeddingWorkspaceHeader({
   role?: PlatformRole;
 }) {
   const text = await getTextTranslator();
+  const locale = await getLocale();
+  const language = locale === "fr" ? "fr" : "en";
   const demoMode = (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo";
   const displayName = demoMode ? currentWedding.partnerNames : (wedding?.displayName ?? "");
   const date = demoMode ? currentWedding.date : (wedding?.weddingDate ?? "");
+  const displayDate = formatDisplayDate(date, language);
+  const daysRemaining = date ? daysUntil(date) : null;
 
   return (
     <div className="wedding-workspace-header flex min-w-0 items-center justify-between">
@@ -27,14 +33,18 @@ export async function WeddingWorkspaceHeader({
             {getInitials(displayName)}
           </span>
         </span>
-        <p className="m-0 grid gap-0.5">
-          <strong className="font-display text-sm font-normal">{displayName}</strong>
+        <div className="m-0 grid gap-0.5">
+          <h1 className="m-0 font-display text-sm font-normal">{displayName || text("Wedding overview")}</h1>
           <small className="text-[11px] text-yes-muted">
-            {text(date)}
-            {demoMode ? ` · ${currentWedding.daysRemaining} ${text("days")}` : ""}
+            {displayDate}
           </small>
-        </p>
+        </div>
       </div>
+      {daysRemaining !== null && (
+        <span className="wedding-header-countdown">
+          <strong>{daysRemaining}</strong> {text("days to go")}
+        </span>
+      )}
       <span className="rounded-full border border-yes-line px-2.5 py-1.5 text-[11px] font-extrabold text-yes-muted max-md:hidden">
         {text(
           role === "Venue"

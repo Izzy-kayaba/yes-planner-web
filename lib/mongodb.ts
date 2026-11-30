@@ -88,6 +88,16 @@ export async function ensureMongoIndexes() {
         { "metadata.ownerUserId": 1, "metadata.weddingKey": 1, uploadDate: -1 },
         { name: "wedding_media_owner_wedding" },
       ),
+    mongoDb
+      .collection("vendorProfiles")
+      .createIndex(
+        { adminSetupKey: 1 },
+        {
+          name: "vendor_admin_setup_key",
+          unique: true,
+          partialFilterExpression: { adminSetupKey: { $type: "string" } },
+        },
+      ),
     mongoDb.collection("vendorProfiles").createIndex(
       { ownerUserId: 1 },
       {

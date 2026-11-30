@@ -32,6 +32,7 @@ export async function GET(request: Request) {
       portfolioImages: 1,
       claimed: 1,
       seeded: 1,
+      accountGenerated: 1,
     })
     .sort({ businessName: 1, _id: 1 })
     .skip(pagination.skip)
@@ -50,7 +51,9 @@ export async function GET(request: Request) {
     startingPriceRangeKey: vendor.startingPriceRangeKey ?? "",
     profileImage: vendor.profileImage ?? "",
     portfolioImages: vendor.portfolioImages ?? [],
-    claimed: Boolean(vendor.claimed || (vendor.ownerUserId && !vendor.seeded)),
+    claimed: Boolean(
+      vendor.claimed || (vendor.ownerUserId && !vendor.seeded && !vendor.accountGenerated),
+    ),
   }));
   return NextResponse.json(
     paginatedResult(items, pagination.page, pagination.pageSize, totalItems),

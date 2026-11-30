@@ -33,7 +33,7 @@ export default async function AdminPage({
     parsePagination(new URLSearchParams({ page: params.claimsPage ?? "1", pageSize: "25" })) ??
     parsePagination(new URLSearchParams())!;
   const usersPagination =
-    parsePagination(new URLSearchParams({ page: params.usersPage ?? "1", pageSize: "25" })) ??
+    parsePagination(new URLSearchParams({ page: params.usersPage ?? "1", pageSize: "4" })) ??
     parsePagination(new URLSearchParams())!;
   const text = await getTextTranslator();
   const canSeeUsers = permissions.includes("users.view");
@@ -96,7 +96,7 @@ export default async function AdminPage({
     permissions.includes("audit.view");
 
   return (
-    <div className="section-stack">
+    <div className="section-stack admin-dashboard">
       <PageHeader
         eyebrow="System administration"
         title="Yes Planner operations"
@@ -128,6 +128,7 @@ export default async function AdminPage({
             initialUsers={users.items}
             initialPagination={users.pagination}
             canManage={false}
+            preview
           />
         )}
         {permissions.includes("integrations.view") && (

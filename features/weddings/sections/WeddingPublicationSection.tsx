@@ -7,8 +7,10 @@ import { apiRequest } from "@/lib/api/client";
 import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 import { WeddingPublicationBuilder } from "@/features/weddings/WeddingPublicationBuilder";
 import type { WeddingPublication } from "@/lib/wedding-publication";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function WeddingPublicationSection() {
+  const { text } = useLanguage();
   const { weddingId } = useParams<{ weddingId: string }>();
   const [publication, setPublication] = useState<WeddingPublication | null>(null);
   useEffect(() => {
@@ -25,6 +27,6 @@ export function WeddingPublicationSection() {
   return publication ? (
     <WeddingPublicationBuilder initial={publication} />
   ) : (
-    <WorkspaceSkeleton variant="publication" label="Loading wedding website" />
+    <WorkspaceSkeleton variant="publication" label={text("Loading wedding website")} />
   );
 }

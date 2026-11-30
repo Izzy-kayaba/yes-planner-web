@@ -28,6 +28,7 @@ export default async function PublicWeddingRoute({ params }: PageProps) {
       weddingKey: wedding.weddingKey,
       module: "timeline",
       deletedAt: { $exists: false },
+      "data.guestFacing": true,
     })
     .sort({ createdAt: 1 })
     .toArray();

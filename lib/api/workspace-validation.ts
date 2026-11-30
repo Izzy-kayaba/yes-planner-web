@@ -21,13 +21,7 @@ export function validateWorkspaceMoney(module: WorkspaceModule, data: Record<str
   // Reject ambiguous major-unit field names; the app stores monetary values as minor units.
   const invalidField = Object.keys(data).find((field) => forbiddenMoneyFields.has(field));
   if (invalidField) return `${invalidField} cannot be stored. Store minor units only.`;
-  if (
-    (requiredMoneyFields[module] ?? []).length &&
-    data.currency !== "USD" &&
-    data.currency !== "ZAR"
-  ) {
-    return "currency must be USD or ZAR.";
-  }
+  // Currency is a permanent user-level display preference, not a required field on each record.
   // Each money-bearing module has a specific set of fields that must be safe non-negative integers.
   for (const field of requiredMoneyFields[module] ?? []) {
     const value = data[field];

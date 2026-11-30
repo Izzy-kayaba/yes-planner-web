@@ -56,7 +56,7 @@ export function TasksSection() {
   }
 
   return loading ? (
-    <WorkspaceSkeleton variant="table" columns={5} />
+    <WorkspaceSkeleton variant="tasks" />
   ) : (
     <section className="panel table-panel">
       <div className="table-toolbar">

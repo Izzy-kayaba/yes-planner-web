@@ -18,6 +18,7 @@ export function YesSelect({
   name,
   disabled = false,
   invalid = false,
+  "aria-describedby": ariaDescribedBy,
   required = false,
   compact = false,
   leadingIcon,
@@ -33,6 +34,7 @@ export function YesSelect({
   name?: string;
   disabled?: boolean;
   invalid?: boolean;
+  "aria-describedby"?: string;
   required?: boolean;
   compact?: boolean;
   leadingIcon?: ReactNode;
@@ -145,6 +147,7 @@ export function YesSelect({
       <button
         id={controlId}
         aria-controls={`${controlId}-options`}
+        aria-describedby={ariaDescribedBy}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-invalid={invalid || undefined}

@@ -14,7 +14,7 @@ import { SearchField } from "@/components/forms/SearchField";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Pagination } from "@/components/ui/Pagination";
 import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
-import { MetricGrid, MetricGridSkeleton } from "@/features/weddings/MetricGrid";
+import { MetricGrid } from "@/features/weddings/MetricGrid";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { vendors } from "@/lib/demo-data";
 import { getInitials } from "@/lib/initials";
@@ -92,17 +92,7 @@ export function VendorsSection() {
   }
 
   return loading ? (
-    <>
-      <MetricGridSkeleton
-        items={[
-          { label: "Confirmed", value: "0", detail: "Core team secured" },
-          { label: "Quotes open", value: "0", detail: "Awaiting decisions" },
-          { label: "Saved", value: "0", detail: "Portfolio shortlist" },
-          { label: "Average rating", value: "—", detail: "Across your team" },
-        ]}
-      />
-      <WorkspaceSkeleton variant="vendors" />
-    </>
+    <WorkspaceSkeleton variant="vendors" includeMetrics />
   ) : (
     <>
       <MetricGrid

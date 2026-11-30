@@ -18,13 +18,14 @@ export default async function VendorProfilePage({
     .findOne({ _id: new ObjectId(vendorId), published: true });
   if (!profile) notFound();
   const ownerId = typeof profile.ownerUserId === "string" ? profile.ownerUserId : "";
-  const vendorUser = ownerId
-    ? await mongoDb
-        .collection("user")
-        .findOne(ObjectId.isValid(ownerId) ? { _id: new ObjectId(ownerId) } : { id: ownerId }, {
-          projection: { phoneNumber: 1 },
-        })
-    : null;
+  const vendorUser =
+    ownerId && profile.accountGenerated !== true
+      ? await mongoDb
+          .collection("user")
+          .findOne(ObjectId.isValid(ownerId) ? { _id: new ObjectId(ownerId) } : { id: ownerId }, {
+            projection: { phoneNumber: 1 },
+          })
+      : null;
   const existingRequest =
     session.user.role === "Couple" && ownerId
       ? await mongoDb.collection("vendorRequests").findOne({
@@ -41,12 +42,19 @@ export default async function VendorProfilePage({
       : null;
   return (
     <VendorPublicProfile
-      canRequest={session.user.role === "Couple" && Boolean(ownerId)}
+      canRequest={
+        session.user.role === "Couple" &&
+        Boolean(ownerId) &&
+        ((Array.isArray(profile.services) && profile.services.length > 0) ||
+          Boolean(existingRequest))
+      }
       canClaim={
         ["Vendor", "Venue"].includes(session.user.role) && !ownerId && Boolean(profile.seeded)
       }
       profileId={vendorId}
-      claimed={Boolean(profile.claimed || (ownerId && !profile.seeded))}
+      claimed={Boolean(
+        profile.claimed || (ownerId && !profile.seeded && !profile.accountGenerated),
+      )}
       claimStatus={existingClaim ? String(existingClaim.status) : undefined}
       requestStatus={existingRequest ? String(existingRequest.status) : undefined}
       vendor={{

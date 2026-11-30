@@ -166,45 +166,50 @@ export function VendorOnboardingForm({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!value.services.length) {
+    const claimingExisting = Boolean(selectedBusinessProfileId);
+    if (!claimingExisting && !value.services.length) {
       toast.error(text("Select at least one service."));
       return;
     }
     // Reject an inverted range before sending it to the API so the user receives immediate feedback.
-    const priceValidation = validateVendorPriceRange(
-      value.startingPriceMinMinor,
-      value.startingPriceMaxMinor,
-    );
-    if (!priceValidation.valid) {
-      toast.error(text(priceValidation.message));
-      return;
+    if (!claimingExisting) {
+      const priceValidation = validateVendorPriceRange(
+        value.startingPriceMinMinor,
+        value.startingPriceMaxMinor,
+      );
+      if (!priceValidation.valid) {
+        toast.error(text(priceValidation.message));
+        return;
+      }
     }
-    const startingPriceRangeKey =
-      value.startingPriceRangeKey ||
-      inferMoneyRange(vendorPriceRanges, value.startingPriceMinMinor);
+    const startingPriceRangeKey = claimingExisting
+      ? ""
+      : value.startingPriceRangeKey ||
+        inferMoneyRange(vendorPriceRanges, value.startingPriceMinMinor);
     setSaving(true);
     try {
-      await apiRequest("/api/v1/vendor-profile", {
-        method: "PUT",
-        body: JSON.stringify({
-          ...value,
-          startingPriceMinor: value.startingPriceMinMinor,
-          priceCurrency: value.priceCurrency ?? value.currency ?? "USD",
-          currency: value.currency,
-          startingPriceMinMinor: value.startingPriceMinMinor,
-          startingPriceMaxMinor: value.startingPriceMaxMinor,
-          startingPriceRangeKey,
-        }),
-      });
-      if (selectedBusinessProfileId) {
+      if (claimingExisting) {
         await apiRequest("/api/v1/vendor-profile/claim", {
           method: "POST",
           body: JSON.stringify({ profileId: selectedBusinessProfileId }),
         });
+      } else {
+        await apiRequest("/api/v1/vendor-profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            ...value,
+            startingPriceMinor: value.startingPriceMinMinor,
+            priceCurrency: value.priceCurrency ?? value.currency ?? "USD",
+            currency: value.currency,
+            startingPriceMinMinor: value.startingPriceMinMinor,
+            startingPriceMaxMinor: value.startingPriceMaxMinor,
+            startingPriceRangeKey,
+          }),
+        });
       }
       await Promise.all(removedImages.map((image) => removeImage(image).catch(() => undefined)));
       setRemovedImages([]);
-      toast.success(text("Vendor profile saved."));
+      toast.success(text(claimingExisting ? "Business claim submitted." : "Vendor profile saved."));
       router.push("/vendor");
       router.refresh();
     } catch (error) {
@@ -227,22 +232,22 @@ export function VendorOnboardingForm({
       </div>
       <div className="form-row">
         <label>
-          <FieldLabel required>{text("Business name")}</FieldLabel>
+          <FieldLabel required={!selectedBusinessProfileId}>{text("Business name")}</FieldLabel>
           <input
             id="vendor-business-name"
             name="businessName"
             onChange={(event) => update("businessName", event.target.value)}
-            required
+            required={!selectedBusinessProfileId}
             value={value.businessName}
           />
         </label>
         <label>
-          <FieldLabel required>{text("Contact name")}</FieldLabel>
+          <FieldLabel required={!selectedBusinessProfileId}>{text("Contact name")}</FieldLabel>
           <input
             id="vendor-contact-name"
             name="contactName"
             onChange={(event) => update("contactName", event.target.value)}
-            required
+            required={!selectedBusinessProfileId}
             value={value.contactName}
           />
         </label>
@@ -255,7 +260,9 @@ export function VendorOnboardingForm({
         )}
       </div>
       <label>
-        <FieldLabel required>{text("Business description")}</FieldLabel>
+        <FieldLabel required={!selectedBusinessProfileId}>
+          {text("Business description")}
+        </FieldLabel>
         <textarea
           id="vendor-description"
           maxLength={2000}
@@ -265,7 +272,7 @@ export function VendorOnboardingForm({
           placeholder={text(
             "Describe your approach, experience and what makes your service special.",
           )}
-          required
+          required={!selectedBusinessProfileId}
           rows={5}
           value={value.bio}
         />
@@ -276,7 +283,9 @@ export function VendorOnboardingForm({
         <span>2</span>
         <div>
           <h2>
-            <FieldLabel required>{text("Services offered")}</FieldLabel>
+            <FieldLabel required={!selectedBusinessProfileId}>
+              {text("Services offered")}
+            </FieldLabel>
           </h2>
           <p>{text("Choose every service couples can request from you.")}</p>
         </div>
@@ -300,7 +309,7 @@ export function VendorOnboardingForm({
       </div>
       <div className="form-row">
         <label>
-          <FieldLabel required>
+          <FieldLabel required={!selectedBusinessProfileId}>
             {text("Minimum price")} ({value.currency ?? "USD"})
           </FieldLabel>
           <input
@@ -310,14 +319,14 @@ export function VendorOnboardingForm({
             onChange={(event) =>
               update("startingPriceMinMinor", Math.round(Number(event.target.value) * 100))
             }
-            required
+            required={!selectedBusinessProfileId}
             step="0.01"
             type="number"
             value={value.startingPriceMinMinor / 100 || ""}
           />
         </label>
         <label>
-          <FieldLabel required>
+          <FieldLabel required={!selectedBusinessProfileId}>
             {text("Maximum price")} ({value.currency ?? "USD"})
           </FieldLabel>
           <input
@@ -327,14 +336,14 @@ export function VendorOnboardingForm({
             onChange={(event) =>
               update("startingPriceMaxMinor", Math.round(Number(event.target.value) * 100))
             }
-            required
+            required={!selectedBusinessProfileId}
             step="0.01"
             type="number"
             value={value.startingPriceMaxMinor / 100 || ""}
           />
         </label>
         <label>
-          <FieldLabel required>{text("Service area")}</FieldLabel>
+          <FieldLabel required={!selectedBusinessProfileId}>{text("Service area")}</FieldLabel>
           <YesSelect
             ariaLabel={text("Service area")}
             id="vendor-service-area"
@@ -344,13 +353,18 @@ export function VendorOnboardingForm({
             }
             options={countryOptions(language)}
             placeholder={text("Select a country")}
-            required
+            required={!selectedBusinessProfileId}
             value={value.serviceArea || value.countryCode}
           />
         </label>
         {(claimsLoading || claimableProfiles.length > 0) && (
           <label>
             <FieldLabel>{text("Claim an existing business listing (optional)")}</FieldLabel>
+            <small className="field-help">
+              {text(
+                "Create a new business listing by default, or claim a card already visible in the marketplace.",
+              )}
+            </small>
             <YesSelect
               ariaLabel={text("Business listing to claim")}
               disabled={claimsLoading}
