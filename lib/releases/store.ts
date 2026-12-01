@@ -1,23 +1,28 @@
 import { randomUUID } from "node:crypto";
 import type { Db, ObjectId } from "mongodb";
 import {
+  customerAudiences,
   digest,
   notesFingerprint,
   renderRelease,
   versionOrder,
+  type CustomerAudience,
   type ReleaseLanguage,
   type ReleaseNotes,
 } from "./content.ts";
-import { audienceDecision, emailFingerprint } from "./recipients.ts";
+import { audienceDecision, emailFingerprint, type OwnerIdentity } from "./recipients.ts";
 import { attemptDelivery } from "./delivery.ts";
 
+type Message = NonNullable<ReturnType<typeof renderRelease>>;
+type Edition = Record<ReleaseLanguage, Message | null>;
 type Campaign = {
   _id: string;
   order: string;
   fingerprint: string;
   deploymentId: string;
   promotedAt: Date;
-  messages: Record<ReleaseLanguage, ReturnType<typeof renderRelease>>;
+  audienceVersion?: 1;
+  messages: Partial<Record<CustomerAudience, Edition>>;
   scanComplete?: boolean;
   scanCursor?: ObjectId;
   excluded?: number;
@@ -34,15 +39,28 @@ type Recipient = {
   availableAt: Date;
   attempts: number;
   providerId?: string;
+  messageFingerprint?: string;
   reason?: string;
 };
 type Promotion = { _id: string; eventId: string; promotedAt: Date; status: string };
-type Filters = { excluded: ReadonlySet<string>; suppressed: ReadonlySet<string> };
-type Send = (
-  email: string,
-  message: ReturnType<typeof renderRelease>,
-  id: string,
-) => Promise<string>;
+type Filters = {
+  excluded: ReadonlySet<string>;
+  suppressed: ReadonlySet<string>;
+  owner?: OwnerIdentity;
+  privateEdition?: (version: string, language: ReleaseLanguage) => Message | null;
+};
+
+function audienceMessage(
+  campaign: Campaign,
+  decision: Extract<ReturnType<typeof audienceDecision>, { reason: "eligible" }>,
+  filters: Filters,
+) {
+  if (campaign.audienceVersion !== 1) return null;
+  return decision.audience === "owner"
+    ? (filters.privateEdition?.(campaign._id, decision.language) ?? null)
+    : (campaign.messages[decision.audience]?.[decision.language] ?? null);
+}
+type Send = (email: string, message: Message, id: string) => Promise<string>;
 
 export function releaseCollections(db: Db) {
   return {
@@ -149,7 +167,16 @@ export async function admitRelease(
         fingerprint,
         deploymentId: event._id,
         promotedAt: event.promotedAt,
-        messages: { en: renderRelease(notes, "en"), fr: renderRelease(notes, "fr") },
+        audienceVersion: 1,
+        messages: Object.fromEntries(
+          customerAudiences.map((audience) => [
+            audience,
+            {
+              en: renderRelease(notes, "en", audience),
+              fr: renderRelease(notes, "fr", audience),
+            },
+          ]),
+        ),
       });
       reason = "queued";
     }
@@ -163,6 +190,7 @@ const projection = {
   emailVerified: 1,
   role: 1,
   accountType: 1,
+  platformRoles: 1,
   banned: 1,
   disabled: 1,
   deletedAt: 1,
@@ -195,7 +223,11 @@ export async function prepareRecipients(
   let excluded = 0;
   const writes = [];
   for (const user of batch) {
-    const decision = audienceDecision(user, filters.excluded, filters.suppressed);
+    const decision = audienceDecision(user, filters.excluded, filters.suppressed, filters.owner);
+    if (decision.reason === "eligible" && !audienceMessage(campaign, decision, filters)) {
+      excluded++;
+      continue;
+    }
     if (decision.reason === "eligible") eligibleRows++;
     else excluded++;
     if (decision.reason !== "eligible" && decision.reason !== "opted_out") continue;
@@ -269,7 +301,13 @@ export async function dispatchRecipients(
     if (!row) break;
     const user =
       row.userId && !row.blocked ? await users.findOne({ _id: row.userId }, { projection }) : null;
-    const decision = user && audienceDecision(user, filters.excluded, filters.suppressed);
+    const decision =
+      user && audienceDecision(user, filters.excluded, filters.suppressed, filters.owner);
+    const message =
+      decision && decision.reason === "eligible"
+        ? audienceMessage(campaign, decision, filters)
+        : null;
+    const fingerprint = message ? digest(JSON.stringify(message)) : null;
     const optedOut =
       decision?.reason === "eligible" &&
       (await users.findOne(
@@ -279,7 +317,10 @@ export async function dispatchRecipients(
     if (
       decision?.reason !== "eligible" ||
       emailFingerprint(decision.email) !== row.addressHash ||
-      optedOut
+      optedOut ||
+      !message ||
+      !fingerprint ||
+      (row.messageFingerprint != null && row.messageFingerprint !== fingerprint)
     ) {
       await recipients.updateOne(
         { _id: row._id, state: "sending" },
@@ -292,8 +333,14 @@ export async function dispatchRecipients(
       );
       continue;
     }
+    // The provider idempotency key must never be reused for a different edition.
+    const pinned = await recipients.updateOne(
+      { _id: row._id, state: "sending" },
+      { $set: { messageFingerprint: fingerprint } },
+    );
+    if (!pinned.matchedCount) continue;
     const outcome = await attemptDelivery(
-      () => send(decision.email, campaign.messages[decision.language], row._id),
+      () => send(decision.email, message, row._id),
       row.attempts,
     );
     // An authenticated Resend event may have already reconciled this row.
@@ -334,15 +381,16 @@ export async function releaseCounts(db: Db, version: string) {
   };
 }
 
-export async function previewCounts(db: Db, filters: Filters) {
+export async function previewCounts(db: Db, filters: Filters, audience: CustomerAudience) {
   const { users } = releaseCollections(db);
   const eligible = new Set<string>();
   const blocked = new Set<string>();
   let scanned = 0;
   for await (const user of users.find({}, { projection })) {
     scanned++;
-    const result = audienceDecision(user, filters.excluded, filters.suppressed);
-    if (result.reason === "eligible") eligible.add(emailFingerprint(result.email));
+    const result = audienceDecision(user, filters.excluded, filters.suppressed, filters.owner);
+    if (result.reason === "eligible" && result.audience === audience)
+      eligible.add(emailFingerprint(result.email));
     if (result.reason === "opted_out") blocked.add(emailFingerprint(result.email));
   }
   for (const address of blocked) eligible.delete(address);

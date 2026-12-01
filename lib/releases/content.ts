@@ -10,7 +10,16 @@ const line = z
   .min(8)
   .max(240)
   .regex(/^[^<>\r\n]+$/);
-const entry = z.object({ type: z.enum(groups), change: line, benefit: line }).strict();
+export const customerAudiences = ["couple", "vendor", "venue"] as const;
+export type CustomerAudience = (typeof customerAudiences)[number];
+const copyEntry = z.object({ type: z.enum(groups), change: line, benefit: line }).strict();
+const entry = copyEntry.extend({
+  audiences: z
+    .array(z.enum(customerAudiences))
+    .min(1)
+    .max(3)
+    .refine((items) => new Set(items).size === items.length),
+});
 const entries = z.array(entry).min(1).max(12);
 const manifest = z
   .object({
@@ -48,7 +57,13 @@ export function inspectNotes(input: unknown, packageVersion: string) {
   if (
     result.data.fr &&
     (result.data.fr.length !== result.data.en.length ||
-      result.data.fr.some((item, index) => item.type !== result.data.en[index].type))
+      result.data.fr.some((item, index) => {
+        const original = result.data.en[index];
+        return (
+          item.type !== original.type ||
+          [...item.audiences].sort().join(",") !== [...original.audiences].sort().join(",")
+        );
+      }))
   ) {
     return { notes: null, reason: "invalid_translation" } as const;
   }
@@ -64,9 +79,9 @@ export function notesFingerprint(notes: ReleaseNotes) {
   return digest(
     JSON.stringify(
       notes.en
-        .map(({ type, change, benefit }) =>
+        .map(({ type, change, benefit, audiences }) =>
           JSON.stringify(
-            [type, change, benefit].map((part) =>
+            [type, change, benefit, [...audiences].sort().join(",")].map((part) =>
               part.normalize("NFKC").toLowerCase().replace(/\s+/g, " "),
             ),
           ),
@@ -90,9 +105,48 @@ function escape(value: string) {
   );
 }
 
-export function renderRelease(notes: ReleaseNotes, language: ReleaseLanguage) {
+export function renderRelease(
+  notes: ReleaseNotes,
+  language: ReleaseLanguage,
+  audience: CustomerAudience,
+) {
+  return renderCopy(
+    {
+      version: notes.version,
+      en: notes.en.filter((item) => item.audiences.includes(audience)),
+      fr: notes.fr?.filter((item) => item.audiences.includes(audience)),
+    },
+    language,
+  );
+}
+
+const privateManifest = z
+  .object({
+    version: z.string().regex(versionPattern),
+    en: z.array(copyEntry).min(1).max(36),
+    fr: z.array(copyEntry).min(1).max(36).optional(),
+  })
+  .strict();
+type ReleaseCopy = z.infer<typeof privateManifest>;
+
+// Private content is sourced only from server configuration, not from the bundled customer file.
+export function readPrivateNotes(raw: string | undefined, version: string): ReleaseCopy | null {
+  try {
+    const parsed = privateManifest.safeParse(JSON.parse(raw ?? ""));
+    if (!parsed.success || parsed.data.version !== version) return null;
+    const { en, fr } = parsed.data;
+    if (fr && (fr.length !== en.length || fr.some((item, index) => item.type !== en[index].type)))
+      return null;
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+export function renderCopy(notes: ReleaseCopy, language: ReleaseLanguage) {
   const french = language === "fr" && Boolean(notes.fr);
   const copy = french ? notes.fr! : notes.en;
+  if (!copy.length) return null;
   const subject = `What’s new in Yes Planner · v${notes.version}`;
   const title = french ? `Les nouveautés de Yes Planner · v${notes.version}` : subject;
   const action = french ? "Ouvrir Yes Planner" : "Open Yes Planner";

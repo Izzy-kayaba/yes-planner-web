@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { isEmailConfigured, sendReleaseEmail } from "@/lib/email";
 import { mongoDb } from "@/lib/mongodb";
-import { digest, notesFingerprint, renderRelease, versionPattern } from "@/lib/releases/content";
+import {
+  customerAudiences,
+  digest,
+  notesFingerprint,
+  renderRelease,
+  versionPattern,
+} from "@/lib/releases/content";
 import { attemptDelivery } from "@/lib/releases/delivery";
 import { emailFingerprint, emailSet, normalizedEmail } from "@/lib/releases/recipients";
 import { audienceFilters, buildNotes, buildRelease } from "@/lib/releases/runtime";
@@ -17,11 +23,18 @@ import { productionRuntime, rawWebhookBody, sameSecret } from "@/lib/releases/tr
 export const maxDuration = 60;
 
 const input = z.discriminatedUnion("mode", [
-  z.object({ mode: z.literal("preview"), language: z.enum(["en", "fr"]).default("en") }),
+  z
+    .object({
+      mode: z.literal("preview"),
+      language: z.enum(["en", "fr"]).default("en"),
+      audience: z.enum(customerAudiences),
+    })
+    .strict(),
   z.object({
     mode: z.literal("test"),
     language: z.enum(["en", "fr"]).default("en"),
     recipient: z.string().max(254),
+    audience: z.enum(customerAudiences),
   }),
   z.object({ mode: z.literal("counts"), version: z.string().regex(versionPattern) }),
   z.object({ mode: z.literal("pause"), paused: z.boolean() }),
@@ -59,8 +72,8 @@ export async function POST(request: Request) {
     if (body.mode === "preview") {
       return Response.json({
         status: buildNotes ? "preview" : buildRelease.reason,
-        counts: await previewCounts(mongoDb, await audienceFilters()),
-        message: buildNotes && renderRelease(buildNotes, body.language),
+        counts: await previewCounts(mongoDb, await audienceFilters(), body.audience),
+        message: buildNotes && renderRelease(buildNotes, body.language, body.audience),
       });
     }
     const email = normalizedEmail(body.recipient);
@@ -76,12 +89,13 @@ export async function POST(request: Request) {
     if ((await audienceFilters()).suppressed.has(emailFingerprint(email))) {
       return Response.json({ status: "suppressed" });
     }
+    const message = renderRelease(buildNotes, body.language, body.audience);
+    if (!message) return Response.json({ status: "no_audience_notes" }, { status: 409 });
     const id = digest(
-      `test:${buildNotes.version}:${notesFingerprint(buildNotes)}:${body.language}:${email}`,
+      `test:${buildNotes.version}:${notesFingerprint(buildNotes)}:${body.audience}:${body.language}:${email}`,
     );
     const claim = await claimTestRecipient(mongoDb, buildNotes.version, id, email);
     if (claim !== "send") return Response.json({ status: claim }, { status: 409 });
-    const message = renderRelease(buildNotes, body.language);
     const outcome = await attemptDelivery(
       () =>
         sendReleaseEmail(

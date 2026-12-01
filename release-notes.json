@@ -4,124 +4,148 @@
     {
       "type": "feature",
       "change": "Wedding websites now offer an English and French language switch.",
-      "benefit": "Guests can browse the site in their preferred language while your story and programme stay as written."
-    },
-    {
-      "type": "feature",
-      "change": "Choose which timeline entries guests can see on your wedding website.",
-      "benefit": "Share the guest programme without showing private planning details."
+      "benefit": "Guests can browse the site in their preferred language while your story and programme stay as written.",
+      "audiences": ["couple"]
     },
     {
       "type": "improvement",
       "change": "The wedding website builder makes it easier to save, preview, publish and unpublish.",
-      "benefit": "Review the last saved draft privately and share the link when the site is published."
+      "benefit": "Review a private preview, choose which moments guests see, and share the link after publishing.",
+      "audiences": ["couple"]
     },
     {
       "type": "improvement",
       "change": "The dashboard and wedding tools have clearer summaries, navigation and loading states.",
-      "benefit": "Find your countdown, guest count, budget and open tasks more easily."
+      "benefit": "Find your countdown, guest count, budget and open tasks more easily.",
+      "audiences": ["couple"]
     },
     {
       "type": "fix",
       "change": "Guest forms make it clear that meal preferences can be added later.",
-      "benefit": "Add guests before finalising meals or assigning seats."
+      "benefit": "Add guests before finalising meals or assigning seats.",
+      "audiences": ["couple"]
     },
     {
       "type": "improvement",
       "change": "Budgets, payments and vendor prices can show their own currency.",
-      "benefit": "See planned and committed amounts without mixing totals across currencies."
+      "benefit": "See planned and committed amounts without mixing totals across currencies.",
+      "audiences": ["couple"]
     },
     {
       "type": "improvement",
       "change": "Vendor signup now explains email verification and simplifies profile setup.",
-      "benefit": "Verify your email so an eligible profile can appear in the marketplace without a separate listing step."
+      "benefit": "Verify your email so an eligible profile can appear in the marketplace without a separate listing step.",
+      "audiences": ["vendor", "venue"]
     },
     {
       "type": "fix",
       "change": "The country already selected during vendor onboarding is saved correctly.",
-      "benefit": "Continue without picking the same country again."
+      "benefit": "Continue without picking the same country again.",
+      "audiences": ["vendor", "venue"]
     },
     {
       "type": "improvement",
       "change": "Vendor profiles have a clearer cover and portfolio editor, and service choices now include Other.",
-      "benefit": "Show your real work and describe services outside the standard categories."
+      "benefit": "Show your real work and describe services outside the standard categories.",
+      "audiences": ["vendor"]
     },
     {
       "type": "feature",
       "change": "Some unclaimed marketplace listings now show labelled illustrations for their services.",
-      "benefit": "Get a quick sense of what a business offers while keeping illustrations separate from its actual portfolio."
+      "benefit": "Get a quick sense of what a business offers while keeping illustrations separate from its actual portfolio.",
+      "audiences": ["couple", "vendor", "venue"]
     },
     {
       "type": "feature",
       "change": "Vendors can receive an email when a couple sends a connection request.",
-      "benefit": "Review the request in Yes Planner without having to keep checking for it."
+      "benefit": "Review the request in Yes Planner without having to keep checking for it.",
+      "audiences": ["vendor", "venue"]
     },
     {
       "type": "improvement",
       "change": "Eligible verified users can opt in to release emails in Settings.",
-      "benefit": "Choose whether to receive future Yes Planner updates."
+      "benefit": "Choose whether to receive future Yes Planner updates.",
+      "audiences": ["couple", "vendor", "venue"]
+    },
+    {
+      "type": "improvement",
+      "change": "Venue profiles have a clearer cover photo and gallery editor.",
+      "benefit": "Help couples picture their wedding at your venue by showing the spaces and details that make it distinctive.",
+      "audiences": ["venue"]
     }
   ],
   "fr": [
     {
       "type": "feature",
       "change": "Les sites de mariage proposent désormais un choix entre le français et l’anglais.",
-      "benefit": "Vos invités peuvent consulter le site dans leur langue préférée. Votre histoire et votre programme restent tels que vous les avez rédigés."
-    },
-    {
-      "type": "feature",
-      "change": "Choisissez les étapes du planning qui apparaissent sur votre site de mariage.",
-      "benefit": "Partagez le programme des invités sans afficher les détails de votre organisation privée."
+      "benefit": "Vos invités peuvent consulter le site dans leur langue préférée. Votre histoire et votre programme restent tels que vous les avez rédigés.",
+      "audiences": ["couple"]
     },
     {
       "type": "improvement",
       "change": "L’éditeur du site de mariage facilite l’enregistrement, l’aperçu, la publication et le retrait du site.",
-      "benefit": "Consultez le dernier brouillon en privé et partagez le lien une fois le site publié."
+      "benefit": "Consultez un aperçu privé, choisissez les moments visibles par les invités, puis partagez le lien après publication.",
+      "audiences": ["couple"]
     },
     {
       "type": "improvement",
       "change": "Le tableau de bord et les outils de mariage ont des résumés, une navigation et des écrans de chargement plus clairs.",
-      "benefit": "Retrouvez plus facilement le compte à rebours, le nombre d’invités, le budget et les tâches en cours."
+      "benefit": "Retrouvez plus facilement le compte à rebours, le nombre d’invités, le budget et les tâches en cours.",
+      "audiences": ["couple"]
     },
     {
       "type": "fix",
       "change": "Les formulaires précisent que les préférences de repas peuvent être ajoutées plus tard.",
-      "benefit": "Ajoutez vos invités avant de finaliser les repas ou d’attribuer les places."
+      "benefit": "Ajoutez vos invités avant de finaliser les repas ou d’attribuer les places.",
+      "audiences": ["couple"]
     },
     {
       "type": "improvement",
       "change": "Les budgets, les paiements et les tarifs des prestataires peuvent afficher leur propre devise.",
-      "benefit": "Consultez les montants prévus et engagés sans mélanger les totaux de devises différentes."
+      "benefit": "Consultez les montants prévus et engagés sans mélanger les totaux de devises différentes.",
+      "audiences": ["couple"]
     },
     {
       "type": "improvement",
       "change": "L’inscription des prestataires explique maintenant la vérification de l’adresse e-mail et simplifie la création du profil.",
-      "benefit": "Vérifiez votre adresse pour qu’un profil admissible soit visible dans l’annuaire sans démarche de publication distincte."
+      "benefit": "Vérifiez votre adresse pour qu’un profil admissible soit visible dans l’annuaire sans démarche de publication distincte.",
+      "audiences": ["vendor", "venue"]
     },
     {
       "type": "fix",
       "change": "Le pays présélectionné lors de la configuration du profil prestataire est correctement enregistré.",
-      "benefit": "Poursuivez sans avoir à sélectionner le même pays une deuxième fois."
+      "benefit": "Poursuivez sans avoir à sélectionner le même pays une deuxième fois.",
+      "audiences": ["vendor", "venue"]
     },
     {
       "type": "improvement",
       "change": "L’éditeur de la couverture et du portfolio est plus clair, et la liste des services inclut désormais Autre.",
-      "benefit": "Présentez vos réalisations et décrivez les prestations qui ne figurent pas dans les catégories proposées."
+      "benefit": "Présentez vos réalisations et décrivez les prestations qui ne figurent pas dans les catégories proposées.",
+      "audiences": ["vendor"]
     },
     {
       "type": "feature",
       "change": "Certaines fiches non revendiquées affichent désormais des illustrations de leurs services.",
-      "benefit": "Découvrez les services proposés sans confondre les illustrations avec les réalisations du prestataire."
+      "benefit": "Découvrez les services proposés sans confondre les illustrations avec les réalisations du prestataire.",
+      "audiences": ["couple", "vendor", "venue"]
     },
     {
       "type": "feature",
       "change": "Les prestataires peuvent recevoir un e-mail lorsqu’un couple leur envoie une demande de mise en relation.",
-      "benefit": "Consultez la demande dans Yes Planner sans avoir à vérifier régulièrement si vous en avez reçu une."
+      "benefit": "Consultez la demande dans Yes Planner sans avoir à vérifier régulièrement si vous en avez reçu une.",
+      "audiences": ["vendor", "venue"]
     },
     {
       "type": "improvement",
       "change": "Les utilisateurs admissibles dont l’adresse e-mail est vérifiée peuvent s’abonner aux annonces dans les paramètres.",
-      "benefit": "Choisissez si vous souhaitez recevoir les prochaines nouveautés de Yes Planner."
+      "benefit": "Choisissez si vous souhaitez recevoir les prochaines nouveautés de Yes Planner.",
+      "audiences": ["couple", "vendor", "venue"]
+    },
+    {
+      "type": "improvement",
+      "change": "Les fiches de lieux de réception disposent d’un éditeur de couverture et de galerie plus clair.",
+      "benefit": "Aidez les couples à imaginer leur mariage chez vous en montrant vos espaces et les détails qui les distinguent.",
+      "audiences": ["venue"]
     }
   ]
 }

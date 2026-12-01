@@ -1,8 +1,14 @@
 import releaseFile from "../../release-notes.json" with { type: "json" };
 import packageFile from "../../package.json" with { type: "json" };
 import { isEmailConfigured, sendReleaseEmail } from "../email.ts";
-import { inspectNotes, versionOrder, versionPattern } from "./content.ts";
-import { emailSet, providerSuppressions } from "./recipients.ts";
+import {
+  inspectNotes,
+  readPrivateNotes,
+  renderCopy,
+  versionOrder,
+  versionPattern,
+} from "./content.ts";
+import { emailSet, providerSuppressions, releaseOwnerIdentity } from "./recipients.ts";
 import {
   activationTime,
   productionRuntime,
@@ -30,6 +36,14 @@ export async function audienceFilters() {
   return {
     excluded: emailSet(process.env.RELEASE_EMAIL_EXCLUDED_ADDRESSES),
     suppressed: await providerSuppressions(key),
+    owner: releaseOwnerIdentity(
+      process.env.RELEASE_EMAIL_OWNER_USER_ID,
+      process.env.RELEASE_EMAIL_OWNER_ADDRESS,
+    ),
+    privateEdition(version: string, language: "en" | "fr") {
+      const privateNotes = readPrivateNotes(process.env.RELEASE_EMAIL_OWNER_NOTES_JSON, version);
+      return privateNotes ? renderCopy(privateNotes, language) : null;
+    },
   };
 }
 
@@ -54,7 +68,7 @@ export async function runReleaseWorker(
       const event = await events.findOne({ _id: deploymentId });
       const promotionPending = event && ["received", "not_live"].includes(event.status);
       const pendingSends = await campaigns.findOne(
-        { sendsComplete: { $ne: true } },
+        { sendsComplete: { $ne: true }, audienceVersion: 1 },
         { projection: { _id: 1 } },
       );
       if (!promotionPending && !pendingSends && event?.status !== "queued") {
@@ -69,7 +83,13 @@ export async function runReleaseWorker(
       if (promotionPending) {
         const status =
           +event.promotedAt > startAt
-            ? await admitRelease(db, notes, baseline, event, buildRelease.reason)
+            ? await admitRelease(
+                db,
+                notes,
+                baseline,
+                event,
+                buildRelease.notes ? "missing_notes" : buildRelease.reason,
+              )
             : "before_activation";
         if (status === "before_activation")
           await events.updateOne({ _id: deploymentId }, { $set: { status } });
@@ -79,7 +99,7 @@ export async function runReleaseWorker(
       if (!latest || !versionPattern.test(version)) return { status: "no_campaign" };
       if (versionOrder(version) < versionOrder(latest._id)) return { status: "older_live_version" };
       const campaign = await campaigns.findOne(
-        { sendsComplete: { $ne: true } },
+        { sendsComplete: { $ne: true }, audienceVersion: 1 },
         { sort: { order: 1 } },
       );
       if (!campaign)

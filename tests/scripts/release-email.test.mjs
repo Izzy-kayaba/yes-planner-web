@@ -6,11 +6,13 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import {
   notesFingerprint,
   productionOrigin,
   readNotes,
+  readPrivateNotes,
+  renderCopy,
   renderRelease,
 } from "../../lib/releases/content.ts";
 import { attemptDelivery } from "../../lib/releases/delivery.ts";
@@ -18,6 +20,7 @@ import {
   audienceDecision,
   emailFingerprint,
   providerSuppressions,
+  releaseOwnerIdentity,
 } from "../../lib/releases/recipients.ts";
 import {
   productionRuntime,
@@ -36,16 +39,30 @@ import {
 } from "../../lib/releases/store.ts";
 
 const entry = {
+  audiences: ["couple", "vendor", "venue"],
   type: "feature",
   change: "A shared planning list",
   benefit: "Keep tasks & deadlines together.",
 };
 const fr = {
+  audiences: ["couple", "vendor", "venue"],
   type: "feature",
   change: "Une liste partagée",
   benefit: "Retrouvez tâches et dates au même endroit.",
 };
 const notes = readNotes({ version: "0.2.0", en: [entry], fr: [fr] }, "0.2.0");
+const ownerId = new ObjectId("67ce00000000000000000001");
+const ownerAddress = "owner@fixture-mail.co.za";
+const privateCopy = {
+  version: "0.2.0",
+  en: [
+    {
+      type: "improvement",
+      change: "Private operational details",
+      benefit: "Only the explicitly designated owner should see this.",
+    },
+  ],
+};
 const now = Date.now();
 const startAt = now - 60_000;
 const id = "dpl_release123";
@@ -87,8 +104,63 @@ test("validates the build version, substantive notes and complete translations",
   );
 });
 
+test("the bundled manifest renders a distinct edition for each audience in both languages", async () => {
+  const manifest = JSON.parse(
+    await (
+      await import("node:fs/promises")
+    ).readFile(new URL("../../release-notes.json", import.meta.url), "utf8"),
+  );
+  const bundled = readNotes(manifest, "0.2.0");
+  assert.ok(bundled);
+  assert.equal(readNotes({ ...manifest, owner: privateCopy }, "0.2.0"), null);
+  assert.equal(
+    readNotes(
+      {
+        ...manifest,
+        fr: manifest.fr.map((item, i) => (i === 0 ? { ...item, audiences: ["venue"] } : item)),
+      },
+      "0.2.0",
+    ),
+    null,
+  );
+  for (const language of ["en", "fr"]) {
+    const rendered = ["couple", "vendor", "venue"].map((audience) =>
+      renderRelease(bundled, language, audience),
+    );
+    assert.equal(new Set(rendered.map((item) => item.text)).size, 3);
+    for (const [index, audience] of ["couple", "vendor", "venue"].entries()) {
+      for (const item of bundled[language]) {
+        assert.equal(rendered[index].text.includes(item.change), item.audiences.includes(audience));
+        assert.equal(rendered[index].html.includes("Private operational details"), false);
+      }
+    }
+  }
+  assert.equal(renderRelease(bundled, "en", "owner"), null);
+  assert.equal(readPrivateNotes(JSON.stringify(privateCopy), "0.2.1"), null);
+  assert.match(
+    renderCopy(readPrivateNotes(JSON.stringify(privateCopy), "0.2.0"), "en").text,
+    /Private operational details/,
+  );
+});
+
+test("only the exact configured verified account can receive the private edition", () => {
+  const none = new Set();
+  const owner = releaseOwnerIdentity(String(ownerId), ownerAddress);
+  const designated = { ...user, _id: ownerId, email: ownerAddress, role: "SystemAdmin" };
+  assert.equal(audienceDecision(designated, none, none, owner).audience, "owner");
+  for (const record of [
+    { ...designated, _id: new ObjectId(), name: "Israel Kayaba", accountType: "Vendor" },
+    { ...designated, email: "elsewhere@fixture-mail.co.za" },
+    { ...designated, emailVerified: false },
+    { ...designated, releaseUpdates: false },
+    { ...user, platformRoles: ["Support"] },
+  ])
+    assert.notEqual(audienceDecision(record, none, none, owner).reason, "eligible");
+  assert.equal(audienceDecision(designated, none, none).reason, "ineligible");
+});
+
 test("renders the exact subject and one production button in Verdana with readable plain text", () => {
-  const english = renderRelease(notes, "en");
+  const english = renderRelease(notes, "en", "couple");
   assert.equal(english.subject, "What’s new in Yes Planner · v0.2.0");
   assert.match(english.html, /font-family:Verdana/);
   assert.match(english.html, /Keep tasks &amp; deadlines together/);
@@ -96,8 +168,8 @@ test("renders the exact subject and one production button in Verdana with readab
   assert.ok(english.html.includes(`href="${productionOrigin}">Open Yes Planner`));
   assert.ok(english.text.includes(`Open Yes Planner: ${productionOrigin}`));
   assert.match(english.text, /A shared planning list — Keep tasks & deadlines/);
-  assert.match(renderRelease(notes, "fr").html, /lang="fr".*Ouvrir Yes Planner/);
-  assert.match(renderRelease({ ...notes, fr: undefined }, "fr").html, /lang="en"/);
+  assert.match(renderRelease(notes, "fr", "couple").html, /lang="fr".*Ouvrir Yes Planner/);
+  assert.match(renderRelease({ ...notes, fr: undefined }, "fr", "couple").html, /lang="en"/);
 });
 
 test("accepts only fresh, signed production promotions from the configured Vercel project", () => {
@@ -306,6 +378,9 @@ test(
       RELEASE_EMAILS_START_AT: new Date(startAt).toISOString(),
       RELEASE_EMAIL_BASELINE_VERSION: "0.1.0",
       RESEND_API_KEY: "fake-resend",
+      RELEASE_EMAIL_OWNER_USER_ID: String(ownerId),
+      RELEASE_EMAIL_OWNER_ADDRESS: ownerAddress,
+      RELEASE_EMAIL_OWNER_NOTES_JSON: JSON.stringify(privateCopy),
       AUTH_EMAIL_FROM: "Yes Planner <sender@fixture-mail.co.za>",
       RELEASE_EMAIL_RESEND_WEBHOOK_SECRET: `whsec_${randomBytes(32).toString("base64")}`,
     };
@@ -342,6 +417,8 @@ test(
     };
     await users.insertMany([
       user,
+      { ...user, _id: ownerId, email: ownerAddress, role: "SystemAdmin" },
+      { ...user, email: "staff@fixture-mail.co.za", role: "Vendor", platformRoles: ["Support"] },
       { ...user, email: user.email.toUpperCase(), role: "Vendor" },
       { ...user, email: "retry@fixture-mail.co.za", role: "Venue", releaseLanguage: "fr" },
       { ...user, email: "uncertain@fixture-mail.co.za" },
@@ -378,14 +455,15 @@ test(
     await recipients.updateOne({ _id: prior._id }, { $set: { availableAt: new Date(0) } });
     await controls.updateOne({ _id: "sending" }, { $set: { retryAt: new Date(0) } });
     const completed = await run();
-    assert.equal(completed.accepted, 2);
+    assert.equal(completed.accepted, 3);
     assert.equal(completed.uncertain, 1);
-    assert.equal(completed.skipped, 6);
+    assert.equal(completed.skipped, 7);
     assert.equal(completed.queued, 0);
     assert.deepEqual(
       payloads.map(({ request }) => request.to[0]).sort(),
       [
         user.email,
+        ownerAddress,
         "retry@fixture-mail.co.za",
         "retry@fixture-mail.co.za",
         "uncertain@fixture-mail.co.za",
@@ -396,6 +474,10 @@ test(
       assert.equal(request.from, runtimeEnv.AUTH_EMAIL_FROM);
       assert.ok(request.html.includes(productionOrigin) && request.text.includes(productionOrigin));
       assert.equal(key, `release-${request.tags[0].value}`);
+      assert.equal(
+        request.text.includes("Private operational details"),
+        request.to[0] === ownerAddress,
+      );
       if (request.to[0].startsWith("retry")) assert.match(request.html, /lang="fr"/);
     }
     const retryKeys = payloads
@@ -417,8 +499,8 @@ test(
       await reconcileDelivery(db, uncertain._id, uncertain.addressHash, providerId, "accepted"),
       true,
     );
-    assert.equal((await run()).accepted, 3);
-    assert.equal(payloads.length, 4);
+    assert.equal((await run()).accepted, 4);
+    assert.equal(payloads.length, 5);
     const cases = [
       ["dpl_redeploy1", notes, "already_announced_or_older"],
       ["dpl_rollback1", { ...notes, version: "0.1.0" }, "already_announced_or_older"],
@@ -432,7 +514,7 @@ test(
       assert.equal((await events.findOne({ _id: deployment })).status, reason);
     }
     assert.equal(await campaigns.countDocuments(), 1);
-    assert.equal(payloads.length, 4);
+    assert.equal(payloads.length, 5);
     assert.equal(
       await claimTestRecipient(db, notes.version, "registered-test", user.email),
       "registered_address",
@@ -445,10 +527,14 @@ test(
       await claimTestRecipient(db, notes.version, "test-id", "delivery@resend.dev"),
       "already_attempted",
     );
-    const preview = await previewCounts(db, {
-      excluded: new Set(),
-      suppressed: new Set([emailFingerprint("suppressed@fixture-mail.co.za")]),
-    });
-    assert.deepEqual(preview, { scanned: 10, eligible: 4, skipped: 6 });
+    const preview = await previewCounts(
+      db,
+      {
+        excluded: new Set(),
+        suppressed: new Set([emailFingerprint("suppressed@fixture-mail.co.za")]),
+      },
+      "couple",
+    );
+    assert.deepEqual(preview, { scanned: 12, eligible: 3, skipped: 9 });
   },
 );

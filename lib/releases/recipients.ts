@@ -1,4 +1,4 @@
-import { digest } from "./content.ts";
+import { digest, type CustomerAudience } from "./content.ts";
 
 export function normalizedEmail(value: unknown) {
   const email = typeof value === "string" ? value.trim().toLowerCase() : "";
@@ -13,10 +13,21 @@ export function emailFingerprint(email: string) {
   return digest(`yes-planner-release-email:${email}`);
 }
 
+export type OwnerIdentity = { id: string; email: string };
+
+export function releaseOwnerIdentity(
+  id: string | undefined,
+  address: string | undefined,
+): OwnerIdentity | undefined {
+  const email = normalizedEmail(address);
+  return id && /^[0-9a-f]{24}$/i.test(id) && email ? { id: id.toLowerCase(), email } : undefined;
+}
+
 export function audienceDecision(
   user: Record<string, unknown>,
   excluded: ReadonlySet<string>,
   suppressed: ReadonlySet<string>,
+  owner?: OwnerIdentity,
 ) {
   const email = normalizedEmail(user.email);
   const domain = email.split("@")[1];
@@ -33,12 +44,25 @@ export function audienceDecision(
   )
     return { reason: "test_or_invalid" } as const;
   const role = user.accountType ?? (user.role === "Planner" ? "Vendor" : user.role);
+  const isOwner = Boolean(owner && String(user._id) === owner.id && email === owner.email);
+  const isStaff =
+    (Array.isArray(user.platformRoles) && user.platformRoles.length > 0) ||
+    (user.role != null &&
+      !["Couple", "Vendor", "Venue", "Planner", "Guest"].includes(String(user.role)));
+  const customer: CustomerAudience | undefined =
+    role === "Couple"
+      ? "couple"
+      : role === "Vendor"
+        ? "vendor"
+        : role === "Venue"
+          ? "venue"
+          : undefined;
   if (
     user.banned === true ||
     user.disabled === true ||
     user.deletedAt != null ||
     user.emailVerified !== true ||
-    !["Couple", "Vendor", "Venue"].includes(String(role))
+    (!isOwner && (isStaff || !customer || email === owner?.email))
   ) {
     return { reason: "ineligible" } as const;
   }
@@ -48,6 +72,7 @@ export function audienceDecision(
   return {
     reason: "eligible",
     email,
+    audience: isOwner ? ("owner" as const) : customer!,
     language: user.releaseLanguage === "fr" ? "fr" : "en",
   } as const;
 }
