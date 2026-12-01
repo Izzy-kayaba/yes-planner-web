@@ -2,13 +2,14 @@
 // Purpose: implements features/weddings/sections/ReportsSection.tsx for the Yes Planner web application.
 
 import dynamic from "next/dynamic";
+import { AnalyticsSkeleton } from "@/components/ui/SpecialistSkeleton";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { MetricGrid } from "@/features/weddings/MetricGrid";
 
 function AnalyticsLoading() {
   const { text } = useLanguage();
   return (
-    <div className="panel min-h-72 animate-pulse" aria-label={text("Loading wedding analytics")} />
+    <AnalyticsSkeleton heading={text("Loading wedding analytics")} />
   );
 }
 

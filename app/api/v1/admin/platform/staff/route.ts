@@ -1,13 +1,14 @@
 // Purpose: implements app/api/v1/admin/platform/staff/route.ts for the Yes Planner web application.
+import { nonReservedAdminAccountFilter } from "@/lib/admin/reserved-accounts";
 import { ObjectId, type Document, type Filter } from "mongodb";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { recordAdminAuditEvent } from "@/lib/auth/admin-audit";
 import { requirePlatformApiPermission } from "@/lib/auth/platform-admin";
-import { isPlatformStaffRole, platformStaffRoles } from "@/lib/auth/roles";
+import { assignablePlatformStaffRoles, isPlatformStaffRole, platformStaffRoles } from "@/lib/auth/roles";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
-import { paginatedResult, parsePagination } from "@/lib/api/pagination";
+import { ADMIN_TABLE_PAGE_SIZE, paginatedResult, parsePagination } from "@/lib/api/pagination";
 import { escapedAdminSearch, parseAdminSearch } from "@/lib/admin/search";
 import {
   canInvitePlatformStaffRole,
@@ -16,7 +17,7 @@ import {
 
 const staffChangeSchema = z.object({
   userId: z.string().regex(/^[a-f\d]{24}$/i),
-  role: z.enum(platformStaffRoles),
+  role: z.enum(assignablePlatformStaffRoles),
   action: z.enum(["grant", "revoke"]),
 });
 
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
   const authorization = await requirePlatformApiPermission(request.headers, "platform_staff.view");
   if (authorization.error) return authorization.error;
   const searchParams = new URL(request.url).searchParams;
-  const pagination = parsePagination(searchParams, 25, 100);
+  const pagination = parsePagination(searchParams, ADMIN_TABLE_PAGE_SIZE);
   if (!pagination) {
     return NextResponse.json({ message: "Invalid pagination parameters." }, { status: 400 });
   }
@@ -43,7 +44,10 @@ export async function GET(request: Request) {
   const filterByPlatformRole = platformRole && platformRole !== "all";
   await ensureMongoIndexes();
   const users = mongoDb.collection("user");
-  const filterClauses: Filter<Document>[] = [{ platformRoles: { $exists: true, $ne: [] } }];
+  const filterClauses: Filter<Document>[] = [
+    { platformRoles: { $exists: true, $ne: [] } },
+    nonReservedAdminAccountFilter,
+  ];
   if (search) {
     filterClauses.push({
       $or: [
@@ -105,7 +109,7 @@ const createStaffSchema = z.object({
     .max(128)
     .regex(/[0-9]/)
     .regex(/[^A-Za-z0-9]/),
-  role: z.enum(platformStaffRoles),
+  role: z.enum(assignablePlatformStaffRoles),
 });
 
 export async function POST(request: Request) {
@@ -119,15 +123,6 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { message: "Provide valid names, email, password, and platform role." },
       { status: 400 },
-    );
-  }
-  if (
-    parsed.data.role === "SuperAdmin" &&
-    !canInvitePlatformStaffRole(authorization.access.roles, parsed.data.role)
-  ) {
-    return NextResponse.json(
-      { message: "Only a Super Admin can manage Super Admin access." },
-      { status: 403 },
     );
   }
   if (!canInvitePlatformStaffRole(authorization.access.roles, parsed.data.role)) {
@@ -208,15 +203,6 @@ export async function PATCH(request: Request) {
       { status: 400 },
     );
   }
-  if (
-    parsed.data.role === "SuperAdmin" &&
-    !canInvitePlatformStaffRole(authorization.access.roles, parsed.data.role)
-  ) {
-    return NextResponse.json(
-      { message: "Only a Super Admin can manage Super Admin access." },
-      { status: 403 },
-    );
-  }
   const targetId = new ObjectId(parsed.data.userId);
   const users = mongoDb.collection<{
     accountType?: string;
@@ -224,7 +210,7 @@ export async function PATCH(request: Request) {
     platformRoles?: (typeof platformStaffRoles)[number][];
   }>("user");
   const target = await users.findOne(
-    { _id: targetId },
+    { _id: targetId, ...nonReservedAdminAccountFilter },
     { projection: { accountType: 1, platformRoles: 1, role: 1 } },
   );
   if (!target) return NextResponse.json({ message: "Account not found." }, { status: 404 });
@@ -232,53 +218,21 @@ export async function PATCH(request: Request) {
   const targetRoles = Array.isArray(target.platformRoles)
     ? target.platformRoles.filter(isPlatformStaffRole)
     : [];
-  if (!canManagePlatformStaffTarget(authorization.access.roles, targetRoles, "update")) {
+  if (!canManagePlatformStaffTarget(authorization.access.roles, targetRoles)) {
     return NextResponse.json(
       { message: "You cannot change the role of this platform user." },
       { status: 403 },
     );
   }
 
-  if (parsed.data.role === "SuperAdmin" && parsed.data.action === "revoke") {
-    const superAdminCount = await users.countDocuments({
-      platformRoles: "SuperAdmin",
-    });
-    if (superAdminCount <= 1) {
-      return NextResponse.json(
-        { message: "The last Super Admin cannot be removed." },
-        { status: 409 },
-      );
-    }
-  }
-
-  if (parsed.data.action === "grant" && parsed.data.role === "SuperAdmin") {
-    await users.updateOne(
-      { _id: targetId },
-      {
-        $addToSet: { platformRoles: parsed.data.role },
-        $set: { role: "SystemAdmin" },
-        $currentDate: { updatedAt: true },
-      },
-    );
-  } else if (parsed.data.action === "grant") {
-    await users.updateOne(
-      { _id: targetId },
-      { $addToSet: { platformRoles: parsed.data.role }, $currentDate: { updatedAt: true } },
-    );
-  } else if (parsed.data.role === "SuperAdmin") {
-    await users.updateOne(
-      { _id: targetId },
-      {
-        $pull: { platformRoles: parsed.data.role },
-        $set: { role: typeof target.accountType === "string" ? target.accountType : "Couple" },
-        $currentDate: { updatedAt: true },
-      },
-    );
-  } else {
-    await users.updateOne(
-      { _id: targetId },
-      { $pull: { platformRoles: parsed.data.role }, $currentDate: { updatedAt: true } },
-    );
+  const result = await users.updateOne(
+    { _id: targetId, ...nonReservedAdminAccountFilter },
+    parsed.data.action === "grant"
+      ? { $addToSet: { platformRoles: parsed.data.role }, $currentDate: { updatedAt: true } }
+      : { $pull: { platformRoles: parsed.data.role }, $currentDate: { updatedAt: true } },
+  );
+  if (!result.matchedCount) {
+    return NextResponse.json({ message: "Account not found." }, { status: 404 });
   }
   await recordAdminAuditEvent({
     actorUserId: authorization.session.user.id,
@@ -314,7 +268,7 @@ export async function DELETE(request: Request) {
     platformRoles?: unknown;
   }>("user");
   const target = await users.findOne(
-    { _id: targetId },
+    { _id: targetId, ...nonReservedAdminAccountFilter },
     { projection: { id: 1, platformRoles: 1 } },
   );
   if (!target) return NextResponse.json({ message: "Account not found." }, { status: 404 });
@@ -324,7 +278,7 @@ export async function DELETE(request: Request) {
   if (!targetRoles.length) {
     return NextResponse.json({ message: "The account is not a platform user." }, { status: 409 });
   }
-  if (!canManagePlatformStaffTarget(authorization.access.roles, targetRoles, "delete")) {
+  if (!canManagePlatformStaffTarget(authorization.access.roles, targetRoles)) {
     return NextResponse.json({ message: "You cannot delete this platform user." }, { status: 403 });
   }
 
@@ -341,7 +295,7 @@ export async function DELETE(request: Request) {
   }
 
   await Promise.all([
-    users.deleteOne({ _id: targetId }),
+    users.deleteOne({ _id: targetId, ...nonReservedAdminAccountFilter }),
     mongoDb.collection("session").deleteMany({ userId: { $in: targetUserIds } }),
     mongoDb.collection("account").deleteMany({ userId: { $in: targetUserIds } }),
   ]);

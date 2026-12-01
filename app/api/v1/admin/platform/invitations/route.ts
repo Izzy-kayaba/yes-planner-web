@@ -5,7 +5,7 @@ import { z } from "zod";
 import { recordAdminAuditEvent } from "@/lib/auth/admin-audit";
 import { requirePlatformApiPermission } from "@/lib/auth/platform-admin";
 import { canInvitePlatformStaffRole } from "@/lib/auth/platform-permissions";
-import { platformStaffRoles } from "@/lib/auth/roles";
+import { assignablePlatformStaffRoles } from "@/lib/auth/roles";
 import { sendPlatformStaffInvitationEmail } from "@/lib/email";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
 import { siteUrl } from "@/lib/site";
@@ -14,7 +14,7 @@ const invitationSchema = z.object({
   firstName: z.string().trim().min(2).max(80),
   lastName: z.string().trim().min(2).max(80),
   email: z.string().trim().email().max(254),
-  role: z.enum(platformStaffRoles),
+  role: z.enum(assignablePlatformStaffRoles),
 });
 
 const invitationLifetimeMs = 7 * 24 * 60 * 60 * 1_000;
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   }
   if (!canInvitePlatformStaffRole(authorization.access.roles, parsed.data.role)) {
     return NextResponse.json(
-      { message: "Only a Super Admin can invite another Super Admin." },
+      { message: "You cannot invite this platform role." },
       { status: 403 },
     );
   }

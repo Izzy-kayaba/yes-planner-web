@@ -1,6 +1,7 @@
 "use client";
 // Purpose: implements features/marketplace/LiveMarketplace.tsx for the Yes Planner web application.
 
+import { formatMoneyNumber, type SupportedCurrency } from "@/lib/currency";
 import { BadgeCheck, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,17 +22,19 @@ export type MarketplaceVendor = {
   services: string[];
   serviceArea: string;
   countryCode: string;
+  priceCurrency?: SupportedCurrency;
   startingPriceMinor: number;
   startingPriceMinMinor: number;
   startingPriceMaxMinor: number;
   startingPriceRangeKey?: string;
   profileImage: string;
+  illustrativeCover?: string;
   claimed: boolean;
 };
 
 export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
   const { language, text, t } = useLanguage();
-  const { displayMoney } = useCurrency();
+  const { currency, displayStoredMoney } = useCurrency();
   const [query, setQuery] = useState("");
   const [service, setService] = useState("All");
   const [priceRange, setPriceRange] = useState("All");
@@ -46,8 +49,9 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
       (service === "All" || vendor.services.includes(service)) &&
       (country === "All" || vendor.countryCode === country) &&
       (priceRange === "All" ||
-        (vendor.startingPriceRangeKey ||
-          inferMoneyRange(vendorPriceRanges, vendor.startingPriceMinor)) === priceRange) &&
+        (vendor.priceCurrency === currency &&
+          (vendor.startingPriceRangeKey ||
+            inferMoneyRange(vendorPriceRanges, vendor.startingPriceMinor)) === priceRange)) &&
       `${vendor.businessName} ${vendor.serviceArea} ${vendor.services.join(" ")}`
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -59,24 +63,12 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
   );
 
   function priceLabel(vendor: MarketplaceVendor) {
-    // Prefer the profile's explicit range; fall back to the legacy catalogue range for older profiles.
-    const range = vendorPriceRanges.find(
-      (item) =>
-        item.id ===
-        (vendor.startingPriceRangeKey ||
-          inferMoneyRange(vendorPriceRanges, vendor.startingPriceMinor)),
+    if (vendor.startingPriceMaxMinor <= 0) return text("Quote required");
+    return formatVendorPriceRange(
+      vendor.startingPriceMinMinor,
+      vendor.startingPriceMaxMinor,
+      (amount) => displayStoredMoney(amount, vendor.priceCurrency),
     );
-    if (!range) return text("Quote required");
-    if (vendor.startingPriceMinMinor !== vendor.startingPriceMaxMinor) {
-      return formatVendorPriceRange(
-        vendor.startingPriceMinMinor,
-        vendor.startingPriceMaxMinor,
-        displayMoney,
-      );
-    }
-    return range
-      ? moneyRangeLabel(range, displayMoney, t)
-      : displayMoney(vendor.startingPriceMinMinor);
   }
 
   return (
@@ -108,7 +100,7 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
             { value: "All", label: text("All prices") },
             ...vendorPriceRanges.map((range) => ({
               value: range.id,
-              label: moneyRangeLabel(range, displayMoney, t),
+              label: moneyRangeLabel(range, formatMoneyNumber, t),
             })),
           ]}
           value={priceRange}
@@ -148,19 +140,22 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
                 href={`/marketplace/${encodeURIComponent(vendor.id)}`}
               >
                 <div
-                  className={`vendor-cover tall tone-rose${vendor.profileImage ? " has-image" : ""}`}
+                  className={`vendor-cover tall tone-rose${vendor.profileImage || vendor.illustrativeCover ? " has-image" : ""}`}
                 >
-                  {vendor.profileImage ? (
+                  {vendor.profileImage || vendor.illustrativeCover ? (
                     <Image
                       alt=""
-                      className="vendor-card-profile-image"
+                      className={vendor.profileImage ? "vendor-card-profile-image" : undefined}
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      src={vendor.profileImage}
+                      src={vendor.profileImage || vendor.illustrativeCover!}
                       unoptimized
                     />
                   ) : (
                     <span>{getInitials(vendor.businessName)}</span>
+                  )}
+                  {!vendor.profileImage && vendor.illustrativeCover && (
+                    <span className="vendor-illustrative-label">{text("Illustrative image")}</span>
                   )}
                 </div>
                 <div className="vendor-card-copy">

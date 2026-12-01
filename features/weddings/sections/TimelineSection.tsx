@@ -18,6 +18,7 @@ type TimelineEvent = {
   title: string;
   who: string;
   tone: string;
+  guestFacing: boolean;
 };
 const seed: TimelineEvent[] = [
   {
@@ -27,6 +28,7 @@ const seed: TimelineEvent[] = [
     title: "Hair & makeup begins",
     who: "Bridal suite",
     tone: "rose",
+    guestFacing: false,
   },
   {
     id: 2,
@@ -35,8 +37,9 @@ const seed: TimelineEvent[] = [
     title: "Photography detail shots",
     who: "Lumen & Lace",
     tone: "gold",
+    guestFacing: false,
   },
-  { id: 3, date: "2026-10-18", time: "15:00", title: "Ceremony", who: "All guests", tone: "blue" },
+  { id: 3, date: "2026-10-18", time: "15:00", title: "Ceremony", who: "All guests", tone: "blue", guestFacing: false },
 ];
 const fields = [
   { name: "title", label: "Event title", required: true },
@@ -50,6 +53,7 @@ const fields = [
     options: ["rose", "sage", "gold", "blue"],
     required: true,
   },
+  { name: "guestFacing", label: "Show on guest website", type: "checkbox" as const },
 ];
 
 export function TimelineSection() {

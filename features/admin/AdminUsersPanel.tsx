@@ -2,9 +2,11 @@
 // Purpose: implements features/admin/AdminUsersPanel.tsx for the Yes Planner web application.
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Pagination } from "@/components/ui/Pagination";
 import { StatusPill } from "@/components/ui/StatusPill";
+import { VendorBusinessSetup } from "@/features/admin/VendorBusinessSetup";
 import { AdminSearch } from "@/features/admin/AdminSearch";
 import { apiRequest } from "@/lib/api/client";
 import type { PaginatedResult, Pagination as PaginationMetadata } from "@/lib/api/contracts";
@@ -15,7 +17,16 @@ import { Modal } from "@/components/ui/Modal";
 import { useConfirmation } from "@/hooks/useConfirmation";
 import { Pencil, Trash2 } from "lucide-react";
 
-type AdminUser = { id: string; name: string; email: string; role: string };
+type BusinessSummary = { id: string; name: string; published: boolean };
+type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  accountType?: string;
+  businesses?: BusinessSummary[];
+};
+const isBusinessAccount = (type: string) => ["Vendor", "Planner", "Venue"].includes(type);
 type UserAdministrationDetails = {
   id: string;
   email: string;
@@ -39,7 +50,13 @@ type UserAdministrationDetails = {
       weddingDate: string;
       venue: string;
     }>;
-    businesses: Array<{ id: string; name: string; services: string[]; claimed: boolean }>;
+    businesses: Array<{
+      id: string;
+      name: string;
+      services: string[];
+      claimed: boolean;
+      published: boolean;
+    }>;
   };
 };
 
@@ -47,10 +64,14 @@ export function AdminUsersPanel({
   initialUsers,
   initialPagination,
   canManage,
+  canSetUpBusiness = false,
+  preview = false,
 }: {
   initialUsers: AdminUser[];
   initialPagination: PaginationMetadata;
   canManage: boolean;
+  canSetUpBusiness?: boolean;
+  preview?: boolean;
 }) {
   const { text } = useLanguage();
   const confirmation = useConfirmation();
@@ -62,6 +83,7 @@ export function AdminUsersPanel({
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState<AdminUser | null>(null);
   const [details, setDetails] = useState<UserAdministrationDetails | null>(null);
+  const [settingUp, setSettingUp] = useState(false);
   const [detailsLoading, setDetailsLoading] = useState(false);
 
   async function loadPage(
@@ -157,95 +179,144 @@ export function AdminUsersPanel({
           <p className="eyebrow">{text("User access")}</p>
           <h3>{text("Recent accounts")}</h3>
         </div>
-        <StatusPill tone="sage">{text("Server protected")}</StatusPill>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <StatusPill tone="sage">{text("Server protected")}</StatusPill>
+          {preview && (
+            <Link className="admin-preview-link" href="/admin/users">
+              {text("View all users")}
+            </Link>
+          )}
+        </div>
       </div>
-      <AdminSearch
-        value={search}
-        onChange={setSearch}
-        onSearch={() => void loadPage(1)}
-        filters={[
-          {
-            label: "Account type",
-            value: accountType,
-            options: [
-              { value: "all", label: text("All account types") },
-              ...["Couple", "Vendor", "Venue", "Guest", "SystemAdmin"].map((value) => ({
-                value,
-                label: text(value),
-              })),
-            ],
-            onChange: (value) => {
-              setAccountType(value);
-              void loadPage(1, { accountType: value });
+      {!preview && (
+        <AdminSearch
+          value={search}
+          onChange={setSearch}
+          onSearch={() => void loadPage(1)}
+          filters={[
+            {
+              label: "Account type",
+              value: accountType,
+              options: [
+                { value: "all", label: text("All account types") },
+                ...["Couple", "Vendor", "Venue", "Guest"].map((value) => ({
+                  value,
+                  label: text(value),
+                })),
+              ],
+              onChange: (value) => {
+                setAccountType(value);
+                void loadPage(1, { accountType: value });
+              },
             },
-          },
-        ]}
-        sortLabel="Sort users"
-        sortValue={sort}
-        sortOptions={[
-          { value: "default", label: text("Created (newest first)") },
-          { value: "name", label: text("Name (A-Z)") },
-          { value: "email", label: text("Email (A-Z)") },
-        ]}
-        onSortChange={(value) => {
-          setSort(value);
-          void loadPage(1, { sort: value });
-        }}
-      />
+          ]}
+          sortLabel="Sort users"
+          sortValue={sort}
+          sortOptions={[
+            { value: "default", label: text("Created (newest first)") },
+            { value: "name", label: text("Name (A-Z)") },
+            { value: "email", label: text("Email (A-Z)") },
+          ]}
+          onSortChange={(value) => {
+            setSort(value);
+            void loadPage(1, { sort: value });
+          }}
+        />
+      )}
       <div className="listing-table-shell">
         {users.length ? (
-          <table className="listing-table min-w-[700px]">
-            <thead>
-              <tr className="border-b border-yes-line bg-yes-soft">
-                <th className="px-4 py-3 font-bold">{text("User")}</th>
-                <th className="px-4 py-3 font-bold">{text("Email address")}</th>
-                <th className="px-4 py-3 font-bold">{text("Account type")}</th>
-                {canManage && <th className="px-4 py-3 text-right font-bold">{text("Actions")}</th>}
-              </tr>
-            </thead>
-            <tbody>
+          preview ? (
+            <div className="admin-account-preview" aria-label={text("Recent accounts")}>
               {users.map((user) => (
-                <tr className="border-b border-yes-line last:border-0" key={user.id}>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-3">
-                      <span className="avatar">{getInitials(user.name)}</span>
-                      <strong>{user.name}</strong>
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 text-yes-muted">{user.email}</td>
-                  <td className="px-4 py-4">
-                    <StatusPill tone={user.role === "SystemAdmin" ? "rose" : "neutral"}>
-                      {user.role}
-                    </StatusPill>
-                  </td>
+                <div className="admin-account-preview-row" key={user.id}>
+                  <span className="avatar">{getInitials(user.name)}</span>
+                  <span className="admin-account-preview-copy">
+                    <strong>{user.name}</strong>
+                    {user.email && <small>{user.email}</small>}
+                  </span>
+                  <StatusPill tone="neutral">
+                    {text(user.role)}
+                  </StatusPill>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <table className="listing-table min-w-[700px]">
+              <thead>
+                <tr className="border-b border-yes-line bg-yes-soft">
+                  <th className="px-4 py-3 font-bold">{text("User")}</th>
+                  <th className="px-4 py-3 font-bold">{text("Email address")}</th>
+                  <th className="px-4 py-3 font-bold">{text("Account type")}</th>
+                  <th className="px-4 py-3 font-bold">{text("Marketplace business")}</th>
                   {canManage && (
-                    <td className="px-4 py-4">
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          aria-label={text("Edit")}
-                          className="size-9 min-h-9 px-0"
-                          type="button"
-                          variant="secondary"
-                          onClick={() => void openEditor(user)}
-                        >
-                          <Pencil size={15} />
-                        </Button>
-                        <Button
-                          aria-label={text("Delete")}
-                          className="size-9 min-h-9 px-0"
-                          type="button"
-                          variant="blush"
-                          onClick={() => void deleteUser(user)}
-                        >
-                          <Trash2 size={15} />
-                        </Button>
-                      </div>
-                    </td>
+                    <th className="px-4 py-3 text-right font-bold">{text("Actions")}</th>
                   )}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {users.map((user) => (
+                  <tr className="border-b border-yes-line last:border-0" key={user.id}>
+                    <td className="px-4 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="avatar">{getInitials(user.name)}</span>
+                        <strong>{user.name}</strong>
+                      </div>
+                    </td>
+                    <td className="px-4 py-4 text-yes-muted">{user.email}</td>
+                    <td className="px-4 py-4">
+                      <StatusPill tone="neutral">
+                        {user.role}
+                      </StatusPill>
+                    </td>
+                    <td className="px-4 py-4">
+                      {isBusinessAccount(user.accountType ?? user.role) ? (
+                        user.businesses?.length ? (
+                          <ul className="grid gap-1">
+                            {user.businesses.map((business) => (
+                              <li key={business.id} className="flex flex-wrap items-center gap-2">
+                                <strong>{business.name}</strong>
+                                <StatusPill tone={business.published ? "sage" : "neutral"}>
+                                  {text(business.published ? "Published" : "Not published")}
+                                </StatusPill>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <span className="text-yes-muted">{text("No business linked")}</span>
+                        )
+                      ) : (
+                        <span aria-hidden="true">·</span>
+                      )}
+                    </td>
+                    {canManage && (
+                      <td className="px-4 py-4">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            aria-label={text("Edit")}
+                            className="size-9 min-h-9 px-0"
+                            type="button"
+                            variant="secondary"
+                            onClick={() => void openEditor(user)}
+                          >
+                            <Pencil size={15} />
+                          </Button>
+                          <Button
+                            aria-label={text("Delete")}
+                            className="size-9 min-h-9 px-0"
+                            type="button"
+                            variant="blush"
+                            onClick={() => void deleteUser(user)}
+                          >
+                            <Trash2 size={15} />
+                          </Button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
         ) : (
           <p className="text-sm text-yes-muted">
             {text(
@@ -256,24 +327,40 @@ export function AdminUsersPanel({
           </p>
         )}
       </div>
-      {loading && (
+      {!preview && loading && (
         <p aria-live="polite" className="mt-3 text-sm text-yes-muted">
           {text("Loading…")}
         </p>
       )}
-      <Pagination
-        page={pagination.page}
-        pageSize={pagination.pageSize}
-        total={pagination.totalItems}
-        onChange={(page) => void loadPage(page)}
-      />
+      {!preview && (
+        <Pagination
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          total={pagination.totalItems}
+          onChange={(page) => void loadPage(page)}
+          disabled={loading}
+          alwaysShow
+        />
+      )}
       <UserManagementDialog
-        open={editing !== null}
+        open={editing !== null && !settingUp}
         details={details}
         loading={detailsLoading}
         onClose={() => setEditing(null)}
         onSave={saveUser}
+        onSetUpBusiness={canSetUpBusiness ? () => setSettingUp(true) : undefined}
       />
+      {settingUp && editing && details && (
+        <VendorBusinessSetup
+          user={details}
+          onClose={() => setSettingUp(false)}
+          onSaved={async () => {
+            setSettingUp(false);
+            setEditing(null);
+            await loadPage(pagination.page);
+          }}
+        />
+      )}
       {confirmation.dialog}
     </article>
   );
@@ -285,12 +372,14 @@ function UserManagementDialog({
   loading,
   onClose,
   onSave,
+  onSetUpBusiness,
 }: {
   open: boolean;
   details: UserAdministrationDetails | null;
   loading: boolean;
   onClose: () => void;
   onSave: (values: Record<string, string | boolean>) => Promise<void>;
+  onSetUpBusiness?: () => void;
 }) {
   const { text } = useLanguage();
   const [form, setForm] = useState<Record<string, string | boolean>>({});
@@ -474,12 +563,29 @@ function UserManagementDialog({
                 (item) => `${item.name}${item.weddingDate ? ` · ${item.weddingDate}` : ""}`,
               )}
             />
-            <OwnershipList
-              title="Businesses"
-              items={current.ownership.businesses.map(
-                (item) => `${item.name}${item.claimed ? ` · ${text("Claimed")}` : ""}`,
-              )}
-            />
+            {isBusinessAccount(current.accountType) && (
+              <>
+                <OwnershipList
+                  title="Businesses"
+                  items={
+                    current.ownership.businesses.length
+                      ? current.ownership.businesses.map(
+                          (item) =>
+                            `${item.name} · ${text(item.published ? "Published" : "Not published")}`,
+                        )
+                      : [text("No business linked")]
+                  }
+                />
+                {onSetUpBusiness &&
+                  current.emailVerified &&
+                  current.status === "Active" &&
+                  !current.ownership.businesses.length && (
+                    <Button type="button" variant="secondary" onClick={onSetUpBusiness}>
+                      {text("Set up marketplace business")}
+                    </Button>
+                  )}
+              </>
+            )}
           </fieldset>
 
           <div className="mt-1 flex flex-col-reverse justify-end gap-3 sm:flex-row">

@@ -1,6 +1,5 @@
-// Purpose: implements app/(dashboard)/loading.tsx for the Yes Planner web application.
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { RoutePending } from "@/components/ui/RoutePending";
 
 export default function DashboardLoading() {
-  return <WorkspaceSkeleton />;
+  return <RoutePending />;
 }

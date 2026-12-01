@@ -65,7 +65,11 @@ export async function sendWhatsAppToPhone(phoneNumber: string, eventDescription:
   if (!response.ok) throw new Error("WhatsApp notification delivery failed.");
 }
 
-export async function notifyUserEvent(userId: string, eventDescription: string) {
+export async function notifyUserEvent(
+  userId: string,
+  eventDescription: string,
+  deliverEmail = (email: string) => sendEventEmail(email, "Yes Planner update", eventDescription),
+) {
   const user = await mongoDb
     .collection("user")
     .findOne(ObjectId.isValid(userId) ? { _id: new ObjectId(userId) } : { id: userId }, {
@@ -73,9 +77,7 @@ export async function notifyUserEvent(userId: string, eventDescription: string) 
     });
   const results = await Promise.allSettled([
     sendWhatsAppEvent(userId, eventDescription),
-    typeof user?.email === "string"
-      ? sendEventEmail(user.email, "Yes Planner update", eventDescription)
-      : Promise.resolve(),
+    typeof user?.email === "string" ? deliverEmail(user.email) : Promise.resolve(),
   ]);
   results.forEach((result, index) => {
     if (result.status === "rejected") {

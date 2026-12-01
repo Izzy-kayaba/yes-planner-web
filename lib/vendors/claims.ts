@@ -1,10 +1,11 @@
 // Purpose: implements lib/vendors/claims.ts for the Yes Planner web application.
 import "server-only";
 
-import { ObjectId } from "mongodb";
-import { mongoDb } from "@/lib/mongodb";
+import { ObjectId, type ClientSession } from "mongodb";
+import { mongoClient, mongoDb } from "@/lib/mongodb";
 import { paginatedResult, type PaginationParams } from "@/lib/api/pagination";
 import { escapedAdminSearch } from "@/lib/admin/search";
+import { claimableListingFilter } from "@/lib/vendors/claimable-listing";
 
 export class VendorClaimError extends Error {
   constructor(
@@ -16,20 +17,31 @@ export class VendorClaimError extends Error {
 }
 
 export async function submitVendorClaim(profileId: string, claimantUserId: string) {
+  // Live retirement and new claims write the same listing inside a transaction.
+  // Development supports standalone MongoDB, where retirement is not run.
+  if (process.env.NODE_ENV === "production") {
+    return mongoClient.withSession((session) =>
+      session.withTransaction(() => submitClaim(profileId, claimantUserId, session)),
+    );
+  }
+  return submitClaim(profileId, claimantUserId);
+}
+
+async function submitClaim(profileId: string, claimantUserId: string, session?: ClientSession) {
   if (!ObjectId.isValid(profileId)) {
     throw new VendorClaimError("The vendor profile could not be found.", 400);
   }
-  const profile = await mongoDb.collection("vendorProfiles").findOne({
-    _id: new ObjectId(profileId),
-    seeded: true,
-    $or: [{ ownerUserId: { $exists: false } }, { ownerUserId: null }, { ownerUserId: "" }],
-  });
+  const profiles = mongoDb.collection("vendorProfiles");
+  const filter = claimableListingFilter(new ObjectId(profileId));
+  const profile = session
+    ? await profiles.findOneAndUpdate(filter, { $inc: { claimRevision: 1 } }, { session })
+    : await profiles.findOne(filter);
   if (!profile) {
     throw new VendorClaimError("This listing is already claimed or unavailable.", 409);
   }
 
   const claims = mongoDb.collection("vendorClaims");
-  const existing = await claims.findOne({ profileId, claimantUserId });
+  const existing = await claims.findOne({ profileId, claimantUserId }, { session });
   if (existing?.status === "Pending") {
     return { status: "Pending", claimId: String(existing._id) };
   }
@@ -37,11 +49,14 @@ export async function submitVendorClaim(profileId: string, claimantUserId: strin
     throw new VendorClaimError("This business claim has already been approved.", 409);
   }
 
-  const otherPending = await claims.findOne({
-    claimantUserId,
-    status: "Pending",
-    profileId: { $ne: profileId },
-  });
+  const otherPending = await claims.findOne(
+    {
+      claimantUserId,
+      status: "Pending",
+      profileId: { $ne: profileId },
+    },
+    { session },
+  );
   if (otherPending) {
     throw new VendorClaimError("A business claim is already pending. Wait for its review.", 409);
   }
@@ -54,7 +69,7 @@ export async function submitVendorClaim(profileId: string, claimantUserId: strin
       $setOnInsert: { createdAt: now },
       $unset: { reviewedAt: "" },
     },
-    { upsert: true, returnDocument: "after" },
+    { upsert: true, returnDocument: "after", session },
   );
   return { status: "Pending", claimId: String(claim!._id) };
 }

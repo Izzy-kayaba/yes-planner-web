@@ -26,6 +26,7 @@ export default async function WeddingWebsitePreview({
       weddingKey: weddingId,
       module: "timeline",
       deletedAt: { $exists: false },
+      "data.guestFacing": true,
     })
     .sort({ createdAt: 1 })
     .toArray();

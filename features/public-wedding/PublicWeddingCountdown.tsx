@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Language } from "@/lib/i18n";
 
 type CountdownValues = { days: number; hours: number; minutes: number; seconds: number };
 
-export function PublicWeddingCountdown({ weddingDate }: { weddingDate: string }) {
+export function PublicWeddingCountdown({
+  weddingDate,
+  language = "en",
+}: {
+  weddingDate: string;
+  language?: Language;
+}) {
   const [remaining, setRemaining] = useState<CountdownValues | null>(null);
 
   useEffect(() => {
@@ -13,16 +20,24 @@ export function PublicWeddingCountdown({ weddingDate }: { weddingDate: string })
     return () => window.clearInterval(timer);
   }, [weddingDate]);
 
+  const labels = language === "fr"
+    ? { days: "jours", hours: "heures", minutes: "minutes", seconds: "secondes" }
+    : { days: "days", hours: "hours", minutes: "minutes", seconds: "seconds" };
   const parts = [
-    [remaining?.days ?? 0, "days"],
-    [remaining?.hours ?? 0, "hours"],
-    [remaining?.minutes ?? 0, "minutes"],
-    [remaining?.seconds ?? 0, "seconds"],
+    [remaining?.days ?? 0, labels.days],
+    [remaining?.hours ?? 0, labels.hours],
+    [remaining?.minutes ?? 0, labels.minutes],
+    [remaining?.seconds ?? 0, labels.seconds],
   ] as const;
 
   return (
-    <div className="public-wedding-countdown" aria-label="Countdown to the wedding">
-      <span className="public-wedding-countdown-kicker">Until we celebrate</span>
+    <div
+      className="public-wedding-countdown"
+      aria-label={language === "fr" ? "Compte à rebours du mariage" : "Countdown to the wedding"}
+    >
+      <span className="public-wedding-countdown-kicker">
+        {language === "fr" ? "Jusqu’à notre célébration" : "Until we celebrate"}
+      </span>
       <div className="public-wedding-countdown-grid">
         {parts.map(([amount, label]) => (
           <div className="public-wedding-countdown-unit" key={label}>

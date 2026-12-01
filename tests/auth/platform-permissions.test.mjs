@@ -36,7 +36,7 @@ test("Support can view platform staff but cannot manage them", () => {
   assert.equal(hasPlatformPermission(permissions, "integrations.test"), false);
 });
 
-test("Platform Admin can create and manage staff but cannot create a Super Admin", () => {
+test("Staff creation never grants the reserved Super Admin role", () => {
   const permissions = permissionsForPlatformRoles(["PlatformAdmin"]);
   const links = visiblePlatformAdminNavigation(permissions).map((item) => item.href);
   assert.equal(links.includes("/admin/platform/staff"), true);
@@ -44,7 +44,7 @@ test("Platform Admin can create and manage staff but cannot create a Super Admin
   assert.equal(hasPlatformPermission(permissions, "platform_staff.manage"), true);
   assert.equal(canInvitePlatformStaffRole(["PlatformAdmin"], "Support"), true);
   assert.equal(canInvitePlatformStaffRole(["PlatformAdmin"], "SuperAdmin"), false);
-  assert.equal(canInvitePlatformStaffRole(["SuperAdmin"], "SuperAdmin"), true);
+  assert.equal(canInvitePlatformStaffRole(["SuperAdmin"], "SuperAdmin"), false);
 });
 
 test("Verification navigation contains only its dashboard and review queue", () => {
@@ -80,9 +80,9 @@ test("customer roles do not grant platform permissions and Finance can view staf
 });
 
 test("staff management protects equal and higher platform roles", () => {
-  assert.equal(canManagePlatformStaffTarget(["SuperAdmin"], ["PlatformAdmin"], "update"), true);
-  assert.equal(canManagePlatformStaffTarget(["SuperAdmin"], ["SuperAdmin"], "delete"), false);
-  assert.equal(canManagePlatformStaffTarget(["PlatformAdmin"], ["PlatformAdmin"], "update"), false);
-  assert.equal(canManagePlatformStaffTarget(["PlatformAdmin"], ["SuperAdmin"], "update"), false);
-  assert.equal(canManagePlatformStaffTarget(["PlatformAdmin"], ["Support"], "update"), true);
+  assert.equal(canManagePlatformStaffTarget(["SuperAdmin"], ["PlatformAdmin"]), true);
+  assert.equal(canManagePlatformStaffTarget(["SuperAdmin"], ["SuperAdmin"]), false);
+  assert.equal(canManagePlatformStaffTarget(["PlatformAdmin"], ["PlatformAdmin"]), false);
+  assert.equal(canManagePlatformStaffTarget(["PlatformAdmin"], ["SuperAdmin"]), false);
+  assert.equal(canManagePlatformStaffTarget(["PlatformAdmin"], ["Support"]), true);
 });

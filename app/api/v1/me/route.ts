@@ -7,11 +7,14 @@ import { detectCountry } from "@/lib/country";
 import { currencyForCountry } from "@/lib/currency";
 import { mongoDb } from "@/lib/mongodb";
 
+import { ensureVendorAccountListing, vendorAccountCountry } from "@/lib/vendors/account-listing";
+
 const profileSchema = z.object({
   firstName: z.string().trim().min(2).max(80),
   lastName: z.string().trim().min(2).max(80),
   phoneNumber: z.string().trim(),
-  whatsappNotifications: z.boolean().default(false),
+  whatsappNotifications: z.boolean().optional(),
+  publicBusinessName: z.string().trim().min(2).max(160).optional(),
 });
 
 function profile(document: Record<string, unknown>, request?: Request) {
@@ -85,7 +88,16 @@ export async function PATCH(request: Request) {
     lastName: parsed.data.lastName,
     name: `${parsed.data.firstName} ${parsed.data.lastName}`,
     phoneNumber: phone.number,
-    whatsappNotifications: parsed.data.whatsappNotifications,
+    ...(parsed.data.whatsappNotifications === undefined
+      ? {}
+      : {
+          whatsappNotifications: parsed.data.whatsappNotifications,
+        }),
+    ...(authentication.session.user.role === "Vendor" && parsed.data.publicBusinessName
+      ? {
+          publicBusinessName: parsed.data.publicBusinessName,
+        }
+      : {}),
     updatedAt: new Date(),
   };
   let user;
@@ -105,6 +117,13 @@ export async function PATCH(request: Request) {
       );
     }
     throw error;
+  }
+  if (user && authentication.session.user.role === "Vendor" && parsed.data.publicBusinessName) {
+    await ensureVendorAccountListing(
+      authentication.session.user.id,
+      parsed.data.publicBusinessName,
+      vendorAccountCountry(request, phone.number),
+    );
   }
   if (!user) return NextResponse.json({ message: "User not found." }, { status: 404 });
   return NextResponse.json({

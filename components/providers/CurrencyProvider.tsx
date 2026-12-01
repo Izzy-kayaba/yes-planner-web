@@ -2,42 +2,54 @@
 // Purpose: implements components/providers/CurrencyProvider.tsx for the Yes Planner web application.
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { defaultCurrency, formatMoney, type SupportedCurrency } from "@/lib/currency";
+import { usePathname } from "next/navigation";
+import {
+  currencyForCountry,
+  defaultCurrency,
+  formatMoney,
+  formatStoredMoney,
+  supportedCurrency,
+  type SupportedCurrency,
+} from "@/lib/currency";
 
 type CurrencyContextValue = {
   currency: SupportedCurrency;
   displayMoney: (amountMinor: number) => string;
-  displayStoredMoney: (amountMinor: number, storedCurrency: SupportedCurrency) => string;
+  displayStoredMoney: (amountMinor: number, storedCurrency?: SupportedCurrency) => string;
 };
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
-  const [currency, setSelectedCurrency] = useState<SupportedCurrency>(defaultCurrency);
+  const pathname = usePathname();
+  const region = /^\/([a-z]{2})(?:\/|$)/i.exec(pathname)?.[1];
+  const [detected, setDetected] = useState<SupportedCurrency>(defaultCurrency);
+  const currency = region ? currencyForCountry(region) : detected;
 
   useEffect(() => {
     let active = true;
-    fetch("/api/v1/me", { cache: "no-store" })
+    if (region) return;
+    fetch("/api/v1/currency")
       .then(async (response) => {
         if (!response.ok) return null;
         return response.json() as Promise<{ currency?: SupportedCurrency }>;
       })
       .then((profile) => {
-        if (!active || !profile?.currency) return;
-        setSelectedCurrency(profile.currency);
+        if (!active) return;
+        setDetected(supportedCurrency(profile?.currency) ?? defaultCurrency);
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, []);
+  }, [region]);
 
   function displayMoney(amountMinor: number) {
     return formatMoney(amountMinor, currency);
   }
 
-  function displayStoredMoney(amountMinor: number, _storedCurrency: SupportedCurrency) {
-    return formatMoney(amountMinor, currency);
+  function displayStoredMoney(amountMinor: number, storedCurrency?: SupportedCurrency) {
+    return formatStoredMoney(amountMinor, storedCurrency, currency);
   }
 
   return (

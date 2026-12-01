@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { recordAdminAuditEvent } from "@/lib/auth/admin-audit";
-import { platformStaffRoles } from "@/lib/auth/roles";
+import { isAssignablePlatformStaffRole } from "@/lib/auth/roles";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
 
 const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
@@ -42,8 +42,7 @@ export async function GET(_request: Request, context: RouteContext) {
     typeof invitation.email !== "string" ||
     typeof invitation.firstName !== "string" ||
     typeof invitation.lastName !== "string" ||
-    typeof invitation.role !== "string" ||
-    !platformStaffRoles.includes(invitation.role as (typeof platformStaffRoles)[number])
+    !isAssignablePlatformStaffRole(invitation.role)
   ) {
     return NextResponse.json(
       { message: "This platform invitation is invalid or has expired." },
@@ -78,8 +77,7 @@ export async function POST(request: Request, context: RouteContext) {
   if (
     typeof invitation.firstName !== "string" ||
     typeof invitation.lastName !== "string" ||
-    typeof invitation.role !== "string" ||
-    !platformStaffRoles.includes(invitation.role as (typeof platformStaffRoles)[number])
+    !isAssignablePlatformStaffRole(invitation.role)
   ) {
     return NextResponse.json({ message: "This platform invitation is invalid." }, { status: 400 });
   }
@@ -89,6 +87,7 @@ export async function POST(request: Request, context: RouteContext) {
   const claim = await invitations.updateOne(
     {
       _id: invitationId,
+      role: invitation.role,
       status: "pending",
       expiresAt: { $gt: new Date() },
     },

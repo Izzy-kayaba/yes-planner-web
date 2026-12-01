@@ -179,6 +179,24 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
         </span>
       </section>
 
+      <div className="publication-quick-actions" aria-label={text("Website actions")}>
+        <button className="button button-secondary" disabled={saving} onClick={() => void save("save")} type="button">
+          {text("Save draft")}
+        </button>
+        <a className="button button-secondary" href={`/wedding-preview/${encodeURIComponent(weddingId)}`} rel="noreferrer" target="_blank">
+          <ExternalLink size={15} /> {text("Preview privately")}
+        </a>
+        {value.publicationStatus === "Published" ? (
+          <button className="button button-primary" disabled={saving} onClick={() => void save("unpublish")} type="button">
+            {text("Unpublish")}
+          </button>
+        ) : (
+          <button className="button button-primary" disabled={saving} onClick={() => void save("publish")} type="button">
+            {saving ? text("Publishing…") : text("Publish page")}
+          </button>
+        )}
+      </div>
+
       <section className="panel publication-builder-section">
         <div className="panel-header">
           <div>
@@ -198,7 +216,9 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
           <div>
             <span className="field-label">{text("Public address")}</span>
             <strong className="publication-generated-address">
-              yes-planner.com/wedding/{value.publicSlug || "generated-on-save"}
+              {value.publicationStatus === "Published"
+                ? publicUrl
+                : text("Available after publishing")}
             </strong>
           </div>
           <label>
@@ -238,7 +258,7 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
               <small className="field-help">{text("Managed from your wedding details.")}</small>
             </div>
             <label>
-              <span className="field-label">Venue address *</span>
+              <span className="field-label">{text("Venue address")} *</span>
               <VenueAddressAutocomplete value={value.venueAddress} onChange={updateVenueAddress} />
             </label>
             <label>
@@ -285,7 +305,7 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
             <h3>{text("Choose the feeling of the page")}</h3>
           </div>
         </div>
-        <div className="theme-choices" role="radiogroup" aria-label="Visual theme">
+        <div className="theme-choices" role="radiogroup" aria-label={text("Visual theme")}>
           {(
             [
               ["rose", "Rose"],
@@ -298,9 +318,11 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
             ] as const
           ).map(([theme, label]) => (
             <button
+              aria-checked={value.theme === theme}
               className={`theme-choice theme-choice-${theme} ${value.theme === theme ? "selected" : ""}`}
               key={theme}
               onClick={() => update("theme", theme)}
+              role="radio"
               type="button"
             >
               <span />
@@ -412,14 +434,20 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
               : text("Save a draft to keep working privately, or publish when the story is complete.")}
           </p>
         </div>
-        <div className="publication-link">
-          <Link2 size={15} />
-          <span>{publicUrl}</span>
-          <button onClick={() => void copyLink()} type="button">
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? text("Copied") : text("Copy link")}
-          </button>
-        </div>
+        {value.publicationStatus === "Published" ? (
+          <div className="publication-link">
+            <Link2 size={15} />
+            <span>{publicUrl}</span>
+            <button onClick={() => void copyLink()} type="button">
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              {copied ? text("Copied") : text("Copy link")}
+            </button>
+          </div>
+        ) : (
+          <p className="publication-draft-note">
+            {text("Private preview shows the last saved draft. Save before previewing new edits.")}
+          </p>
+        )}
         <div className="publication-actions">
           <button
             className="button button-secondary"

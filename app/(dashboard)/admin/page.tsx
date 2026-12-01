@@ -1,4 +1,5 @@
 // Purpose: implements app/(dashboard)/admin/page.tsx for the Yes Planner web application.
+import { nonReservedAdminAccountFilter } from "@/lib/admin/reserved-accounts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -9,32 +10,23 @@ import { requirePlatformPagePermission } from "@/lib/auth/platform-admin";
 import { permissionsForPlatformRoles } from "@/lib/auth/platform-permissions";
 import type { PlatformPermission } from "@/lib/auth/platform-permissions";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
-import { paginatedResult, parsePagination } from "@/lib/api/pagination";
+import { paginatedResult } from "@/lib/api/pagination";
 import { listPendingVendorClaims } from "@/lib/vendors/claims";
 import { getTextTranslator } from "@/lib/i18n-server";
+
+const overviewPagination = { page: 1, pageSize: 5, skip: 0 };
 
 export async function generateMetadata(): Promise<Metadata> {
   const text = await getTextTranslator();
   return { title: text("System administration") };
 }
 
-export default async function AdminPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ claimsPage?: string; usersPage?: string }>;
-}) {
+export default async function AdminPage() {
   const demoMode = (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo";
   const permissions = demoMode
     ? permissionsForPlatformRoles(["SuperAdmin"])
     : (await requirePlatformPagePermission("admin.dashboard.view")).permissions;
   if (!demoMode) await ensureMongoIndexes();
-  const params = await searchParams;
-  const claimsPagination =
-    parsePagination(new URLSearchParams({ page: params.claimsPage ?? "1", pageSize: "25" })) ??
-    parsePagination(new URLSearchParams())!;
-  const usersPagination =
-    parsePagination(new URLSearchParams({ page: params.usersPage ?? "1", pageSize: "25" })) ??
-    parsePagination(new URLSearchParams())!;
   const text = await getTextTranslator();
   const canSeeUsers = permissions.includes("users.view");
   const canSeeBusinesses = permissions.includes("businesses.view");
@@ -42,11 +34,11 @@ export default async function AdminPage({
   const [metrics, users, claims] = await Promise.all([
     demoMode ? emptyMetrics() : loadMetrics(permissions),
     canSeeUsers && !demoMode
-      ? loadRecentUsers(usersPagination)
-      : Promise.resolve(paginatedResult([], 1, 25, 0)),
+      ? loadRecentUsers()
+      : Promise.resolve(paginatedResult([], 1, overviewPagination.pageSize, 0)),
     canSeeVerification && !demoMode
-      ? listPendingVendorClaims(claimsPagination)
-      : Promise.resolve(paginatedResult([], 1, 25, 0)),
+      ? listPendingVendorClaims(overviewPagination)
+      : Promise.resolve(paginatedResult([], 1, overviewPagination.pageSize, 0)),
   ]);
   const statCards = [
     ...(canSeeUsers
@@ -86,17 +78,15 @@ export default async function AdminPage({
         ]
       : []),
   ];
-  const canSeeUsersPanel = permissions.includes("users.view");
-  const canSeeVerificationPanel = permissions.includes("verification.view");
   const hasDashboardContent =
     statCards.length > 0 ||
-    canSeeUsersPanel ||
-    canSeeVerificationPanel ||
+    canSeeUsers ||
+    canSeeVerification ||
     permissions.includes("integrations.view") ||
     permissions.includes("audit.view");
 
   return (
-    <div className="section-stack">
+    <div className="section-stack admin-dashboard">
       <PageHeader
         eyebrow="System administration"
         title="Yes Planner operations"
@@ -116,18 +106,19 @@ export default async function AdminPage({
         </section>
       )}
       <section className="dashboard-grid">
-        {canSeeVerificationPanel && (
+        {canSeeVerification && (
           <ClaimReviewPanel
             initialClaims={claims.items}
             initialPagination={claims.pagination}
-            canManageClaims={permissions.includes("verification.manage")}
+            preview
           />
         )}
-        {canSeeUsersPanel && (
+        {canSeeUsers && (
           <AdminUsersPanel
             initialUsers={users.items}
             initialPagination={users.pagination}
             canManage={false}
+            preview
           />
         )}
         {permissions.includes("integrations.view") && (
@@ -201,14 +192,12 @@ async function loadMetrics(permissions: readonly PlatformPermission[]) {
   };
 }
 
-async function loadRecentUsers(pagination: NonNullable<ReturnType<typeof parsePagination>>) {
-  const totalItems = await mongoDb.collection("user").countDocuments();
+async function loadRecentUsers() {
   const users = await mongoDb
     .collection("user")
-    .find({}, { projection: { name: 1, email: 1, role: 1, accountType: 1 } })
+    .find(nonReservedAdminAccountFilter, { projection: { name: 1, email: 1, role: 1, accountType: 1 } })
     .sort({ createdAt: -1, _id: -1 })
-    .skip(pagination.skip)
-    .limit(pagination.pageSize)
+    .limit(overviewPagination.pageSize)
     .toArray();
   const items = users.map((user: Record<string, unknown>) => ({
     id: String(user._id),
@@ -218,5 +207,5 @@ async function loadRecentUsers(pagination: NonNullable<ReturnType<typeof parsePa
       user.accountType ?? (user.role === "Planner" ? "Vendor" : (user.role ?? "Couple")),
     ),
   }));
-  return paginatedResult(items, pagination.page, pagination.pageSize, totalItems);
+  return paginatedResult(items, 1, overviewPagination.pageSize, items.length);
 }

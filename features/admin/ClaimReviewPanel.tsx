@@ -25,11 +25,13 @@ export function ClaimReviewPanel({
   initialPagination,
   showClaimDetails = true,
   canManageClaims = true,
+  preview = false,
 }: {
   initialClaims: Claim[];
   initialPagination: PaginatedResult<Claim>["pagination"];
   showClaimDetails?: boolean;
   canManageClaims?: boolean;
+  preview?: boolean;
 }) {
   const { language, text } = useLanguage();
   const [claims, setClaims] = useState(initialClaims);
@@ -38,6 +40,7 @@ export function ClaimReviewPanel({
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("oldest");
+  const linkClaimRows = !preview && showClaimDetails;
 
   async function loadPage(page: number, overrides: { sort?: string; search?: string } = {}) {
     setLoading(true);
@@ -86,24 +89,31 @@ export function ClaimReviewPanel({
           <p className="eyebrow">{text("Business verification")}</p>
           <h3>{text("Pending claims")}</h3>
         </div>
+        {preview && (
+          <Link className="admin-preview-link" href="/admin/verification">
+            {text("View all pending claims")}
+          </Link>
+        )}
       </div>
-      <AdminSearch
-        value={search}
-        onChange={setSearch}
-        onSearch={() => void loadPage(1)}
-        sortLabel="Sort claims"
-        sortValue={sort}
-        defaultSortValue="oldest"
-        sortOptions={[
-          { value: "oldest", label: text("Submitted (oldest first)") },
-          { value: "newest", label: text("Submitted (newest first)") },
-          { value: "businessName", label: text("Business name (A-Z)") },
-        ]}
-        onSortChange={(value) => {
-          setSort(value);
-          void loadPage(1, { sort: value });
-        }}
-      />
+      {!preview && (
+        <AdminSearch
+          value={search}
+          onChange={setSearch}
+          onSearch={() => void loadPage(1)}
+          sortLabel="Sort claims"
+          sortValue={sort}
+          defaultSortValue="oldest"
+          sortOptions={[
+            { value: "oldest", label: text("Submitted (oldest first)") },
+            { value: "newest", label: text("Submitted (newest first)") },
+            { value: "businessName", label: text("Business name (A-Z)") },
+          ]}
+          onSortChange={(value) => {
+            setSort(value);
+            void loadPage(1, { sort: value });
+          }}
+        />
+      )}
       {claims.length ? (
         <div className="request-list claim-review-list">
           {claims.map((claim) => {
@@ -111,10 +121,10 @@ export function ClaimReviewPanel({
               <div
                 key={claim.id}
                 className={
-                  showClaimDetails ? "claim-review-item-clickable" : "claim-review-item-static"
+                  linkClaimRows ? "claim-review-item-clickable" : "claim-review-item-static"
                 }
               >
-                {showClaimDetails ? (
+                {linkClaimRows ? (
                   <Link className="claim-review-row-link" href={`/admin/claims/${claim.id}`}>
                     <span className="claim-review-mark" aria-hidden="true">
                       <Building2 size={18} strokeWidth={1.7} />
@@ -161,7 +171,7 @@ export function ClaimReviewPanel({
                     <StatusPill tone="gold">Pending</StatusPill>
                   </div>
                 )}
-                {canManageClaims && (
+                {!preview && canManageClaims && (
                   <span className="flex flex-wrap justify-end gap-2">
                     <button
                       className="button button-primary"
@@ -188,12 +198,16 @@ export function ClaimReviewPanel({
           {text(search ? "No matching business claims were found." : "No pending business claims.")}
         </p>
       )}
-      <PaginationControls
-        page={pagination.page}
-        pageSize={pagination.pageSize}
-        total={pagination.totalItems}
-        onChange={(page) => void loadPage(page)}
-      />
+      {!preview && (
+        <PaginationControls
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          total={pagination.totalItems}
+          onChange={(page) => void loadPage(page)}
+          disabled={loading}
+          alwaysShow={showClaimDetails}
+        />
+      )}
       {loading && <p className="text-sm text-yes-muted">{text("Loading claims…")}</p>}
     </article>
   );

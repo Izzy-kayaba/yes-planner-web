@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { mongoDb } from "@/lib/mongodb";
+import { claimableListingFilter } from "@/lib/vendors/claimable-listing";
 
 // Only expose public, unclaimed listing fields needed by the optional sign-up claim picker.
 export async function GET() {
   const profiles = await mongoDb
     .collection("vendorProfiles")
-    .find({
-      published: true,
-      seeded: true,
-      $or: [{ ownerUserId: { $exists: false } }, { ownerUserId: null }, { ownerUserId: "" }],
-    })
+    .find(claimableListingFilter())
     .project({ businessName: 1, services: 1, serviceArea: 1 })
     .sort({ businessName: 1 })
     .limit(100)

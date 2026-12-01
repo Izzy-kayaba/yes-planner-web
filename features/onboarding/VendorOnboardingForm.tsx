@@ -1,9 +1,9 @@
 "use client";
 
-import { ImagePlus, X } from "lucide-react";
-import Image from "next/image";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { VendorMediaEditor, portfolioImageLimit } from "./VendorMediaEditor";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +15,7 @@ import { CurrencyChoice } from "@/components/currency/CurrencyChoice";
 import type { SupportedCurrency } from "@/lib/currency";
 import { inferMoneyRange, vendorPriceRanges } from "@/lib/estimate-ranges";
 import { YesSelect } from "@/components/ui/YesSelect";
-import { countryOptions } from "@/lib/countries";
+import { countryOptions, resolveBusinessCountry } from "@/lib/countries";
 import { validateVendorPriceRange } from "@/lib/vendors/pricing";
 
 export type VendorOnboardingValue = {
@@ -45,7 +45,6 @@ const emptyValue: VendorOnboardingValue = {
   services: [],
   serviceArea: "",
   countryCode: "",
-  priceCurrency: "USD",
   startingPriceMinMinor: 0,
   startingPriceMaxMinor: 0,
   startingPriceMinor: 0,
@@ -77,19 +76,22 @@ async function removeImage(url: string) {
 export function VendorOnboardingForm({
   accountType = "Vendor",
   initialValue,
+  regionalCountry,
 }: {
   accountType?: "Vendor" | "Venue";
   initialValue?: VendorOnboardingValue;
+  regionalCountry?: string;
 }) {
   // Keep venue defaults distinct from vendor defaults because venue accounts have a separate service boundary.
   const router = useRouter();
   const { language, text } = useLanguage();
+  const { currency: regionalCurrency } = useCurrency();
   const [value, setValue] = useState(() => {
-    const startingValue = initialValue ?? emptyValue;
+    const initial = initialValue ?? emptyValue;
+    const startingValue = { ...initial, ...resolveBusinessCountry(initial, regionalCountry) };
     if (accountType !== "Venue") {
       return {
         ...startingValue,
-        priceCurrency: startingValue.priceCurrency ?? startingValue.currency ?? "USD",
         services: startingValue.services.filter((service) => service !== "Venue"),
       };
     }
@@ -97,7 +99,10 @@ export function VendorOnboardingForm({
     if (!services.includes("Venue")) services.unshift("Venue");
     return { ...startingValue, services };
   });
+  const priceCurrency = value.priceCurrency ?? regionalCurrency;
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState<"cover" | "portfolio" | null>(null);
+  const mediaInFlight = useRef(false);
   const [removedImages, setRemovedImages] = useState<string[]>([]);
   const [claimableProfiles, setClaimableProfiles] = useState<ClaimableProfile[]>([]);
   const [selectedBusinessProfileId, setSelectedBusinessProfileId] = useState("");
@@ -142,69 +147,120 @@ export function VendorOnboardingForm({
     );
   }
 
+  function removeCover() {
+    if (value.profileImage) setRemovedImages((current) => [...current, value.profileImage]);
+    update("profileImage", "");
+  }
+
   async function selectProfileImage(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file || mediaInFlight.current) return;
+    mediaInFlight.current = true;
+    setUploading("cover");
     try {
       const uploaded = await uploadImage(file);
       if (value.profileImage) setRemovedImages((current) => [...current, value.profileImage]);
       update("profileImage", uploaded.url);
     } catch (error) {
       toast.error(text(error instanceof Error ? error.message : "Invalid image."));
+    } finally {
+      mediaInFlight.current = false;
+      setUploading(null);
     }
   }
 
   async function addPortfolioImages(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []).slice(0, 6 - value.portfolioImages.length);
+    const files = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = "";
+    if (!files.length || mediaInFlight.current) return;
+    const remaining = Math.max(0, portfolioImageLimit - value.portfolioImages.length);
+    if (files.length > remaining) {
+      toast.error(text("Choose only as many photos as you have spaces left."));
+      return;
+    }
+    mediaInFlight.current = true;
+    setUploading("portfolio");
     try {
-      const images = await Promise.all(files.map(uploadImage));
-      update("portfolioImages", [...value.portfolioImages, ...images.map((image) => image.url)]);
-    } catch (error) {
-      toast.error(text(error instanceof Error ? error.message : "Invalid image."));
+      // Keep photos that uploaded successfully even if another file in the batch fails.
+      const results = await Promise.allSettled(files.map(uploadImage));
+      const newImages = results.flatMap((result) =>
+        result.status === "fulfilled" ? [result.value.url] : [],
+      );
+      if (newImages.length) {
+        update("portfolioImages", [...value.portfolioImages, ...newImages]);
+      }
+      const failure = results.find((result) => result.status === "rejected");
+      if (failure?.status === "rejected") {
+        toast.error(
+          text(failure.reason instanceof Error ? failure.reason.message : "Invalid image."),
+        );
+      }
+    } finally {
+      mediaInFlight.current = false;
+      setUploading(null);
     }
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!value.services.length) {
+    if (mediaInFlight.current || saving) return;
+    const claimingExisting = Boolean(selectedBusinessProfileId);
+    if (!claimingExisting && !value.services.length) {
       toast.error(text("Select at least one service."));
       return;
     }
-    // Reject an inverted range before sending it to the API so the user receives immediate feedback.
-    const priceValidation = validateVendorPriceRange(
-      value.startingPriceMinMinor,
-      value.startingPriceMaxMinor,
-    );
-    if (!priceValidation.valid) {
-      toast.error(text(priceValidation.message));
+    if (!claimingExisting && !value.countryCode) {
+      toast.error(text("Select a country"));
       return;
     }
-    const startingPriceRangeKey =
-      value.startingPriceRangeKey ||
-      inferMoneyRange(vendorPriceRanges, value.startingPriceMinMinor);
+    // Reject an inverted range before sending it to the API so the user receives immediate feedback.
+    if (!claimingExisting) {
+      const priceValidation = validateVendorPriceRange(
+        value.startingPriceMinMinor,
+        value.startingPriceMaxMinor,
+      );
+      if (!priceValidation.valid) {
+        toast.error(text(priceValidation.message));
+        return;
+      }
+    }
+    const startingPriceRangeKey = claimingExisting
+      ? ""
+      : value.startingPriceRangeKey ||
+        inferMoneyRange(vendorPriceRanges, value.startingPriceMinMinor);
     setSaving(true);
     try {
-      await apiRequest("/api/v1/vendor-profile", {
-        method: "PUT",
-        body: JSON.stringify({
-          ...value,
-          startingPriceMinor: value.startingPriceMinMinor,
-          priceCurrency: value.priceCurrency ?? value.currency ?? "USD",
-          currency: value.currency,
-          startingPriceMinMinor: value.startingPriceMinMinor,
-          startingPriceMaxMinor: value.startingPriceMaxMinor,
-          startingPriceRangeKey,
-        }),
-      });
-      if (selectedBusinessProfileId) {
+      if (claimingExisting) {
         await apiRequest("/api/v1/vendor-profile/claim", {
           method: "POST",
           body: JSON.stringify({ profileId: selectedBusinessProfileId }),
         });
+      } else {
+        await apiRequest("/api/v1/vendor-profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            ...value,
+            startingPriceMinor: value.startingPriceMinMinor,
+            priceCurrency,
+            currency: undefined,
+            startingPriceMinMinor: value.startingPriceMinMinor,
+            startingPriceMaxMinor: value.startingPriceMaxMinor,
+            startingPriceRangeKey,
+          }),
+        });
       }
-      await Promise.all(removedImages.map((image) => removeImage(image).catch(() => undefined)));
+      if (!claimingExisting) {
+        // Delete only after the saved profile no longer references the photo, even if it was used twice.
+        const kept = new Set([value.profileImage, ...value.portfolioImages]);
+        await Promise.all(
+          [...new Set(removedImages)]
+            .filter((image) => !kept.has(image))
+            .map((image) => removeImage(image).catch(() => undefined)),
+        );
+      }
       setRemovedImages([]);
-      toast.success(text("Vendor profile saved."));
+      toast.success(text(claimingExisting ? "Business claim submitted." : "Vendor profile saved."));
       router.push("/vendor");
       router.refresh();
     } catch (error) {
@@ -227,35 +283,36 @@ export function VendorOnboardingForm({
       </div>
       <div className="form-row">
         <label>
-          <FieldLabel required>{text("Business name")}</FieldLabel>
+          <FieldLabel required={!selectedBusinessProfileId}>{text("Business name")}</FieldLabel>
           <input
             id="vendor-business-name"
             name="businessName"
             onChange={(event) => update("businessName", event.target.value)}
-            required
+            required={!selectedBusinessProfileId}
             value={value.businessName}
           />
         </label>
         <label>
-          <FieldLabel required>{text("Contact name")}</FieldLabel>
+          <FieldLabel required={!selectedBusinessProfileId}>{text("Contact name")}</FieldLabel>
           <input
             id="vendor-contact-name"
             name="contactName"
             onChange={(event) => update("contactName", event.target.value)}
-            required
+            required={!selectedBusinessProfileId}
             value={value.contactName}
           />
         </label>
-        {!value.currencyPreferenceSet && (
-          <CurrencyChoice
-            value={value.currency ?? "USD"}
-            onChange={(next) => update("currency", next)}
-            text={text}
-          />
-        )}
+        <CurrencyChoice
+          field="price"
+          value={priceCurrency}
+          onChange={(next) => update("priceCurrency", next)}
+          text={text}
+        />
       </div>
       <label>
-        <FieldLabel required>{text("Business description")}</FieldLabel>
+        <FieldLabel required={!selectedBusinessProfileId}>
+          {text("Business description")}
+        </FieldLabel>
         <textarea
           id="vendor-description"
           maxLength={2000}
@@ -265,7 +322,7 @@ export function VendorOnboardingForm({
           placeholder={text(
             "Describe your approach, experience and what makes your service special.",
           )}
-          required
+          required={!selectedBusinessProfileId}
           rows={5}
           value={value.bio}
         />
@@ -276,12 +333,19 @@ export function VendorOnboardingForm({
         <span>2</span>
         <div>
           <h2>
-            <FieldLabel required>{text("Services offered")}</FieldLabel>
+            <FieldLabel required={!selectedBusinessProfileId}>
+              {text("Services offered")}
+            </FieldLabel>
           </h2>
           <p>{text("Choose every service couples can request from you.")}</p>
         </div>
       </div>
-      <div className="service-picker">
+      <div
+        aria-label={text("Services offered")}
+        className="service-picker"
+        role="group"
+        tabIndex={0}
+      >
         {vendorServices
           .filter((service) => accountType === "Venue" || service !== "Venue")
           .filter((service) => accountType !== "Venue" || service !== weddingPlanningService)
@@ -300,8 +364,8 @@ export function VendorOnboardingForm({
       </div>
       <div className="form-row">
         <label>
-          <FieldLabel required>
-            {text("Minimum price")} ({value.currency ?? "USD"})
+          <FieldLabel required={!selectedBusinessProfileId}>
+            {text("Minimum price")} ({priceCurrency})
           </FieldLabel>
           <input
             id="vendor-minimum-price"
@@ -310,15 +374,15 @@ export function VendorOnboardingForm({
             onChange={(event) =>
               update("startingPriceMinMinor", Math.round(Number(event.target.value) * 100))
             }
-            required
+            required={!selectedBusinessProfileId}
             step="0.01"
             type="number"
             value={value.startingPriceMinMinor / 100 || ""}
           />
         </label>
         <label>
-          <FieldLabel required>
-            {text("Maximum price")} ({value.currency ?? "USD"})
+          <FieldLabel required={!selectedBusinessProfileId}>
+            {text("Maximum price")} ({priceCurrency})
           </FieldLabel>
           <input
             id="vendor-maximum-price"
@@ -327,25 +391,29 @@ export function VendorOnboardingForm({
             onChange={(event) =>
               update("startingPriceMaxMinor", Math.round(Number(event.target.value) * 100))
             }
-            required
+            required={!selectedBusinessProfileId}
             step="0.01"
             type="number"
             value={value.startingPriceMaxMinor / 100 || ""}
           />
         </label>
         <label>
-          <FieldLabel required>{text("Service area")}</FieldLabel>
+          <FieldLabel required={!selectedBusinessProfileId}>{text("Service area")}</FieldLabel>
           <YesSelect
             ariaLabel={text("Service area")}
             id="vendor-service-area"
             name="serviceArea"
             onChange={(countryCode) =>
-              setValue((current) => ({ ...current, serviceArea: countryCode, countryCode }))
+              setValue((current) =>
+                current.countryCode === countryCode
+                  ? current
+                  : { ...current, serviceArea: countryCode, countryCode },
+              )
             }
             options={countryOptions(language)}
             placeholder={text("Select a country")}
-            required
-            value={value.serviceArea || value.countryCode}
+            required={!selectedBusinessProfileId}
+            value={value.countryCode}
           />
         </label>
         {(claimsLoading || claimableProfiles.length > 0) && (
@@ -353,6 +421,7 @@ export function VendorOnboardingForm({
             <FieldLabel>{text("Claim an existing business listing (optional)")}</FieldLabel>
             <YesSelect
               ariaLabel={text("Business listing to claim")}
+              singleLine
               disabled={claimsLoading}
               onChange={setSelectedBusinessProfileId}
               options={[
@@ -393,80 +462,24 @@ export function VendorOnboardingForm({
         </label>
       </div>
 
-      <div className="onboarding-section-heading">
-        <span>3</span>
-        <div>
-          <h2>{text("Profile image")}</h2>
-          <p>{text("Choose the main image that represents your business in search results.")}</p>
-        </div>
-      </div>
-      <label className="image-upload-tile profile-upload">
-        {value.profileImage ? (
-          <Image alt="" fill sizes="180px" src={value.profileImage} unoptimized />
-        ) : (
-          <>
-            <ImagePlus />
-            <span>{text("Profile image")}</span>
-          </>
-        )}
-        <input
-          accept="image/jpeg,image/png,image/webp"
-          hidden
-          id="vendor-profile-image"
-          name="profileImage"
-          onChange={selectProfileImage}
-          type="file"
-        />
-      </label>
-      <div className="onboarding-section-heading">
-        <span>4</span>
-        <div>
-          <h2>{text("Portfolio images")}</h2>
-          <p>
-            {text(
-              "Show selected examples of your work. These images are separate from your profile image.",
-            )}
-          </p>
-        </div>
-      </div>
-      <div className="portfolio-upload-list">
-        {value.portfolioImages.map((image, index) => (
-          <div className="portfolio-upload-preview" key={`${image.slice(-20)}-${index}`}>
-            <Image alt="" fill sizes="140px" src={image} unoptimized />
-            <button
-              aria-label={text("Remove image")}
-              onClick={() => {
-                setRemovedImages((current) => [...current, image]);
-                update(
-                  "portfolioImages",
-                  value.portfolioImages.filter((_, item) => item !== index),
-                );
-              }}
-              type="button"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        ))}
-        {value.portfolioImages.length < 6 && (
-          <label className="image-upload-tile">
-            <ImagePlus />
-            <span>{text("Add work")}</span>
-            <input
-              accept="image/jpeg,image/png,image/webp"
-              hidden
-              id="vendor-portfolio-images"
-              name="portfolioImages"
-              multiple
-              onChange={addPortfolioImages}
-              type="file"
-            />
-          </label>
-        )}
-      </div>
-      <small>{text("Up to 6 JPG, PNG or WebP images, each smaller than 5 MB.")}</small>
+      <VendorMediaEditor
+        cover={value.profileImage}
+        portfolio={value.portfolioImages}
+        uploading={uploading}
+        disabled={saving}
+        onCover={selectProfileImage}
+        onPortfolio={addPortfolioImages}
+        onRemoveCover={removeCover}
+        onRemovePortfolio={(index) => {
+          setRemovedImages((current) => [...current, value.portfolioImages[index]]);
+          update(
+            "portfolioImages",
+            value.portfolioImages.filter((_, item) => item !== index),
+          );
+        }}
+      />
       <div className="settings-actions">
-        <Button disabled={saving} type="submit">
+        <Button disabled={saving || uploading !== null} type="submit">
           {saving ? text("Saving…") : text("Save and continue")}
         </Button>
       </div>

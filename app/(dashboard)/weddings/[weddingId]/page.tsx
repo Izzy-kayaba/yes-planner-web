@@ -1,5 +1,7 @@
-// Purpose: implements app/(dashboard)/weddings/[weddingId]/page.tsx for the Yes Planner web application.
+// Wedding overview loading belongs to this page, not the shared wedding segment.
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 import { AuthenticatedDashboardOverview } from "@/features/dashboard/AuthenticatedDashboardOverview";
 import { WeddingOverview } from "@/features/weddings/WeddingOverview";
 import { requirePageRole } from "@/lib/auth/session";
@@ -16,7 +18,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: text("Wedding overview") };
 }
 
-export default async function WeddingPage({ params }: { params: Promise<{ weddingId: string }> }) {
+type WeddingPageProps = { params: Promise<{ weddingId: string }> };
+
+export default function WeddingPage({ params }: WeddingPageProps) {
+  return (
+    <Suspense fallback={<WorkspaceSkeleton variant="overview" label="Loading wedding overview" demoLayout={process.env.NEXT_PUBLIC_DATA_SOURCE === "demo"} />}>
+      <WeddingOverviewContent params={params} />
+    </Suspense>
+  );
+}
+
+async function WeddingOverviewContent({ params }: WeddingPageProps) {
   if ((process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo") return <WeddingOverview />;
   const session = await requirePageRole(["Couple", "Vendor", "Venue"]);
   const { weddingId } = await params;
@@ -109,7 +121,7 @@ export default async function WeddingPage({ params }: { params: Promise<{ weddin
   });
   return (
     <div className="grid gap-5">
-      <AuthenticatedDashboardOverview data={data} />
+      <AuthenticatedDashboardOverview data={data} compactHeader />
       <PlannerAccessManager weddingKey={weddingId} initialPlanners={planners} />
     </div>
   );

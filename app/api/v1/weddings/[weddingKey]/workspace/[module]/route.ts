@@ -1,3 +1,4 @@
+import { supportedCurrency } from "@/lib/currency";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import type { WorkspaceModule } from "@/lib/api/contracts";
@@ -88,6 +89,54 @@ export async function GET(request: Request, context: RouteContext) {
     module: authorization.params.module,
     deletedAt: { $exists: false },
   };
+  if (new URL(request.url).searchParams.get("moneySummary") === "1") {
+    const module = authorization.params.module;
+    if (module !== "budget" && module !== "payments") {
+      return NextResponse.json(
+        { message: "Money summary is not available for this module." },
+        { status: 400 },
+      );
+    }
+    const [groups, wedding] = await Promise.all([
+      mongoDb
+        .collection("workspaceItems")
+        .aggregate([
+          { $match: { ...filter, ...(module === "payments" ? { "data.status": "Paid" } : {}) } },
+          {
+            $group: {
+              _id: { $cond: [{ $in: ["$data.currency", ["ZAR", "USD"]] }, "$data.currency", null] },
+              committed: { $sum: "$data.amountMinor" },
+              planned: { $sum: "$data.budgetMinor" },
+            },
+          },
+          { $sort: { _id: 1 } },
+        ])
+        .toArray(),
+      module === "budget"
+        ? mongoDb
+            .collection("weddingProfiles")
+            .findOne(
+              { ownerUserId: filter.ownerUserId, weddingKey: filter.weddingKey },
+              { projection: { budgetMinor: 1, budgetCurrency: 1 } },
+            )
+        : null,
+    ]);
+    // The aggregate covers the entire authorised wedding, not just the current table page.
+    return NextResponse.json({
+      totals: groups.map((group) => ({
+        currency: supportedCurrency(group._id),
+        committed: group.committed,
+        planned: group.planned,
+      })),
+      goal:
+        typeof wedding?.budgetMinor === "number"
+          ? {
+              amountMinor: wedding.budgetMinor,
+              currency: supportedCurrency(wedding.budgetCurrency) ?? "USD",
+            }
+          : undefined,
+    });
+  }
   const totalItems = await mongoDb.collection("workspaceItems").countDocuments(filter);
   const records = await mongoDb
     .collection("workspaceItems")

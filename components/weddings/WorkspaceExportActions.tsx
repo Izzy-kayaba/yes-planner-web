@@ -22,7 +22,13 @@ function csvCell(value: string) {
   return `"${value.replaceAll('"', '""')}"`;
 }
 
-export function WorkspaceExportActions({ section }: { section: string }) {
+export function WorkspaceExportActions({
+  section,
+  mobileCollapsible = false,
+}: {
+  section: string;
+  mobileCollapsible?: boolean;
+}) {
   const { text } = useLanguage();
   const [pdfLoading, setPdfLoading] = useState(false);
   const label = sectionLabels[section] ?? "Wedding workspace";
@@ -65,7 +71,7 @@ export function WorkspaceExportActions({ section }: { section: string }) {
     URL.revokeObjectURL(url);
   }
 
-  return (
+  const actions = (
     <div className="flex flex-wrap gap-2 max-sm:flex-col">
       <button
         className="button button-secondary max-sm:w-full"
@@ -79,5 +85,13 @@ export function WorkspaceExportActions({ section }: { section: string }) {
         <Download size={15} /> {text("Download CSV")}
       </button>
     </div>
+  );
+
+  if (!mobileCollapsible) return actions;
+  return (
+    <details className="budget-export-menu">
+      <summary className="button button-secondary">{text("Export")}</summary>
+      {actions}
+    </details>
   );
 }

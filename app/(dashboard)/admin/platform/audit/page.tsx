@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { AdminAuditPanel } from "@/features/admin/AdminAuditPanel";
 import { requirePlatformPagePermission } from "@/lib/auth/platform-admin";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
-import { paginatedResult, parsePagination } from "@/lib/api/pagination";
+import { ADMIN_TABLE_PAGE_SIZE, paginatedResult, parsePagination } from "@/lib/api/pagination";
 
 export const metadata: Metadata = { title: "Platform audit log" };
 
@@ -12,7 +12,7 @@ export default async function AdminAuditPage() {
   await requirePlatformPagePermission("audit.view");
   await ensureMongoIndexes();
   // Keep audit entries compact so the page navigation remains useful as the log grows.
-  const pagination = parsePagination(new URLSearchParams(), 10, 100)!;
+  const pagination = parsePagination(new URLSearchParams(), ADMIN_TABLE_PAGE_SIZE)!;
   const collection = mongoDb.collection("adminAuditLog");
   const totalItems = await collection.countDocuments();
   const events = await collection

@@ -29,6 +29,7 @@ import { apiRequest } from "@/lib/api/client";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { FieldLabel } from "@/components/forms/FieldLabel";
+import { ReleaseUpdatePreference } from "./ReleaseUpdatePreference";
 
 const tabs = [
   ["profile", "settings.profile"],
@@ -119,6 +120,11 @@ export function SettingsPanel() {
   const { t, text } = useLanguage();
   const { data: session } = authClient.useSession();
   const [active, setActive] = useState<(typeof tabs)[number][0]>("profile");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "notifications") {
+      setActive("notifications");
+    }
+  }, []);
   const [profile, setProfile] = useState({
     firstName: "",
     lastName: "",
@@ -415,7 +421,12 @@ export function SettingsPanel() {
           )}
 
           {active === "notifications" && (
-            <PreferenceList items={notificationPreferences} storageKey="notifications" />
+            <>
+              <PreferenceList items={notificationPreferences} storageKey="notifications" />
+              {(process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") !== "demo" && (
+                <ReleaseUpdatePreference />
+              )}
+            </>
           )}
           {active === "security" && (
             <div className="grid gap-6">

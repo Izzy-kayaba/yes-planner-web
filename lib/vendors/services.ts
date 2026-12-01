@@ -18,6 +18,7 @@ export const vendorServices = [
   "Celebrant",
   "Jewellery",
   "Rentals",
+  "Other",
 ] as const;
 
 export type VendorService = (typeof vendorServices)[number];

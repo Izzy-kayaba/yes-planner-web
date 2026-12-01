@@ -15,7 +15,7 @@ import { YesSelect } from "@/components/ui/YesSelect";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Pagination } from "@/components/ui/Pagination";
 import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
-import { MetricGrid, MetricGridSkeleton } from "@/features/weddings/MetricGrid";
+import { MetricGrid } from "@/features/weddings/MetricGrid";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { guests as guestSeed } from "@/lib/demo-data";
 import { getInitials } from "@/lib/initials";
@@ -55,8 +55,9 @@ export function GuestsSection() {
     { name: "hasChildren", label: "They have children", type: "checkbox" },
     {
       name: "meal",
-      label: "Meal preference",
+      label: "Meal preference (optional)",
       type: "select",
+      description: "You can add this later.",
       options: menus.map((menu) => menu.name),
       emptyMessage: "No meal options exist yet.",
       setupHref: `${weddingPath}/food-drinks`,
@@ -124,10 +125,7 @@ export function GuestsSection() {
   }
 
   return loading ? (
-    <>
-      <MetricGridSkeleton />
-      <WorkspaceSkeleton variant="table" columns={6} />
-    </>
+    <WorkspaceSkeleton variant="guests" />
   ) : (
     <>
       <MetricGrid
@@ -311,8 +309,9 @@ export function GuestsSection() {
         open={dialogOpen}
         title={editing ? "Edit guest" : "Add guest"}
         fields={fields}
-        description="Guests start with a pending RSVP. Add a meal preference when it is known."
+        description="Guests start with a pending RSVP. Meal preference can be added later; seating is assigned separately."
         initialValues={editing ?? { status: "Pending", isCouple: false, hasChildren: false }}
+        submitLabel={editing ? "Save changes" : "Add guest"}
         onClose={() => setDialogOpen(false)}
         onSave={save}
       />

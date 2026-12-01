@@ -1,3 +1,5 @@
+export const ADMIN_TABLE_PAGE_SIZE = 10;
+
 export type Pagination = {
   page: number;
   pageSize: number;

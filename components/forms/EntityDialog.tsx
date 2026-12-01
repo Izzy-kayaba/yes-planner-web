@@ -2,7 +2,8 @@
 // Purpose: implements components/forms/EntityDialog.tsx for the Yes Planner web application.
 
 import { Check } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -18,6 +19,8 @@ export type EntityField = {
   label: string;
   placeholder?: string;
   required?: boolean;
+  min?: number;
+  step?: string;
   type?:
     | "text"
     | "email"
@@ -33,29 +36,42 @@ export type EntityField = {
   emptyMessage?: string;
   setupHref?: string;
   setupLabel?: string;
+  description?: string;
 };
 
 function TelephoneField({
   field,
   initialValue,
   placeholder,
+  invalid,
+  errorId,
+  onChange,
 }: {
   field: EntityField;
   initialValue: string;
   placeholder?: string;
+  invalid?: boolean;
+  errorId?: string;
+  onChange?: (value: string) => void;
 }) {
   const [value, setValue] = useState(initialValue);
   return (
     <PhoneInput
       className="phone-input"
+      aria-label={field.label}
       countryCallingCodeEditable={false}
       defaultCountry="ZA"
       id={field.name}
       international
       name={field.name}
-      onChange={(nextValue) => setValue(nextValue ?? "")}
+      aria-describedby={errorId}
+      aria-invalid={invalid || undefined}
+      onChange={(nextValue) => {
+        const next = nextValue ?? "";
+        setValue(next);
+        onChange?.(next);
+      }}
       placeholder={placeholder}
-      required={field.required}
       value={value}
     />
   );
@@ -67,6 +83,7 @@ export function EntityDialog({
   description,
   fields,
   initialValues = {},
+  submitLabel = "Save changes",
   onClose,
   onSave,
 }: {
@@ -75,17 +92,40 @@ export function EntityDialog({
   description?: string;
   fields: EntityField[];
   initialValues?: object;
+  submitLabel?: string;
   onClose: () => void;
   onSave: (values: Record<string, EntityFormValue>) => Promise<void> | void;
 }) {
   const { text } = useLanguage();
   const [saving, setSaving] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
   const defaults = initialValues as Record<string, EntityFormValue>;
 
   useEffect(() => {
-    if (open) setFormKey((value) => value + 1);
+    if (open) {
+      setFormKey((value) => value + 1);
+      setErrors({});
+      setFormError("");
+    }
   }, [open, initialValues]);
+
+  function clearError(fieldName: string) {
+    setErrors((current) => {
+      if (!current[fieldName]) return current;
+      const next = { ...current };
+      delete next[fieldName];
+      return next;
+    });
+    setFormError("");
+  }
+
+  function focusField(fieldName: string) {
+    const field = document.getElementById(fieldName);
+    if (field instanceof HTMLElement) field.focus();
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,26 +136,53 @@ export function EntityDialog({
         return [
           field.name,
           field.type === "number"
-            ? Number(raw)
+            ? raw === ""
+              ? ""
+              : Number(raw)
             : field.type === "checkbox"
               ? data.has(field.name)
               : raw,
         ];
       }),
     );
+    const validationErrors = validateFields(fields, values);
+    if (Object.keys(validationErrors).length) {
+      setErrors(validationErrors);
+      setFormError("");
+      focusField(Object.keys(validationErrors)[0]);
+      return;
+    }
     setSaving(true);
+    setErrors({});
+    setFormError("");
     try {
       await onSave(values);
       onClose();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to save this guest.";
+      const fieldName = fieldForServerMessage(message);
+      if (fieldName) {
+        setErrors({ [fieldName]: friendlyServerMessage(fieldName, message) });
+        focusField(fieldName);
+      } else {
+        setFormError(message);
+      }
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Modal open={open} title={title} description={description} onClose={onClose}>
-      <form className="grid gap-4" key={formKey} onSubmit={submit}>
-        {fields.map((field) => (
+    <Modal
+      open={open}
+      title={title}
+      description={description}
+      onClose={onClose}
+      managesBodyScroll
+    >
+      <form className="entity-dialog-form" key={formKey} onSubmit={submit} ref={formRef} noValidate>
+        <div className="entity-dialog-body grid gap-4">
+          {fields.map((field) => (
           <label className="grid gap-1.5 text-sm font-bold" key={field.name}>
             {field.type === "checkbox" ? (
               <span className="inline-flex items-center gap-2">
@@ -125,6 +192,7 @@ export function EntityDialog({
                   id={field.name}
                   name={field.name}
                   type="checkbox"
+                  onChange={() => clearError(field.name)}
                 />
                 <FieldLabel required={field.required}>{text(field.label)}</FieldLabel>
               </span>
@@ -140,16 +208,21 @@ export function EntityDialog({
                 ) : field.type === "tel" ? (
                   <TelephoneField
                     field={field}
+                    errorId={`${field.name}-error`}
+                    invalid={Boolean(errors[field.name])}
                     initialValue={String(defaults[field.name] ?? "")}
+                    onChange={() => clearError(field.name)}
                     placeholder={field.placeholder ? text(field.placeholder) : undefined}
                   />
                 ) : field.type === "textarea" ? (
                   <textarea
                     className="min-h-28 p-3 text-sm"
+                    aria-describedby={`${field.name}-error`}
+                    aria-invalid={errors[field.name] ? true : undefined}
                     id={field.name}
                     name={field.name}
-                    required={field.required}
                     defaultValue={String(defaults[field.name] ?? "")}
+                    onChange={() => clearError(field.name)}
                     placeholder={field.placeholder ? text(field.placeholder) : undefined}
                   />
                 ) : field.type === "select" ? (
@@ -159,8 +232,10 @@ export function EntityDialog({
                       defaultValue={String(defaults[field.name] ?? "")}
                       disabled={!field.options?.length}
                       id={field.name}
+                      aria-describedby={`${field.name}-error`}
+                      invalid={Boolean(errors[field.name])}
                       name={field.name}
-                      required={field.required}
+                      onChange={() => clearError(field.name)}
                       placeholder={text("Select an option")}
                       options={(field.options ?? []).map((option) =>
                         typeof option === "string"
@@ -183,26 +258,93 @@ export function EntityDialog({
                     id={field.name}
                     name={field.name}
                     type={field.type ?? "text"}
-                    required={field.required}
+                    min={field.min}
+                    step={field.step}
+                    aria-describedby={`${field.name}-error`}
+                    aria-invalid={errors[field.name] ? true : undefined}
                     defaultValue={String(defaults[field.name] ?? "")}
+                    onChange={() => clearError(field.name)}
                     placeholder={field.placeholder ? text(field.placeholder) : undefined}
                   />
+                )}
+                {field.description && (
+                  <span className="text-xs font-normal text-yes-muted">{text(field.description)}</span>
+                )}
+                {errors[field.name] && (
+                  <span className="field-error" id={`${field.name}-error`} role="alert">
+                    {text(errors[field.name])}
+                  </span>
                 )}
               </>
             )}
           </label>
-        ))}
-        <div className="mt-2 flex justify-end gap-3">
+          ))}
+          {formError && (
+            <p className="form-error" role="alert">
+              {text(formError)}
+            </p>
+          )}
+        </div>
+        <div className="entity-dialog-footer mt-2 flex justify-end gap-3">
           <Button type="button" variant="secondary" onClick={onClose}>
             {text("Cancel")}
           </Button>
           <Button type="submit" disabled={saving}>
-            {text(saving ? "Saving…" : "Save changes")}
+            {text(saving ? "Saving…" : submitLabel)}
           </Button>
         </div>
       </form>
     </Modal>
   );
+}
+
+function validateFields(fields: EntityField[], values: Record<string, EntityFormValue>) {
+  const errors: Record<string, string> = {};
+  for (const field of fields) {
+    const value = String(values[field.name] ?? "").trim();
+    if (field.required && !value) {
+      errors[field.name] =
+        field.name === "group"
+          ? "Choose a valid guest group."
+          : `Enter a ${field.label.toLowerCase().replace(/\s*\*$/, "")}.`;
+      continue;
+    }
+    if (field.type === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      errors[field.name] = "Enter a valid email address or leave it blank.";
+    }
+    if (field.type === "number") {
+      const numericValue = Number(value);
+      if (!Number.isFinite(numericValue)) {
+        errors[field.name] = `Enter a valid ${field.label.toLowerCase()}.`;
+      } else if (field.min !== undefined && numericValue < field.min) {
+        errors[field.name] = "Amount cannot be negative.";
+      } else if (field.step === "0.01" && !/^\d+(?:\.\d{1,2})?$/.test(value)) {
+        errors[field.name] = "Enter an amount with no more than two decimal places.";
+      }
+    }
+    if (field.type === "tel" && value) {
+      const phone = parsePhoneNumberFromString(value);
+      if (!phone?.isValid()) {
+        errors[field.name] = "Enter a valid guest WhatsApp phone number with country code.";
+      }
+    }
+  }
+  return errors;
+}
+
+function fieldForServerMessage(message: string) {
+  if (/amountMinor|budgetMinor/i.test(message)) return "amount";
+  if (/guest group/i.test(message)) return "group";
+  if (/guest WhatsApp phone/i.test(message)) return "phoneNumber";
+  if (/valid email/i.test(message)) return "email";
+  return null;
+}
+
+function friendlyServerMessage(fieldName: string, message: string) {
+  if (fieldName === "amount" && /amountMinor|budgetMinor/i.test(message)) {
+    return "Amount must be zero or greater.";
+  }
+  return message;
 }
 
 function ColorSwatches({

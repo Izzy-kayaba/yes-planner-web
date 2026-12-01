@@ -7,15 +7,23 @@ export type PlatformRole = (typeof platformRoles)[number];
 export type SelfServiceRole = (typeof selfServiceRoles)[number];
 
 // Platform staff roles are stored separately from customer account types and wedding access.
-export const platformStaffRoles = [
-  "SuperAdmin",
+export const assignablePlatformStaffRoles = [
   "PlatformAdmin",
   "Support",
   "Verification",
   "Operations",
   "Finance",
 ] as const;
+export const platformStaffRoles = ["SuperAdmin", ...assignablePlatformStaffRoles] as const;
 export type PlatformStaffRole = (typeof platformStaffRoles)[number];
+export type AssignablePlatformStaffRole = (typeof assignablePlatformStaffRoles)[number];
+
+export function isAssignablePlatformStaffRole(value: unknown): value is AssignablePlatformStaffRole {
+  return (
+    typeof value === "string" &&
+    assignablePlatformStaffRoles.includes(value as AssignablePlatformStaffRole)
+  );
+}
 
 export function isAccountType(value: unknown): value is AccountType {
   return typeof value === "string" && accountTypes.includes(value as AccountType);

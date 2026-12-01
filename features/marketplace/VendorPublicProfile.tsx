@@ -1,5 +1,6 @@
 "use client";
 
+import type { SupportedCurrency } from "@/lib/currency";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -12,8 +13,8 @@ import { apiRequest } from "@/lib/api/client";
 import { YesSelect } from "@/components/ui/YesSelect";
 import { CharacterCount } from "@/components/forms/CharacterCount";
 import { FieldLabel } from "@/components/forms/FieldLabel";
-import { inferMoneyRange, moneyRangeLabel, vendorPriceRanges } from "@/lib/estimate-ranges";
 import { BackButton } from "@/components/navigation/BackButton";
+import type { IllustrativeServiceImage } from "@/lib/vendors/illustrative-covers";
 import { formatVendorPriceRange } from "@/lib/vendors/pricing";
 
 export function VendorPublicProfile({
@@ -24,6 +25,8 @@ export function VendorPublicProfile({
   profileId,
   claimed,
   claimStatus,
+  illustrativeCover,
+  illustrativeGallery = [],
 }: {
   vendor: {
     id: string;
@@ -32,6 +35,7 @@ export function VendorPublicProfile({
     bio: string;
     services: string[];
     serviceArea: string;
+    priceCurrency?: SupportedCurrency;
     startingPriceMinor: number;
     startingPriceMinMinor: number;
     startingPriceMaxMinor: number;
@@ -48,22 +52,17 @@ export function VendorPublicProfile({
   profileId: string;
   claimed: boolean;
   claimStatus?: string;
+  illustrativeCover?: string;
+  illustrativeGallery?: IllustrativeServiceImage[];
 }) {
   const router = useRouter();
-  const { text, t } = useLanguage();
-  const { displayMoney } = useCurrency();
+  const { text } = useLanguage();
+  const { displayStoredMoney } = useCurrency();
   const [service, setService] = useState(vendor.services[0] ?? "");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [currentClaimStatus, setCurrentClaimStatus] = useState(claimStatus);
-  const selectedPriceRange = vendorPriceRanges.find(
-    (range) =>
-      range.id ===
-      (vendor.startingPriceRangeKey ||
-        inferMoneyRange(vendorPriceRanges, vendor.startingPriceMinor)),
-  );
-
   async function sendRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSending(true);
@@ -104,18 +103,21 @@ export function VendorPublicProfile({
       <BackButton fallback="/marketplace" />
       <section className="panel vendor-profile-hero">
         <div className="vendor-profile-photo">
-          {vendor.profileImage ? (
+          {vendor.profileImage || illustrativeCover ? (
             <Image
-              alt={vendor.businessName}
-              className="vendor-profile-image"
+              alt={vendor.profileImage ? vendor.businessName : ""}
+              className={vendor.profileImage ? "vendor-profile-image" : undefined}
               fill
               priority
               sizes="220px"
-              src={vendor.profileImage}
+              src={vendor.profileImage || illustrativeCover!}
               unoptimized
             />
           ) : (
             <span>{vendor.businessName.slice(0, 1)}</span>
+          )}
+          {!vendor.profileImage && illustrativeCover && (
+            <span className="vendor-illustrative-label">{text("Illustrative image")}</span>
           )}
         </div>
         <div className="vendor-profile-copy">
@@ -142,15 +144,13 @@ export function VendorPublicProfile({
           </div>
           <p className="mt-4 text-sm text-yes-muted">
             {vendor.serviceArea} ·{" "}
-            {vendor.startingPriceMinMinor !== vendor.startingPriceMaxMinor
+            {vendor.startingPriceMaxMinor > 0
               ? formatVendorPriceRange(
                   vendor.startingPriceMinMinor,
                   vendor.startingPriceMaxMinor,
-                  displayMoney,
+                  (amount) => displayStoredMoney(amount, vendor.priceCurrency),
                 )
-              : selectedPriceRange
-                ? moneyRangeLabel(selectedPriceRange, displayMoney, t)
-                : text("Quote required")}
+              : text("Quote required")}
           </p>
           <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold text-yes-wine">
             {vendor.phoneNumber && (
@@ -243,6 +243,24 @@ export function VendorPublicProfile({
           </p>
         )}
       </section>
+      {illustrativeGallery.length > 0 && (
+        <section aria-labelledby="vendor-service-gallery" className="panel vendor-portfolio-panel">
+          <h2 id="vendor-service-gallery">{text("Service examples")}</h2>
+          <p className="text-yes-muted">
+            {text("AI-generated illustrations, not photos of this vendor’s work.")}
+          </p>
+          <div className="vendor-public-gallery vendor-service-example-gallery">
+            {illustrativeGallery.map(({ service: exampleService, src }) => (
+              <figure key={src}>
+                <div>
+                  <Image alt="" fill sizes="(max-width: 640px) 50vw, 33vw" src={src} unoptimized />
+                </div>
+                <figcaption>{text(exampleService)}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
       {canRequest && (
         <form
           className="panel onboarding-form vendor-request-form grid gap-4"

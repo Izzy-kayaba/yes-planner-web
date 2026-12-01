@@ -1,4 +1,46 @@
 export const frenchSupplementalLiterals: Record<string, string> = {
+  "Illustrative image": "Image illustrative",
+  "Service examples": "Exemples de services",
+  "AI-generated illustrations, not photos of this vendor’s work.":
+    "Illustrations générées par IA, et non des photos des réalisations de ce prestataire.",
+  "Price currency": "Devise du prix",
+  "Budget currency": "Devise du budget",
+  "Changing the currency does not convert the amount.":
+    "Changer de devise ne convertit pas le montant.",
+  "Budget totals by currency": "Totaux du budget par devise",
+  "Unspecified currency": "Devise non précisée",
+  "Totals unavailable": "Totaux indisponibles",
+  "Choose a supported currency.": "Choisissez une devise prise en charge.",
+  "Prices must be whole minor-unit values.":
+    "Les prix doivent être des nombres entiers en unités monétaires mineures.",
+  "Cover photo preview": "Aperçu de la photo de couverture",
+  "Add a cover photo": "Ajoutez une photo de couverture",
+  "Choose a photo with the main subject in the centre so it looks good when cropped.":
+    "Choisissez une photo dont le sujet principal est centré pour un meilleur résultat après recadrage.",
+  "Uploading photos…": "Téléversement des photos…",
+  "Replace photo": "Remplacer la photo",
+  "Choose photo": "Choisir une photo",
+  "Work gallery": "Galerie de réalisations",
+  "Portfolio photo": "Photo du portfolio",
+  "Remove portfolio photo": "Retirer la photo du portfolio",
+  "Add photos": "Ajouter des photos",
+  "Start with your best work": "Commencez par vos plus belles réalisations",
+  "You can choose multiple photos at once.": "Vous pouvez sélectionner plusieurs photos à la fois.",
+  "Choose only as many photos as you have spaces left.":
+    "Sélectionnez uniquement autant de photos qu’il reste de places.",
+  "Verify your email address": "Vérifiez votre adresse e-mail",
+  "Open the verification link we sent to:": "Ouvrez le lien de vérification envoyé à :",
+  "Couples won’t be able to find your business until you verify your email. After verification, you can complete your business profile.":
+    "Les couples ne pourront pas trouver votre entreprise tant que vous n’aurez pas vérifié votre adresse e-mail. Vous pourrez ensuite compléter votre profil professionnel.",
+  "Resend verification email": "Renvoyer l’e-mail de vérification",
+  "Check verification status": "Vérifier le statut",
+  "We could not resend the email. Please try again.":
+    "Impossible de renvoyer l’e-mail. Veuillez réessayer.",
+  "Verification email sent. Check your inbox and spam folder.":
+    "E-mail de vérification envoyé. Vérifiez votre boîte de réception et vos courriers indésirables.",
+  "The vendor must verify their email before this claim can be approved.":
+    "Le prestataire doit vérifier son adresse e-mail avant que cette revendication puisse être approuvée.",
+  "All wedding tools": "Tous les outils du mariage",
   "Wedding website": "Site du mariage",
   "Build the page your guests will see": "Construisez la page que vos invités verront",
   "Keep it private while you work. When everything feels right, publish it and share one simple address.":
@@ -15,12 +57,39 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "2 · Guest-facing details": "2 · Informations pour les invités",
   "Help guests arrive with confidence": "Aidez vos invités à arriver sereinement",
   "Venue name": "Nom du lieu",
+  "Venue address": "Adresse du lieu",
+  "Visual theme": "Thème visuel",
+  "Available after publishing": "Disponible après publication",
+  "Website actions": "Actions du site",
+  "Loading wedding website": "Chargement du site du mariage",
+  "Create a beautiful private page, then publish it when your guests are ready.":
+    "Créez une belle page privée, puis publiez-la lorsque vos invités seront prêts.",
+  "Start typing the full venue address": "Saisissez l’adresse complète du lieu",
+  "Private preview shows the last saved draft. Save before previewing new edits.":
+    "L’aperçu privé affiche le dernier brouillon enregistré. Enregistrez avant de prévisualiser de nouvelles modifications.",
+  "Address suggestions are not configured yet.":
+    "Les suggestions d’adresse ne sont pas configurées.",
+  "No matching addresses found.": "Aucune adresse correspondante trouvée.",
+  "Address suggestions are temporarily unavailable.":
+    "Les suggestions d’adresse sont temporairement indisponibles.",
+  "Searching…": "Recherche…",
+  "Powered by Google": "Fourni par Google",
   "Not provided yet": "Pas encore renseigné",
   "Managed from your wedding details.": "Géré depuis les détails de votre mariage.",
   "Directions link": "Lien d’itinéraire",
   "https://www.google.com/maps/...": "https://www.google.com/maps/...",
   "Choose a suggested address to place your venue accurately.":
     "Choisissez une adresse suggérée pour positionner précisément votre lieu.",
+  "Create a new business listing by default, or claim a card already visible in the marketplace.":
+    "Créez une nouvelle fiche d’entreprise par défaut, ou revendiquez une fiche déjà visible sur la marketplace.",
+  "Your business claim is under review": "Votre demande de revendication est en cours d’examen",
+  "The marketplace listing remains visible to couples while the ownership request is reviewed.":
+    "La fiche marketplace reste visible pour les couples pendant l’examen de la demande de propriété.",
+  "Claim submitted": "Demande envoyée",
+  "Existing business listing": "Fiche d’entreprise existante",
+  "You can continue once an administrator verifies the business details and approves management access.":
+    "Vous pourrez continuer lorsqu’un administrateur aura vérifié les informations de l’entreprise et approuvé l’accès de gestion.",
+  "Review business details": "Vérifier les informations de l’entreprise",
   "Open in Google Maps": "Ouvrir dans Google Maps",
   "3 · Photos and design": "3 · Photos et design",
   "Choose the feeling of the page": "Choisissez l’ambiance de la page",
@@ -351,6 +420,10 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Planning notes": "Notes de planification",
   "Business profile": "Profil professionnel",
   "Business name": "Nom de l'entreprise",
+  "Enter the business name couples will see.":
+    "Saisissez le nom de l’entreprise que les couples verront.",
+  "Couples will see this name in the marketplace.":
+    "Les couples verront ce nom sur la place de marché.",
   "Contact name": "Nom du contact",
   "Business description": "Description de l'entreprise",
   "Services offered": "Services proposés",
@@ -425,9 +498,23 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   Me: "Moi",
   Message: "Message",
   "No database users are available yet.": "Aucun utilisateur disponible.",
+  "No records match the current search or filters.":
+    "Aucun résultat ne correspond à la recherche ou aux filtres actuels.",
+  "A permission-scoped overview of platform operations.":
+    "Une vue d’ensemble des opérations selon vos permissions.",
+  "Platform accounts": "Comptes de la plateforme",
+  "Customer accounts": "Comptes clients",
+  "Venues and vendors": "Lieux et prestataires",
+  "Open support requests": "Demandes d’assistance ouvertes",
+  "Requests awaiting resolution": "Demandes en attente de résolution",
+  "Sort users": "Trier les utilisateurs",
+  "Sort claims": "Trier les réclamations",
+  "Sort records": "Trier les enregistrements",
   "No vendor profiles match this search yet.": "Aucun prestataire trouvé.",
   "Open a vendor profile to contact them directly on WhatsApp.":
     "Ouvrez un profil pour le contacter sur WhatsApp.",
+  "Browse vendors and send an in-app request to link them to your planning workspace.":
+    "Parcourez les prestataires et envoyez une demande dans l’application pour les relier à votre espace de planification.",
   "Open wedding": "Ouvrir le mariage",
   "Organisation description": "Description",
   "Organisation name": "Nom de l’organisation",
@@ -439,6 +526,7 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Profile settings could not be saved.": "Paramètres non enregistrés.",
   "Quote required": "Sur devis",
   "Recent accounts": "Comptes récents",
+  "View all users": "Voir tous les utilisateurs",
   "Request could not be sent.": "Demande non envoyée.",
   "Request could not be updated.": "Demande non mise à jour.",
   "Security controls": "Contrôles de sécurité",
@@ -642,6 +730,7 @@ export const frenchSupplementalLiterals: Record<string, string> = {
     "Votre accès en tant que lieu est en lecture seule. Le couple et son planificateur gèrent le mariage.",
   "Business verification": "Vérification des entreprises",
   "Pending claims": "Demandes en attente",
+  "View all pending claims": "Voir toutes les demandes en attente",
   Details: "Détails",
   Verify: "Vérifier",
   "No pending business claims.": "Aucune demande professionnelle en attente.",

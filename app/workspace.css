@@ -171,6 +171,9 @@
 .quick-search {
   @apply flex h-10 w-[230px] items-center gap-2 rounded-[10px] border border-yes-line bg-yes-surface py-0 pl-3 pr-[9px] text-yes-muted;
 }
+.quick-search-toggle {
+  display: none;
+}
 .quick-search input {
   @apply h-full w-full border-0 bg-transparent p-0 text-[13px] shadow-none;
   min-width: 0;
@@ -342,6 +345,21 @@
   font-size: 12px;
   font-weight: 800;
 }
+.dashboard-overview-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dashboard-vendor-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dashboard-vendor-actions > .button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+}
 .task-list {
   display: grid;
   width: 100%;
@@ -429,7 +447,7 @@
   white-space: nowrap;
 }
 .focus-panel .task-row.focus-task-row {
-  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 8rem);
+  grid-template-columns: 24px minmax(0, 1fr) minmax(9.5rem, max-content);
   min-width: 0;
   padding-inline: 0;
   align-items: center;
@@ -440,8 +458,16 @@
 }
 .focus-panel .task-row.focus-task-row > span:last-child {
   min-width: 0;
-  max-width: 8rem;
+  max-width: none;
   justify-self: end;
+}
+.focus-panel .task-due-summary {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  overflow: visible;
+  text-align: right;
+  white-space: normal;
 }
 .priority {
   font-size: 10px;

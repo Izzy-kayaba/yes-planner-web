@@ -1,6 +1,7 @@
 "use client";
 // Purpose: implements features/onboarding/WeddingOnboardingForm.tsx for the Yes Planner web application.
 
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -62,7 +63,8 @@ export function WeddingOnboardingForm({
   const router = useRouter();
   const { language, text } = useLanguage();
   const [value, setValue] = useState(initialValue ?? emptyValue);
-  const currency = value.currency ?? "USD";
+  const { currency: regionalCurrency } = useCurrency();
+  const currency = value.budgetCurrency ?? regionalCurrency;
   const [budgetInput, setBudgetInput] = useState(
     initialValue?.budgetMinor ? String(initialValue.budgetMinor / 100) : "",
   );
@@ -102,7 +104,6 @@ export function WeddingOnboardingForm({
           budgetMinor,
           budgetEnteredMinor: budgetMinor,
           budgetCurrency: currency,
-          currency,
           budgetRangeKey,
           estimatedGuests: value.estimatedGuests,
           guestRangeKey,
@@ -215,13 +216,12 @@ export function WeddingOnboardingForm({
             value={value.estimatedGuests || ""}
           />
         </label>
-        {!value.currencyPreferenceSet && (
-          <CurrencyChoice
-            value={currency}
-            onChange={(next) => update("currency", next)}
-            text={text}
-          />
-        )}
+        <CurrencyChoice
+          field="budget"
+          value={currency}
+          onChange={(next) => update("budgetCurrency", next)}
+          text={text}
+        />
       </div>
       <div className="form-row">
         <label>

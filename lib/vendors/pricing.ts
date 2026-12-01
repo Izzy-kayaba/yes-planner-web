@@ -4,7 +4,7 @@ export type VendorPriceRangeResult =
   { valid: true; minMinor: number; maxMinor: number } | { valid: false; message: string };
 
 /**
- * Validates and normalizes prices stored in USD minor units.
+ * Validates and normalizes prices stored in the chosen currency’s minor units.
  * Both values are required so public views can display the exact range supplied by the business.
  */
 export function validateVendorPriceRange(
@@ -17,7 +17,7 @@ export function validateVendorPriceRange(
     typeof maxMinor !== "number" ||
     !Number.isSafeInteger(maxMinor)
   ) {
-    return { valid: false, message: "Prices must be whole USD minor-unit values." };
+    return { valid: false, message: "Prices must be whole minor-unit values." };
   }
   if (minMinor < 0 || maxMinor < 0) {
     return { valid: false, message: "Prices cannot be negative." };

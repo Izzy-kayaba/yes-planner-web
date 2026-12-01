@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api/client";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type Suggestion = { placeId: string; description: string; mainText: string; secondaryText: string };
 type PlaceDetails = {
@@ -19,6 +20,7 @@ export function VenueAddressAutocomplete({
   value: string;
   onChange: (details: PlaceDetails) => void;
 }) {
+  const { text } = useLanguage();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -39,10 +41,10 @@ export function VenueAddressAutocomplete({
           setSuggestions(result.suggestions ?? []);
           setLookupMessage(
             result.configured === false
-              ? "Address suggestions are not configured yet."
+              ? text("Address suggestions are not configured yet.")
               : result.suggestions?.length
                 ? ""
-                : "No matching addresses found.",
+                : text("No matching addresses found."),
           );
           setOpen(true);
         })
@@ -51,7 +53,7 @@ export function VenueAddressAutocomplete({
           setLookupMessage(
             error instanceof Error
               ? error.message
-              : "Address suggestions are temporarily unavailable.",
+              : text("Address suggestions are temporarily unavailable."),
           );
           setOpen(true);
         })
@@ -78,7 +80,7 @@ export function VenueAddressAutocomplete({
     <div className="venue-address-picker">
       <div className="venue-address-input-wrap">
         <input
-          aria-label="Venue address"
+          aria-label={text("Venue address")}
           autoComplete="off"
           value={value}
           onChange={(event) =>
@@ -91,9 +93,9 @@ export function VenueAddressAutocomplete({
             })
           }
           onFocus={() => suggestions.length > 0 && setOpen(true)}
-          placeholder="Start typing the full venue address"
+          placeholder={text("Start typing the full venue address")}
         />
-        {loading ? <span className="venue-address-loading">Searching…</span> : null}
+        {loading ? <span className="venue-address-loading">{text("Searching…")}</span> : null}
       </div>
       {open && suggestions.length ? (
         <div className="venue-address-suggestions" role="listbox">
@@ -103,7 +105,7 @@ export function VenueAddressAutocomplete({
               <small>{suggestion.secondaryText || suggestion.description}</small>
             </button>
           ))}
-          <span className="google-attribution">Powered by Google</span>
+          <span className="google-attribution">{text("Powered by Google")}</span>
         </div>
       ) : null}
       {open && !suggestions.length && lookupMessage ? (

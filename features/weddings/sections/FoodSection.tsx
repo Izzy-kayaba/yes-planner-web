@@ -35,7 +35,7 @@ export function FoodSection() {
   }
 
   return loading ? (
-    <WorkspaceSkeleton variant="table" columns={4} />
+    <WorkspaceSkeleton variant="food" />
   ) : (
     <section className="section-stack">
       <div className="flex justify-end">

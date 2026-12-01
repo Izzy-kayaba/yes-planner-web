@@ -156,6 +156,7 @@ export function AdminAuditPanel({
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={(page) => void loadPage(page)}
+        disabled={loading}
         alwaysShow
       />
     </article>
