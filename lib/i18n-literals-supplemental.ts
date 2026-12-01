@@ -1,4 +1,8 @@
 export const frenchSupplementalLiterals: Record<string, string> = {
+  "Illustrative image": "Image illustrative",
+  "Service examples": "Exemples de services",
+  "AI-generated illustrations, not photos of this vendor’s work.":
+    "Illustrations générées par IA, et non des photos des réalisations de ce prestataire.",
   "Price currency": "Devise du prix",
   "Budget currency": "Devise du budget",
   "Changing the currency does not convert the amount.":

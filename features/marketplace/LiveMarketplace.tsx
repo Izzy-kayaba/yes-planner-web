@@ -28,6 +28,7 @@ export type MarketplaceVendor = {
   startingPriceMaxMinor: number;
   startingPriceRangeKey?: string;
   profileImage: string;
+  illustrativeCover?: string;
   claimed: boolean;
 };
 
@@ -139,19 +140,22 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
                 href={`/marketplace/${encodeURIComponent(vendor.id)}`}
               >
                 <div
-                  className={`vendor-cover tall tone-rose${vendor.profileImage ? " has-image" : ""}`}
+                  className={`vendor-cover tall tone-rose${vendor.profileImage || vendor.illustrativeCover ? " has-image" : ""}`}
                 >
-                  {vendor.profileImage ? (
+                  {vendor.profileImage || vendor.illustrativeCover ? (
                     <Image
                       alt=""
-                      className="vendor-card-profile-image"
+                      className={vendor.profileImage ? "vendor-card-profile-image" : undefined}
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      src={vendor.profileImage}
+                      src={vendor.profileImage || vendor.illustrativeCover!}
                       unoptimized
                     />
                   ) : (
                     <span>{getInitials(vendor.businessName)}</span>
+                  )}
+                  {!vendor.profileImage && vendor.illustrativeCover && (
+                    <span className="vendor-illustrative-label">{text("Illustrative image")}</span>
                   )}
                 </div>
                 <div className="vendor-card-copy">

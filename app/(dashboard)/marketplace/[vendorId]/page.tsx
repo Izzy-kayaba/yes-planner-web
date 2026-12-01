@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { VendorPublicProfile } from "@/features/marketplace/VendorPublicProfile";
 import { requirePageRole } from "@/lib/auth/session";
 import { mongoDb } from "@/lib/mongodb";
+import {
+  illustrativeVendorCover,
+  illustrativeVendorGallery,
+} from "@/lib/vendors/illustrative-covers";
 import { visibleVendorStages } from "@/lib/vendors/marketplace-visibility";
 import { ObjectId } from "mongodb";
 
@@ -54,6 +58,8 @@ export default async function VendorProfilePage({
       canClaim={
         ["Vendor", "Venue"].includes(session.user.role) && !ownerId && Boolean(profile.seeded)
       }
+      illustrativeCover={illustrativeVendorCover(profile)}
+      illustrativeGallery={illustrativeVendorGallery(profile)}
       profileId={vendorId}
       claimed={Boolean(
         profile.claimed || (ownerId && !profile.seeded && !profile.accountGenerated),
@@ -78,7 +84,7 @@ export default async function VendorProfilePage({
         startingPriceRangeKey: String(profile.startingPriceRangeKey ?? ""),
         website: String(profile.website ?? ""),
         instagramHandle: String(profile.instagramHandle ?? ""),
-        profileImage: String(profile.profileImage ?? ""),
+        profileImage: String(profile.profileImage ?? "").trim(),
         portfolioImages: Array.isArray(profile.portfolioImages)
           ? profile.portfolioImages.map(String)
           : [],

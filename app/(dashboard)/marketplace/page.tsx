@@ -6,6 +6,7 @@ import { LiveMarketplace, type MarketplaceVendor } from "@/features/marketplace/
 import { getTextTranslator } from "@/lib/i18n-server";
 import { requirePageRole } from "@/lib/auth/session";
 import { mongoDb } from "@/lib/mongodb";
+import { illustrativeVendorCover } from "@/lib/vendors/illustrative-covers";
 import { visibleVendorStages } from "@/lib/vendors/marketplace-visibility";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,7 +31,8 @@ export default async function MarketplacePage() {
     startingPriceMinMinor: Number(profile.startingPriceMinMinor ?? profile.startingPriceMinor ?? 0),
     startingPriceMaxMinor: Number(profile.startingPriceMaxMinor ?? profile.startingPriceMinor ?? 0),
     startingPriceRangeKey: String(profile.startingPriceRangeKey ?? ""),
-    profileImage: String(profile.profileImage ?? ""),
+    profileImage: String(profile.profileImage ?? "").trim(),
+    illustrativeCover: illustrativeVendorCover(profile),
     claimed: Boolean(
       profile.claimed || (profile.ownerUserId && !profile.seeded && !profile.accountGenerated),
     ),
