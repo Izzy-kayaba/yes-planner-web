@@ -3,7 +3,23 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 
 process.env.NODE_ENV = "test";
-const { payFastApiHeaders } = await import("../../lib/billing/payfast.ts");
+const { payFastApiHeaders, payFastConfig } = await import("../../lib/billing/payfast.ts");
+
+test("PayFast uses the app's canonical site URL instead of a duplicate setting", () => {
+  const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const originalPayFastUrl = process.env.PAYFAST_APP_URL;
+  process.env.NEXT_PUBLIC_SITE_URL = "https://staging.example.test/";
+  delete process.env.PAYFAST_APP_URL;
+
+  try {
+    assert.equal(payFastConfig().appUrl, "https://staging.example.test/");
+  } finally {
+    if (originalSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = originalSiteUrl;
+    if (originalPayFastUrl === undefined) delete process.env.PAYFAST_APP_URL;
+    else process.env.PAYFAST_APP_URL = originalPayFastUrl;
+  }
+});
 
 test("PayFast recurring API signature covers the sorted request headers and passphrase", () => {
   const passphrase = "captured-test-passphrase";

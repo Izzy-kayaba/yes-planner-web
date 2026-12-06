@@ -17,9 +17,8 @@ Copy the PayFast sandbox values from the merchant's sandbox account into the loc
 - `PAYFAST_SANDBOX_PASSPHRASE`
 - `PAYFAST_VENDOR_MONTHLY_ZAR_AMOUNT`
 - `PAYFAST_VENUE_MONTHLY_ZAR_AMOUNT`
-- `PAYFAST_APP_URL`
 
-The local app URL must be an HTTPS origin for a remotely accessible local tunnel or a localhost HTTP URL for local UI exploration. A real PayFast notification cannot reach plain localhost; sandbox end-to-end checks require a secure public tunnel configured to forward to the local app. Sandbox checkout stays disabled if the required settings or explicit ZAR amount are absent.
+The app uses `NEXT_PUBLIC_SITE_URL` as its deployment-specific base URL, so no separate PayFast URL is needed. For local UI exploration, set it to `http://localhost:3000`; remotely accessible sandbox checks need an HTTPS tunnel URL because PayFast cannot send notifications to plain localhost. Sandbox checkout stays disabled if the required merchant settings, site URL, or explicit ZAR amount are absent.
 
 PayFast's subscription request uses a zero initial amount while the account's 30-day trial is still open, and schedules the configured recurring amount at the trial end. If checkout begins after the trial, the configured amount is charged immediately and later monthly charges follow PayFast's schedule. The server verifies Instant Transaction Notifications (ITNs) with their signature, merchant ID, PayFast validation endpoint, transaction ID and expected amount before updating a subscription. Duplicate provider transaction IDs are recorded once and claimed for a single worker. Failed or cancelled notifications update the local subscription state; an account past its trial with no active subscription is excluded from the public marketplace directory.
 

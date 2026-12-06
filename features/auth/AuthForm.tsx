@@ -37,6 +37,7 @@ const registrationSchema = loginSchema
   .extend({
     accountType: z.enum(["Couple", "Venue", "Vendor"]),
     publicBusinessName: z.string().trim().max(160).optional(),
+    passwordConfirmation: z.string().min(1, "Please confirm your password."),
     firstName: z.string().trim().optional(),
     lastName: z.string().trim().optional(),
     phoneNumber: z
@@ -50,6 +51,9 @@ const registrationSchema = loginSchema
       .regex(/[^A-Za-z0-9]/, "Add at least one symbol."),
   })
   .superRefine((values, ctx) => {
+    if (values.passwordConfirmation && values.password !== values.passwordConfirmation) {
+      ctx.addIssue({ code: "custom", path: ["passwordConfirmation"], message: "Passwords do not match." });
+    }
     if (values.accountType !== "Vendor" && (values.firstName?.length ?? 0) < 2) {
       ctx.addIssue({
         code: "custom",
@@ -83,6 +87,7 @@ type AuthValues = {
   phoneNumber: string;
   publicBusinessName?: string;
   password: string;
+  passwordConfirmation: string;
 };
 
 export function AuthForm({
@@ -114,6 +119,7 @@ export function AuthForm({
       email: "",
       phoneNumber: "",
       password: "",
+      passwordConfirmation: "",
     },
   });
 
@@ -156,10 +162,14 @@ export function AuthForm({
     try {
       let authenticatedRole: string | undefined;
       if (isRegister) {
-        const { publicBusinessName, ...registration } = result.data as RegisterInput;
+        const registration = result.data as RegisterInput;
         await getBackend().register({
-          ...registration,
-          ...(registration.accountType === "Vendor" ? { publicBusinessName } : {}),
+          accountType: registration.accountType,
+          email: registration.email,
+          password: registration.password,
+          firstName: registration.firstName,
+          lastName: registration.lastName,
+          ...(registration.accountType === "Vendor" ? { publicBusinessName: registration.publicBusinessName } : {}),
           phoneNumber: parsePhoneNumber(registration.phoneNumber).number,
         });
         // The server returns success only after Better Auth awaited the verification email send.
@@ -398,7 +408,25 @@ export function AuthForm({
       </label>
 
       {isRegister && (
-        <p className="form-hint">{text("Use at least 8 characters with a number and a symbol.")}</p>
+        <>
+          <p className="form-hint">{text("Use at least 8 characters with a number and a symbol.")}</p>
+          <label>
+            <FieldLabel required>{text("Confirm password")}</FieldLabel>
+            <PasswordInput
+              {...register("passwordConfirmation")}
+              id="auth-password-confirmation"
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.passwordConfirmation)}
+              aria-describedby={errors.passwordConfirmation ? "auth-password-confirmation-error" : undefined}
+              required
+            />
+            {errors.passwordConfirmation && (
+              <small className="form-error" id="auth-password-confirmation-error" role="alert">
+                {text(errors.passwordConfirmation.message ?? "")}
+              </small>
+            )}
+          </label>
+        </>
       )}
 
       <Button disabled={isSubmitting} fullWidth type="submit">

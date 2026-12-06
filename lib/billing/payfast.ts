@@ -12,7 +12,8 @@ export function payFastConfig() {
     merchantId: process.env.PAYFAST_SANDBOX_MERCHANT_ID?.trim() ?? "",
     merchantKey: process.env.PAYFAST_SANDBOX_MERCHANT_KEY?.trim() ?? "",
     passphrase: process.env.PAYFAST_SANDBOX_PASSPHRASE ?? "",
-    appUrl: process.env.PAYFAST_APP_URL?.trim() ?? "",
+    // Use the same deployment-specific canonical URL as the rest of the app.
+    appUrl: process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "",
     baseUrl: "https://sandbox.payfast.co.za/eng/process",
   };
 }
