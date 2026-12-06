@@ -370,6 +370,98 @@
   min-height: 112px;
   resize: vertical;
 }
+.budget-currency-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.onboarding-form .budget-currency-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.onboarding-form .budget-currency-control:focus-within {
+  border-color: var(--wine);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--wine) 18%, transparent);
+}
+.budget-currency-picker {
+  position: relative;
+  display: grid;
+  align-items: stretch;
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--surface-soft) 52%, var(--surface));
+}
+.budget-currency-picker::after {
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--line);
+  pointer-events: none;
+  content: "";
+}
+.onboarding-form .budget-currency-control input,
+.onboarding-form .budget-currency-control select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 16px;
+}
+.onboarding-form .budget-currency-control input {
+  padding: 0 14px;
+  border-radius: 12px 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.onboarding-form .budget-currency-control select {
+  width: 5.125rem;
+  padding: 0 1.75rem 0 0.7rem;
+  border-radius: 0 12px 12px 0;
+  appearance: none;
+  cursor: pointer;
+  font-weight: 750;
+}
+.onboarding-form .budget-currency-control select:not(:disabled):hover {
+  background: color-mix(in srgb, var(--wine) 6%, transparent);
+}
+.onboarding-form .budget-currency-control select:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 1;
+}
+.budget-currency-chevron {
+  position: absolute;
+  top: 50%;
+  right: 0.62rem;
+  transform: translateY(-50%);
+  color: var(--wine);
+  pointer-events: none;
+}
+.budget-currency-picker select:disabled + .budget-currency-chevron {
+  color: var(--muted);
+}
+.onboarding-form .budget-currency-control input:focus,
+.onboarding-form .budget-currency-control select:focus {
+  background: color-mix(in srgb, var(--wine) 4%, transparent);
+}
+@media (forced-colors: active) {
+  .onboarding-form .budget-currency-control:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .budget-currency-picker::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
 .onboarding-form input:focus,
 .onboarding-form select:focus,
 .onboarding-form textarea:focus {

@@ -11,13 +11,27 @@ const SOFT = [0.97, 0.94, 0.93] as const;
 
 type PdfRow = string[];
 type PdfColor = readonly number[];
+type ExportRows = {
+  headers: string[];
+  rows: PdfRow[];
+  title?: string;
+  checklist?: boolean;
+  checkedRows?: boolean[];
+};
 
 function pdfText(value: string) {
   return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—]/g, "-")
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
     .replace(/\\/g, "\\\\")
     .replace(/\(/g, "\\(")
     .replace(/\)/g, "\\)")
-    .replace(/[^\x20-\x7E]/g, "?");
+    .replace(/[^\x20-\x7E]/g, "");
 }
 
 function color(values: PdfColor, mode: "fill" | "stroke") {
@@ -44,11 +58,104 @@ function rectangle(x: number, y: number, width: number, height: number, values: 
   return `${color(values, "fill")} ${x} ${y} ${width} ${height} re f`;
 }
 
+function outlinedRectangle(x: number, y: number, size: number, values: PdfColor = LINE) {
+  return `${color(values, "stroke")} 1 w ${x} ${y} ${size} ${size} re S`;
+}
+
 function clean(value: string) {
   return value.replace(/\s+/g, " ").trim();
 }
 
-function extractRows(section: string): { headers: string[]; rows: PdfRow[] } {
+function columnWidths(columns: number, headerCount: number, checklist: boolean, usableWidth: number) {
+  const innerWidth = usableWidth - 20;
+  const weights =
+    headerCount === 5
+      ? [0.11, 0.3, 0.17, 0.17, 0.25]
+      : [0.11, 0.45, 0.2, 0.24];
+  return Array.from({ length: columns }, (_, index) => {
+    if (checklist) return innerWidth * (weights[index] ?? 0);
+    if (columns === 1) return innerWidth;
+    if (index === 0) return innerWidth * 0.34;
+    return (innerWidth * 0.66) / Math.max(columns - 1, 1);
+  });
+}
+
+function wrapPdfText(value: string, maxCharacters: number, maxLines = 4) {
+  const words = clean(value).split(" ").filter(Boolean);
+  if (!words.length) return [""];
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    if (word.length > maxCharacters) {
+      if (current) lines.push(current);
+      current = "";
+      for (let offset = 0; offset < word.length; offset += maxCharacters) {
+        const chunk = word.slice(offset, offset + maxCharacters);
+        if (offset + maxCharacters >= word.length) current = chunk;
+        else lines.push(chunk);
+      }
+      continue;
+    }
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length > maxCharacters) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = `${lines[maxLines - 1].slice(0, Math.max(1, maxCharacters - 3))}...`;
+  }
+  return lines;
+}
+
+function paginateRows(rows: PdfRow[], headers: string[], checklist: boolean) {
+  const usableWidth = PAGE_WIDTH - MARGIN * 2;
+  const columns = Math.max(headers.length, rows[0]?.length ?? 1);
+  const widths = columnWidths(columns, headers.length, checklist, usableWidth);
+  const pages: PdfRow[][] = [];
+  let page: PdfRow[] = [];
+  let usedHeight = 0;
+  rows.forEach((row) => {
+    const lineCount = Math.max(
+      1,
+      ...row.map((value, index) =>
+        checklist && index === 0
+          ? 1
+          : wrapPdfText(value, Math.max(8, Math.floor((widths[index] ?? 32) / 4.5))).length,
+      ),
+    );
+    const height = Math.max(26, lineCount * 10 + 12);
+    if (page.length && usedHeight + height > 545) {
+      pages.push(page);
+      page = [];
+      usedHeight = 0;
+    }
+    page.push(row);
+    usedHeight += height;
+  });
+  if (page.length || !pages.length) pages.push(page);
+  return pages;
+}
+
+function extractRows(section: string): ExportRows {
+  const printableList = document.querySelector<HTMLElement>("[data-print-list]");
+  if (printableList) {
+    const headers = JSON.parse(printableList.dataset.printHeaders ?? "[]") as string[];
+    const records = Array.from(
+      printableList.querySelectorAll<HTMLElement>("[data-print-row]"),
+    ).map((row) => JSON.parse(row.dataset.printValues ?? "[]") as string[]);
+    return {
+      title: printableList.dataset.printTitle,
+      headers,
+      rows: records,
+      checklist: true,
+      checkedRows: records.map((record) => record[0] === "checked"),
+    };
+  }
   const table = document.querySelector<HTMLElement>(".data-table");
   if (table) {
     const head = table.querySelector<HTMLElement>(".table-head");
@@ -114,6 +221,8 @@ function pageContent(
   rows: PdfRow[],
   pageNumber: number,
   totalPages: number,
+  checklist = false,
+  checkedRows: boolean[] = [],
 ) {
   const commands: string[] = [];
   commands.push(`q 52 0 0 52 ${MARGIN} ${PAGE_HEIGHT - 72} cm /Im1 Do Q`);
@@ -147,9 +256,7 @@ function pageContent(
     );
   } else {
     const columns = Math.max(headers.length, rows[0]?.length ?? 1);
-    const widths = Array.from({ length: columns }, (_, index) =>
-      index === 0 ? usableWidth * 0.34 : (usableWidth * 0.66) / Math.max(columns - 1, 1),
-    );
+    const widths = columnWidths(columns, headers.length, checklist, usableWidth);
     if (headers.length) {
       commands.push(rectangle(MARGIN, y - 22, usableWidth, 25, WINE));
       let x = MARGIN + 10;
@@ -160,14 +267,42 @@ function pageContent(
       y -= 25;
     }
     rows.forEach((row, rowIndex) => {
-      const rowHeight = 26;
+      const rowValues = row.slice(0, columns);
+      const wrappedValues = rowValues.map((value, index) =>
+        checklist && index === 0
+          ? []
+          : wrapPdfText(value, Math.max(8, Math.floor((widths[index] ?? 32) / 4.5))),
+      );
+      const lineCount = Math.max(1, ...wrappedValues.map((value) => value.length));
+      const rowHeight = Math.max(26, lineCount * 10 + 12);
+      const rowTop = y;
       if (rowIndex % 2 === 0)
         commands.push(rectangle(MARGIN, y - rowHeight, usableWidth, rowHeight, SOFT));
       let x = MARGIN + 10;
-      row.slice(0, columns).forEach((value, index) => {
-        commands.push(
-          text(x, y - 16, 8.5, clean(value).slice(0, 90), index === 0 ? INK : MUTED, index === 0),
-        );
+      rowValues.forEach((_value, index) => {
+        if (checklist && index === 0) {
+          const size = 10;
+          const checkboxX = x + Math.max(0, (widths[index] - size) / 2);
+          const checkboxY = rowTop - (rowHeight + size) / 2;
+          commands.push(outlinedRectangle(checkboxX, checkboxY, size, WINE));
+          if (checkedRows[rowIndex]) {
+            commands.push(line(checkboxX + 2, checkboxY + 5, checkboxX + 4, checkboxY + 2, WINE, 1.5));
+            commands.push(line(checkboxX + 4, checkboxY + 2, checkboxX + 8, checkboxY + 8, WINE, 1.5));
+          }
+        } else {
+          wrappedValues[index]?.forEach((valueLine, lineIndex) => {
+            commands.push(
+              text(
+                x,
+                rowTop - 12 - lineIndex * 10,
+                8.5,
+                valueLine,
+                index === 0 ? INK : MUTED,
+                index === 0,
+              ),
+            );
+          });
+        }
         x += widths[index] ?? widths[widths.length - 1];
       });
       commands.push(line(MARGIN, y - rowHeight, PAGE_WIDTH - MARGIN, y - rowHeight));
@@ -321,20 +456,24 @@ export async function downloadWorkspacePdf(section: string, title: string) {
     document.querySelector(".wedding-workspace-header small")?.textContent ?? "",
   );
   const userName = clean(document.querySelector(".sidebar-profile strong")?.textContent ?? "");
-  const rowsPerPage = 22;
-  const pages = Math.max(1, Math.ceil(extracted.rows.length / rowsPerPage));
-  const contents = Array.from({ length: pages }, (_, pageIndex) =>
-    pageContent(
-      title,
+  const rowPages = paginateRows(extracted.rows, extracted.headers, Boolean(extracted.checklist));
+  let firstRowIndex = 0;
+  const contents = rowPages.map((pageRows, pageIndex) => {
+    const checkedRows = extracted.checkedRows?.slice(firstRowIndex, firstRowIndex + pageRows.length);
+    firstRowIndex += pageRows.length;
+    return pageContent(
+      extracted.title ?? title,
       weddingName,
       weddingDate,
       userName,
       extracted.headers,
-      extracted.rows.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage),
+      pageRows,
       pageIndex + 1,
-      pages,
-    ),
-  );
+      rowPages.length,
+      Boolean(extracted.checklist),
+      checkedRows,
+    );
+  });
   const blob = buildPdf(contents, await readWebsiteLogo());
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

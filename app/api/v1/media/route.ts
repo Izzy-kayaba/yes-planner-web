@@ -23,7 +23,10 @@ function matchesImageSignature(buffer: Buffer, mimeType: string) {
 }
 
 export async function POST(request: Request) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, {
+    allowIncompleteProfile: true,
+    allowUnverified: true,
+  });
   if (authentication.error) return authentication.error;
   if (
     authentication.session.user.role !== "Vendor" &&

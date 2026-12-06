@@ -181,7 +181,7 @@ test("keeps the saved vendor name for automatic recovery if provisioning fails",
   assert.equal(calls.errors, 1);
 });
 
-test("only vendor registration requests the vendor verification callback", async () => {
+test("all email and account types return through the verification completion route", async () => {
   for (const accountType of ["Vendor", "Couple", "Venue"]) {
     let callbackURL;
     const { handler } = setup({
@@ -194,6 +194,6 @@ test("only vendor registration requests the vendor verification callback", async
       request({ ...validBody, accountType, publicBusinessName: "Example Studio" }),
     );
     assert.equal(response.status, 200);
-    assert.equal(callbackURL, accountType === "Vendor" ? "/check-vendor-email" : undefined);
+    assert.equal(callbackURL, "/api/v1/auth/complete");
   }
 });

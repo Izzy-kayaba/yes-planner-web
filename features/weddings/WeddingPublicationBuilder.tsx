@@ -11,21 +11,58 @@ import {
   Trash2,
 } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiRequest } from "@/lib/api/client";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { WeddingPhoto, WeddingPublication } from "@/lib/wedding-publication";
 import { VenueAddressAutocomplete } from "@/features/weddings/VenueAddressAutocomplete";
 
+const publicationThemes = [
+  ["rose", "Rose"],
+  ["blush", "Blush"],
+  ["terracotta", "Terracotta"],
+  ["sage", "Sage"],
+  ["ocean", "Ocean"],
+  ["lavender", "Lavender"],
+  ["night", "Night"],
+] as const;
+
+function publicationDraftKey(value: WeddingPublication) {
+  return JSON.stringify({
+    displayName: value.displayName,
+    partnerName: value.partnerName,
+    weddingDate: value.weddingDate,
+    hashtag: value.hashtag,
+    story: value.story,
+    venue: value.venue,
+    venueAddress: value.venueAddress,
+    directionsUrl: value.directionsUrl,
+    mapUrl: value.mapUrl,
+    theme: value.theme,
+  });
+}
+
+function publicationStatusLabel(
+  status: WeddingPublication["publicationStatus"],
+  text: (value: string) => string,
+) {
+  if (status === "Published") return text("Published");
+  if (status === "Unpublished") return text("Unpublished");
+  if (status === "Archived") return text("Archived");
+  return text("Draft");
+}
+
 export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublication }) {
   const { weddingId } = useParams<{ weddingId: string }>();
   const { language, text } = useLanguage();
   const [value, setValue] = useState(initial);
+  const [savedValue, setSavedValue] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const themeButtons = useRef(new Map<string, HTMLButtonElement>());
   const publicUrl =
     typeof window === "undefined"
       ? `/wedding/${value.publicSlug}`
@@ -45,6 +82,35 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
   }
 
   const hasSelectedVenue = Boolean(value.venueAddress.trim() && value.mapUrl.trim());
+  const hasUnsavedChanges = publicationDraftKey(value) !== publicationDraftKey(savedValue);
+  const coverPhoto = value.photos.find((photo) => photo.isCover) ?? value.photos[0];
+  const steps = [
+    {
+      id: "publication-content",
+      title: text("Page content"),
+      detail: text("Names, date and your story"),
+      complete: Boolean(value.displayName && value.weddingDate),
+    },
+    {
+      id: "publication-location",
+      title: text("Venue and directions"),
+      detail: text("Help guests find the celebration"),
+      complete: Boolean(value.venue && value.venueAddress),
+    },
+    {
+      id: "publication-photos",
+      title: text("Photos and style"),
+      detail: text("Choose a cover and page theme"),
+      complete: value.photos.length > 0,
+    },
+    {
+      id: "publication-preview",
+      title: text("Review and share"),
+      detail: text("Preview privately or publish for guests"),
+      complete: value.publicationStatus === "Published",
+    },
+  ];
+  const completedSteps = steps.filter((step) => step.complete).length;
   const mapPreviewUrl = hasSelectedVenue
     ? `https://www.google.com/maps?q=${encodeURIComponent(value.venueAddress)}&output=embed`
     : "";
@@ -60,12 +126,15 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
         },
       );
       setValue(result);
+      setSavedValue(result);
       toast.success(
-          action === "publish"
+        action === "publish"
           ? text("Your wedding page is live.")
           : action === "unpublish"
             ? text("Your page is now private.")
-            : text("Website draft saved."),
+            : result.publicationStatus === "Published"
+              ? text("Your published page has been updated.")
+              : text("Website draft saved."),
       );
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "The wedding page could not be saved.");
@@ -155,9 +224,29 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
   }
 
   async function copyLink() {
-    await navigator.clipboard.writeText(publicUrl);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error(text("The link could not be copied. Select and copy the address instead."));
+    }
+  }
+
+  function handleThemeKeyDown(event: KeyboardEvent<HTMLButtonElement>, theme: string) {
+    const currentIndex = publicationThemes.findIndex(([name]) => name === theme);
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex += 1;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex -= 1;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = publicationThemes.length - 1;
+    else return;
+    event.preventDefault();
+    const next = publicationThemes[(nextIndex + publicationThemes.length) % publicationThemes.length];
+    if (next) {
+      update("theme", next[0]);
+      themeButtons.current.get(next[0])?.focus();
+    }
   }
 
   return (
@@ -172,16 +261,56 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
             )}
           </p>
         </div>
-        <span
-          className={`status-pill ${value.publicationStatus === "Published" ? "status-pill-sage" : "status-pill-gold"}`}
-        >
-          {value.publicationStatus === "Published" ? text("Published") : text("Draft")}
-        </span>
+        <div className="publication-status-stack">
+          <span
+            className={`status-pill ${value.publicationStatus === "Published" ? "status-pill-sage" : "status-pill-gold"}`}
+          >
+            {publicationStatusLabel(value.publicationStatus, text)}
+          </span>
+          <span
+            aria-live="polite"
+            className={`publication-save-state ${hasUnsavedChanges ? "is-unsaved" : "is-saved"}`}
+          >
+            {hasUnsavedChanges ? text("Unsaved edits") : text("Saved for preview")}
+          </span>
+        </div>
+      </section>
+
+      <section className="panel publication-journey">
+        <div className="publication-journey-heading">
+          <div>
+            <p className="eyebrow">{text("A clear path to sharing")}</p>
+            <h3>{text("Your guest page, one step at a time")}</h3>
+          </div>
+          <span className="publication-progress-count">
+            {completedSteps} / {steps.length} {text("ready")}
+          </span>
+        </div>
+        <nav aria-label={text("Wedding website setup progress")} className="publication-steps">
+          {steps.map((step, index) => (
+            <a href={`#${step.id}`} key={step.id}>
+              <span className={`publication-step-number ${step.complete ? "complete" : ""}`}>
+                {step.complete ? <Check aria-hidden="true" size={15} /> : index + 1}
+              </span>
+              <span className="publication-step-copy">
+                <strong>{step.title}</strong>
+                <small>{step.detail}</small>
+              </span>
+            </a>
+          ))}
+        </nav>
+        <p className="publication-privacy-note">
+          {value.publicationStatus === "Published"
+            ? text("Your page is public. Save changes to update it or unpublish it to hide it.")
+            : text("Your page stays private until you choose Publish. Only guest-facing details belong here.")}
+        </p>
       </section>
 
       <div className="publication-quick-actions" aria-label={text("Website actions")}>
         <button className="button button-secondary" disabled={saving} onClick={() => void save("save")} type="button">
-          {text("Save draft")}
+          {saving
+            ? text("Saving…")
+            : text(value.publicationStatus === "Published" ? "Save live updates" : "Save draft")}
         </button>
         <a className="button button-secondary" href={`/wedding-preview/${encodeURIComponent(weddingId)}`} rel="noreferrer" target="_blank">
           <ExternalLink size={15} /> {text("Preview privately")}
@@ -197,7 +326,7 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
         )}
       </div>
 
-      <section className="panel publication-builder-section">
+      <section className="panel publication-builder-section" id="publication-content">
         <div className="panel-header">
           <div>
             <p className="eyebrow">{text("1 · Publication content")}</p>
@@ -243,7 +372,7 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
         </label>
       </section>
 
-      <section className="panel publication-builder-section">
+      <section className="panel publication-builder-section" id="publication-location">
         <div className="panel-header">
           <div>
             <p className="eyebrow">{text("2 · Guest-facing details")}</p>
@@ -298,7 +427,7 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
         </div>
       </section>
 
-      <section className="panel publication-builder-section">
+      <section className="panel publication-builder-section" id="publication-photos">
         <div className="panel-header">
           <div>
             <p className="eyebrow">{text("3 · Photos and design")}</p>
@@ -306,23 +435,19 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
           </div>
         </div>
         <div className="theme-choices" role="radiogroup" aria-label={text("Visual theme")}>
-          {(
-            [
-              ["rose", "Rose"],
-              ["blush", "Blush"],
-              ["terracotta", "Terracotta"],
-              ["sage", "Sage"],
-              ["ocean", "Ocean"],
-              ["lavender", "Lavender"],
-              ["night", "Night"],
-            ] as const
-          ).map(([theme, label]) => (
+          {publicationThemes.map(([theme, label]) => (
             <button
               aria-checked={value.theme === theme}
               className={`theme-choice theme-choice-${theme} ${value.theme === theme ? "selected" : ""}`}
               key={theme}
               onClick={() => update("theme", theme)}
+              onKeyDown={(event) => handleThemeKeyDown(event, theme)}
+              ref={(element) => {
+                if (element) themeButtons.current.set(theme, element);
+                else themeButtons.current.delete(theme);
+              }}
               role="radio"
+              tabIndex={value.theme === theme ? 0 : -1}
               type="button"
             >
               <span />
@@ -420,8 +545,8 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
         )}
       </section>
 
-      <section className="panel publication-preview-card">
-        <div>
+      <section className="panel publication-preview-card" id="publication-preview">
+        <div className="publication-preview-copy">
           <p className="eyebrow">{text("4 · Preview and publication")}</p>
           <h3>
             {value.publicationStatus === "Published"
@@ -434,6 +559,25 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
               : text("Save a draft to keep working privately, or publish when the story is complete.")}
           </p>
         </div>
+        <article className="publication-live-preview" aria-label={text("Current page preview")}>
+          <div className="publication-live-preview-image">
+            {coverPhoto ? (
+              <img alt={coverPhoto.alt} src={coverPhoto.url} />
+            ) : (
+              <span>{text("Your cover photo will appear here")}</span>
+            )}
+            <span className="publication-live-preview-tag">{text("Guest page")}</span>
+          </div>
+          <div className="publication-live-preview-content">
+            <p className="eyebrow">{text("A glimpse of your page")}</p>
+            <h4>{value.displayName || text("Wedding couple")}</h4>
+            <p>{formatWeddingDate(value.weddingDate, language)}</p>
+            <small>
+              {(value.story || text("Your welcome message will appear here for guests.")).slice(0, 180)}
+              {(value.story.length > 180) ? "…" : ""}
+            </small>
+          </div>
+        </article>
         {value.publicationStatus === "Published" ? (
           <div className="publication-link">
             <Link2 size={15} />
@@ -445,9 +589,16 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
           </div>
         ) : (
           <p className="publication-draft-note">
-            {text("Private preview shows the last saved draft. Save before previewing new edits.")}
+            {hasUnsavedChanges
+              ? text("The card above reflects your current edits. Private preview opens the last saved draft; save first to include these changes.")
+              : text("The card above and private preview reflect your saved draft. Only wedding managers can open the private preview.")}
           </p>
         )}
+        {value.publicationStatus === "Published" && hasUnsavedChanges ? (
+          <p className="publication-draft-note is-live-edit-note">
+            {text("These edits are not live yet. Saving updates the published page immediately.")}
+          </p>
+        ) : null}
         <div className="publication-actions">
           <button
             className="button button-secondary"
@@ -455,7 +606,7 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
             onClick={() => void save("save")}
             type="button"
           >
-            {text("Save draft")}
+            {text(value.publicationStatus === "Published" ? "Save live updates" : "Save draft")}
           </button>
           <a
             className="button button-secondary"

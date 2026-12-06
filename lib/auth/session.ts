@@ -55,11 +55,22 @@ export async function getAuthorizedSession(requestHeaders?: Headers) {
 
 export async function requireApiSession(
   requestHeaders: Headers,
-  options: { allowIncompleteProfile?: boolean } = {},
+  options: { allowIncompleteProfile?: boolean; allowUnverified?: boolean } = {},
 ): Promise<ApiSessionResult> {
   const session = await getAuthorizedSession(requestHeaders);
   if (!session) {
     return { error: NextResponse.json({ message: "Authentication required." }, { status: 401 }) };
+  }
+  if (!options.allowUnverified && session.user.emailVerified !== true) {
+    return {
+      error: NextResponse.json(
+        {
+          code: "EMAIL_VERIFICATION_REQUIRED",
+          message: "Verify your email address before using this feature.",
+        },
+        { status: 403 },
+      ),
+    };
   }
   if (!options.allowIncompleteProfile) {
     // A session alone is not enough for normal API use until onboarding provides a phone number.
@@ -78,10 +89,73 @@ export async function requireApiSession(
   return { session };
 }
 
-export async function requirePageRole(allowedRoles?: readonly PlatformRole[]) {
+export async function requiresOnboarding(session: AuthorizedSession) {
+  if (!(session.user.role === "Couple" || session.user.role === "Vendor" || session.user.role === "Venue")) {
+    return false;
+  }
+  const user = await mongoDb.collection("user").findOne(
+    { email: session.user.email },
+    { projection: { firstName: 1, lastName: 1, phoneNumber: 1 } },
+  );
+  if (!user?.firstName || !user?.lastName || !user?.phoneNumber) return true;
+  if (session.user.role === "Couple") {
+    const wedding = await mongoDb
+      .collection("weddingProfiles")
+      .findOne({ ownerUserId: session.user.id }, { projection: { _id: 1 } });
+    return !wedding;
+  }
+  if (session.user.role === "Vendor" || session.user.role === "Venue") {
+    const [profile, pendingClaim] = await Promise.all([
+      mongoDb.collection("vendorProfiles").findOne(
+        { ownerUserId: session.user.id },
+        { projection: { businessName: 1, contactName: 1, bio: 1, services: 1, serviceArea: 1, countryCode: 1 } },
+      ),
+      mongoDb.collection("vendorClaims").findOne(
+        { claimantUserId: session.user.id, status: "Pending" },
+        { projection: { _id: 1 } },
+      ),
+    ]);
+    if (pendingClaim) return false;
+    return !(
+      profile &&
+      typeof profile.businessName === "string" &&
+      profile.businessName.trim().length >= 2 &&
+      typeof profile.contactName === "string" &&
+      profile.contactName.trim().length >= 2 &&
+      typeof profile.bio === "string" &&
+      profile.bio.trim().length >= 30 &&
+      typeof profile.serviceArea === "string" &&
+      profile.serviceArea.trim().length >= 2 &&
+      typeof profile.countryCode === "string" &&
+      profile.countryCode.length === 2 &&
+      Array.isArray(profile.services) &&
+      profile.services.length > 0
+    );
+  }
+  return false;
+}
+
+export async function requirePageRole(
+  allowedRoles?: readonly PlatformRole[],
+  options: { allowUnverified?: boolean; allowIncompleteProfile?: boolean } = {},
+) {
   const session = await getAuthorizedSession();
   if (!session) redirect("/login");
   // Send signed-in users without permission to their own settings area, not a protected page.
   if (allowedRoles && !allowedRoles.includes(session.user.role)) redirect("/settings");
+  if (!options.allowUnverified && session.user.emailVerified !== true) {
+    redirect((await requiresOnboarding(session)) ? "/onboarding" : "/verify-email");
+  }
+  if (
+    !options.allowIncompleteProfile &&
+    session.user.emailVerified === true &&
+    (session.user.role === "Couple" || session.user.role === "Vendor" || session.user.role === "Venue")
+  ) {
+    const user = await mongoDb.collection("user").findOne(
+      { email: session.user.email },
+      { projection: { firstName: 1, lastName: 1, phoneNumber: 1 } },
+    );
+    if (!user?.firstName || !user?.lastName || !user?.phoneNumber) redirect("/onboarding");
+  }
   return session;
 }

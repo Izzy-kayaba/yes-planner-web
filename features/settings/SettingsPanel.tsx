@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import PhoneInput from "react-phone-number-input";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -27,9 +27,11 @@ import { currencyLabel, type SupportedCurrency } from "@/lib/currency";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { apiRequest } from "@/lib/api/client";
 import { authClient } from "@/lib/auth-client";
+import type { AccountType } from "@/lib/auth/roles";
 import { cn } from "@/lib/cn";
 import { FieldLabel } from "@/components/forms/FieldLabel";
 import { ReleaseUpdatePreference } from "./ReleaseUpdatePreference";
+import { BillingClient } from "@/features/billing/BillingClient";
 
 const tabs = [
   ["profile", "settings.profile"],
@@ -37,6 +39,7 @@ const tabs = [
   ["language", "settings.language"],
   ["security", "settings.security"],
   ["connections", "settings.connections"],
+  ["billing", "settings.billing"],
 ] as const;
 
 type Preference = {
@@ -115,16 +118,15 @@ const connectionPreferences: Preference[] = [
   },
 ];
 
-export function SettingsPanel() {
+export function SettingsPanel({ accountType }: { accountType: AccountType | null }) {
   const router = useRouter();
   const { t, text } = useLanguage();
   const { data: session } = authClient.useSession();
-  const [active, setActive] = useState<(typeof tabs)[number][0]>("profile");
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tab") === "notifications") {
-      setActive("notifications");
-    }
-  }, []);
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const active = tabs.some(([id]) => id === tabParam)
+    ? (tabParam as (typeof tabs)[number][0])
+    : "profile";
   const [profile, setProfile] = useState({
     firstName: "",
     lastName: "",
@@ -244,16 +246,24 @@ export function SettingsPanel() {
       />
       <section className="settings-layout">
         <nav aria-label={t("settings.title")}>
-          {tabs.map(([id, key]) => (
-            <button
-              className={cn(active === id && "active")}
-              onClick={() => setActive(id)}
-              type="button"
-              key={id}
-            >
-              {t(key)}
-            </button>
-          ))}
+          {tabs
+            .filter(
+              ([id]) =>
+                id !== "billing" ||
+                accountType === "Couple" ||
+                accountType === "Vendor" ||
+                accountType === "Venue",
+            )
+            .map(([id, key]) => (
+              <button
+                className={cn(active === id && "active")}
+                onClick={() => router.push(`/settings?tab=${id}`, { scroll: false })}
+                type="button"
+                key={id}
+              >
+                {id === "billing" ? text("Billing") : t(key)}
+              </button>
+            ))}
         </nav>
         <article className="panel settings-form">
           {active === "profile" && (
@@ -516,6 +526,10 @@ export function SettingsPanel() {
               />
             </div>
           )}
+          {active === "billing" &&
+            (accountType === "Couple" || accountType === "Vendor" || accountType === "Venue") && (
+              <BillingClient accountType={accountType} embedded />
+            )}
         </article>
       </section>
     </div>

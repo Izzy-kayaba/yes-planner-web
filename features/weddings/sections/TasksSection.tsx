@@ -84,8 +84,20 @@ export function TasksSection() {
         </div>
       </div>
       <div className="table-scroll workspace-table-scroll">
-        <div className="task-list">
+        <div
+          className="task-list"
+          data-print-list
+          data-print-title={text("Planning task checklist")}
+          data-print-headers={JSON.stringify([
+            text("Done"),
+            text("Task"),
+            text("Priority"),
+            text("Category"),
+            text("Due date"),
+          ])}
+        >
           <div className="table-head task-table-head workspace-table-head">
+            <span>{text("Done")}</span>
             <span className="task-column-heading">{text("Task")}</span>
             <span>{text("Priority")}</span>
             <span>{text("Due date")}</span>
@@ -94,6 +106,14 @@ export function TasksSection() {
           {shown.map((task) => (
             <div
               className={`task-row workspace-table-row ${task.complete ? "complete" : ""}`}
+              data-print-row
+              data-print-values={JSON.stringify([
+                task.complete ? "checked" : "",
+                text(task.title),
+                text(task.priority),
+                text(task.category),
+                text(formatDisplayDate(task.due, language)),
+              ])}
               key={task.id}
             >
               <button

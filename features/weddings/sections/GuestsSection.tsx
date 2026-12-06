@@ -225,7 +225,18 @@ export function GuestsSection() {
           </div>
         </div>
         <div className="table-scroll workspace-table-scroll">
-          <div className="data-table">
+          <div
+            className="data-table"
+            data-print-list
+            data-print-title={text("Guest check-in list")}
+            data-print-headers={JSON.stringify([
+              text("Here"),
+              text("Guest"),
+              text("Group"),
+              text("RSVP"),
+              text("Table / seat"),
+            ])}
+          >
             <div className="table-head workspace-table-head">
               <span>{text("Guest")}</span>
               <span>{text("Group")}</span>
@@ -235,7 +246,18 @@ export function GuestsSection() {
               <span>{text("Actions")}</span>
             </div>
             {filtered.map((guest) => (
-              <div className="table-row workspace-table-row" key={guest.id}>
+              <div
+                className="table-row workspace-table-row"
+                data-print-row
+                data-print-values={JSON.stringify([
+                  "",
+                  guest.name,
+                  text(guest.group),
+                  text(guest.status),
+                  text(guest.table || "Unassigned"),
+                ])}
+                key={guest.id}
+              >
                 <span className="person-cell" data-csv-value={guest.name}>
                   <i>{getInitials(guest.name)}</i>
                   <b>

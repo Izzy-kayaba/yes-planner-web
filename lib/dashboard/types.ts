@@ -15,7 +15,6 @@ export type WeddingProfile = {
   estimatedGuests: number;
   guestRangeKey?: string;
   weddingStyle: string;
-  planningNotes: string;
 };
 
 export type DashboardTask = {

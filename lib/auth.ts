@@ -92,6 +92,8 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    // Let a new account reach onboarding; protected workspace access is gated separately.
+    requireEmailVerification: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
     resetPasswordTokenExpiresIn: 3_600,
@@ -102,6 +104,7 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
+    // Signup succeeds only after the configured mail provider accepts verification delivery.
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {

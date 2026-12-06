@@ -182,6 +182,7 @@ export function WorkspaceSkeleton({
         <div className="table-scroll workspace-table-scroll">
           <div className="task-list">
             <div className="table-head task-table-head workspace-table-head">
+              <span className="skeleton-block h-3 w-8" />
               <span className="task-column-heading">
                 <span className="skeleton-block h-3 w-20" />
               </span>

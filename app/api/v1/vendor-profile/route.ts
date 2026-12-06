@@ -1,4 +1,5 @@
 import { ObjectId } from "mongodb";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSession } from "@/lib/auth/session";
@@ -15,6 +16,9 @@ const imageSchema = z
 
 const profileSchema = z
   .object({
+    firstName: z.string().trim().min(2).max(80),
+    lastName: z.string().trim().min(2).max(80),
+    phoneNumber: z.string().trim().min(1).max(40),
     businessName: z.string().trim().min(2).max(160),
     contactName: z.string().trim().min(2).max(120),
     bio: z.string().trim().min(30).max(2_000),
@@ -71,7 +75,10 @@ function publicProfile(document: Record<string, unknown>) {
 
 // Return only the signed-in business owner's profile, never another account's draft.
 export async function GET(request: Request) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, {
+    allowIncompleteProfile: true,
+    allowUnverified: true,
+  });
   if (authentication.error) return authentication.error;
   const profile = await mongoDb
     .collection("vendorProfiles")
@@ -81,7 +88,10 @@ export async function GET(request: Request) {
 
 export async function PUT(request: Request) {
   // Keep server-side validation authoritative because browser validation can be bypassed.
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, {
+    allowIncompleteProfile: true,
+    allowUnverified: true,
+  });
   if (authentication.error) return authentication.error;
   if (
     !(["Vendor", "Venue"] as const).includes(authentication.session.user.role as "Vendor" | "Venue")
@@ -135,6 +145,13 @@ export async function PUT(request: Request) {
       { status: 400 },
     );
   }
+  const phone = parsePhoneNumberFromString(parsed.data.phoneNumber);
+  if (!phone?.isValid()) {
+    return NextResponse.json(
+      { message: "Enter a valid phone number with country code." },
+      { status: 400 },
+    );
+  }
   const mediaUrls = [parsed.data.profileImage, ...parsed.data.portfolioImages].filter(Boolean);
   const mediaIds = mediaUrls.map((url) => new ObjectId(url.split("/").at(-1)!));
   const ownedMediaCount = await mongoDb.collection("vendorMedia.files").countDocuments({
@@ -145,7 +162,14 @@ export async function PUT(request: Request) {
     return NextResponse.json({ message: "One or more images are not available." }, { status: 400 });
   }
   await ensureMongoIndexes();
-  const { currency: selectedCurrency, ...profileData } = parsed.data;
+  const {
+    currency: selectedCurrency,
+    firstName,
+    lastName,
+    phoneNumber: _phoneNumber,
+    ...profileData
+  } = parsed.data;
+  void _phoneNumber;
   if (selectedCurrency) {
     try {
       await lockCurrencyPreference(authentication.session.user.email, selectedCurrency);
@@ -155,6 +179,25 @@ export async function PUT(request: Request) {
         { status: 409 },
       );
     }
+  }
+  try {
+    await mongoDb.collection("user").updateOne(
+      { email: authentication.session.user.email },
+      {
+        $set: {
+          firstName,
+          lastName,
+          name: `${firstName} ${lastName}`,
+          phoneNumber: phone.number,
+          updatedAt: new Date(),
+        },
+      },
+    );
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) {
+      return NextResponse.json({ message: "That phone number is already in use." }, { status: 409 });
+    }
+    throw error;
   }
   const now = new Date();
   const profile = await mongoDb.collection("vendorProfiles").findOneAndUpdate(

@@ -1,4 +1,4 @@
-import { countryDisplayName } from "@/lib/countries";
+import { countryDisplayName } from "../countries.ts";
 import type { ObjectId } from "mongodb";
 
 export type AdminMetadataRow = { id: string; values: string[] };

@@ -26,7 +26,7 @@ export async function WeddingWorkspaceHeader({
   const daysRemaining = date ? daysUntil(date) : null;
 
   return (
-    <div className="wedding-workspace-header flex min-w-0 items-center justify-between">
+    <div className="wedding-workspace-header flex min-w-0 items-center justify-between gap-4">
       <div className="flex items-center gap-2.5">
         <span className="grid size-11 place-items-center rounded-full bg-yes-blush font-display text-sm text-yes-wine">
           <span className="inline-flex items-baseline gap-0.5 leading-none">
@@ -40,22 +40,24 @@ export async function WeddingWorkspaceHeader({
           </small>
         </div>
       </div>
-      {daysRemaining !== null && (
-        <span className="wedding-header-countdown">
-          <strong>{daysRemaining}</strong> {text("days to go")}
-        </span>
-      )}
-      <span className="rounded-full border border-yes-line px-2.5 py-1.5 text-[11px] font-extrabold text-yes-muted max-md:hidden">
-        {text(
-          role === "Venue"
-            ? "Venue viewer"
-            : access === "FullManager"
-              ? "Wedding planner"
-              : role === "Vendor"
-                ? "Vendor collaborator"
-                : "Wedding owner",
+      <div className="ms-auto flex shrink-0 items-center gap-4">
+        {daysRemaining !== null && (
+          <span className="wedding-header-countdown">
+            <strong>{daysRemaining}</strong> {text("days to go")}
+          </span>
         )}
-      </span>
+        <span className="rounded-full border border-yes-line px-2.5 py-1.5 text-[11px] font-extrabold text-yes-muted max-md:hidden">
+          {text(
+            role === "Venue"
+              ? "Venue viewer"
+              : access === "FullManager"
+                ? "Wedding planner"
+                : role === "Vendor"
+                  ? "Vendor collaborator"
+                  : "Wedding owner",
+          )}
+        </span>
+      </div>
     </div>
   );
 }

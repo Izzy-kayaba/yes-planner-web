@@ -32,6 +32,8 @@ export function WorkspaceExportActions({
   const { text } = useLanguage();
   const [pdfLoading, setPdfLoading] = useState(false);
   const label = sectionLabels[section] ?? "Wedding workspace";
+  const isChecklist = section === "guests" || section === "tasks";
+  const pdfActionLabel = isChecklist ? text("Save checklist PDF") : text("Save as PDF");
 
   async function downloadPdf() {
     setPdfLoading(true);
@@ -79,7 +81,12 @@ export function WorkspaceExportActions({
         onClick={downloadPdf}
         type="button"
       >
-        <FileText size={15} /> {pdfLoading ? "Preparing PDF…" : text("Save as PDF")}
+        <FileText size={15} />
+        {pdfLoading
+          ? isChecklist
+            ? text("Preparing checklist…")
+            : "Preparing PDF…"
+          : pdfActionLabel}
       </button>
       <button className="button button-secondary max-sm:w-full" onClick={downloadCsv} type="button">
         <Download size={15} /> {text("Download CSV")}

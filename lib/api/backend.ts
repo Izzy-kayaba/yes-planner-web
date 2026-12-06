@@ -110,9 +110,7 @@ const httpBackend: BackendAdapter = {
       method: "POST",
       body: JSON.stringify(input),
     });
-    // Registration creates the account first; read the new session to return its identity.
-    const session = await authClient.getSession();
-    return { userId: session.data?.user.id };
+    return { email: input.email, accountType: input.accountType, verificationRequired: true };
   },
   list(weddingId, module, _seed, page, pageSize) {
     // The server owns persisted records; only pagination settings are needed for this request.

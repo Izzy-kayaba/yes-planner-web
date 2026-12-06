@@ -27,8 +27,6 @@ export default async function VendorPage({
   const demoMode = (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo";
   if (!demoMode) {
     const session = await requirePageRole(["Vendor", "Venue"]);
-    if (session.user.role === "Vendor" && !session.user.emailVerified)
-      redirect("/check-vendor-email");
     await ensureMongoIndexes();
     const params = await searchParams;
     const pagination =

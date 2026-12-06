@@ -44,6 +44,9 @@
   background: #211c24;
   color: #fff9f6;
 }
+.public-wedding-white {
+  background: #fffdfb;
+}
 .public-wedding-blush {
   --public-accent: #ad5b73;
   --public-accent-soft: #f0cbd5;
@@ -853,11 +856,9 @@
 }
 .feature-card {
   min-height: 390px;
-  padding: 28px;
+  padding: 1.5rem;
   border: 1px solid #e4d9d1;
   border-radius: 18px;
-  background: #fffdfb;
-  box-shadow: 0 18px 55px rgba(70, 50, 43, 0.05);
 }
 .feature-art {
   height: auto;
@@ -1108,4 +1109,136 @@
 .landing-footer > span {
   color: #9a8d87;
   font-size: 13px;
+}
+
+/* Refined guest wedding page */
+.public-wedding {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+.public-wedding-language {
+  border-color: var(--public-line);
+  box-shadow: 0 12px 30px rgba(49, 32, 35, 0.1);
+}
+.public-wedding-language button {
+  min-height: 38px;
+  padding-inline: 12px;
+}
+.public-wedding-language button:focus-visible,
+.public-wedding-scroll-cue:focus-visible,
+.public-wedding-button:focus-visible,
+.public-wedding-footer a:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--public-accent) 55%, white);
+  outline-offset: 3px;
+}
+.public-wedding-hero {
+  min-height: min(760px, 84svh);
+  align-items: center;
+  gap: clamp(20px, 4vw, 54px);
+  padding: clamp(20px, 3vw, 42px);
+}
+.public-wedding-hero-copy {
+  padding: clamp(28px, 5vw, 72px);
+}
+.public-wedding-cover,
+.public-wedding-cover-placeholder {
+  min-height: 0;
+  height: 100%;
+  border-radius: 28px;
+  box-shadow: 0 28px 70px rgba(55, 35, 39, 0.16);
+}
+.public-wedding-content {
+  width: min(1080px, calc(100% - 48px));
+  padding-top: clamp(42px, 7vw, 88px);
+}
+.public-wedding-story {
+  border-color: var(--public-line);
+  background: color-mix(in srgb, var(--public-surface) 88%, white);
+  box-shadow: 0 18px 48px rgba(64, 42, 44, 0.06);
+  backdrop-filter: blur(8px);
+}
+.public-wedding-gallery img {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--public-line);
+  box-shadow: 0 12px 28px rgba(68, 36, 42, 0.08);
+}
+.public-wedding-map {
+  border-color: var(--public-line);
+}
+.public-wedding-map-empty {
+  border-color: var(--public-line);
+  color: color-mix(in srgb, var(--public-accent) 72%, #665a57);
+}
+.public-wedding-countdown {
+  border-color: var(--public-line);
+  box-shadow: 0 14px 34px rgba(68, 36, 42, 0.06);
+}
+.public-wedding-rsvp {
+  box-shadow: 0 24px 56px color-mix(in srgb, var(--public-accent) 20%, transparent);
+}
+@media (max-width: 900px) {
+  .public-wedding-hero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 16px;
+    padding: 16px;
+  }
+  .public-wedding-hero-copy {
+    padding: 32px 22px;
+  }
+  .public-wedding-hero h1 {
+    font-size: clamp(42px, 7vw, 72px);
+  }
+  .public-wedding-hero .public-wedding-countdown {
+    padding: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .public-wedding-language {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+  .public-wedding-hero {
+    gap: 0;
+    padding: 0;
+  }
+  .public-wedding-cover,
+  .public-wedding-cover-placeholder {
+    min-height: 0;
+    height: 48svh;
+    max-height: 560px;
+    border-radius: 0 0 24px 24px;
+  }
+  .public-wedding-hero-copy {
+    padding: 38px 22px 42px;
+  }
+  .public-wedding-hero h1 {
+    font-size: clamp(42px, 13vw, 64px);
+  }
+  .public-wedding-scroll-cue {
+    margin-top: 24px;
+  }
+  .public-wedding-content {
+    width: min(100% - 28px, 620px);
+    padding-top: 18px;
+  }
+  .public-wedding-story {
+    padding: 34px 22px;
+    border-radius: 20px;
+  }
+  .public-wedding-gallery {
+    gap: 9px;
+  }
+  .public-wedding-gallery img {
+    aspect-ratio: 1 / 1.08;
+  }
+  .public-wedding-map,
+  .public-wedding-map iframe {
+    min-height: 220px;
+  }
+  .public-wedding-rsvp {
+    margin: 24px 0;
+    border-radius: 20px;
+  }
 }

@@ -2,14 +2,22 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { z } from "zod";
 
 const registrationSchema = z.object({
-  firstName: z.string().trim().min(2).max(80),
-  lastName: z.string().trim().min(2).max(80),
+  firstName: z.string().trim().min(2).max(80).optional(),
+  lastName: z.string().trim().min(2).max(80).optional(),
   email: z.string().trim().email().max(254),
   phoneNumber: z.string().trim(),
   password: z.string().min(8).max(128),
   publicBusinessName: z.string().trim().max(160).optional(),
   accountType: z.string().optional(),
   role: z.string().optional(),
+}).superRefine((value, context) => {
+  const accountType = value.accountType ?? value.role;
+  if (accountType !== "Vendor" && !value.firstName) {
+    context.addIssue({ code: "custom", path: ["firstName"], message: "Enter your first name." });
+  }
+  if (accountType !== "Vendor" && !value.lastName) {
+    context.addIssue({ code: "custom", path: ["lastName"], message: "Enter your last name." });
+  }
 });
 
 type Registration = z.infer<typeof registrationSchema>;
@@ -25,7 +33,10 @@ type RegistrationDependencies = {
     headers: Headers;
     callbackURL?: string;
   }): Promise<Response>;
-  updateUser(email: string, details: Omit<Registration, "email" | "password">): Promise<void>;
+  updateUser(
+    email: string,
+    details: Partial<Omit<Registration, "email" | "password">>,
+  ): Promise<void>;
   provisionVendorListing?(
     email: string,
     businessName: string,
@@ -75,9 +86,12 @@ export function createRegistrationHandler(dependencies: RegistrationDependencies
       response = await dependencies.signUp({
         email,
         password: parsed.data.password,
-        name: `${parsed.data.firstName} ${parsed.data.lastName}`,
+        name:
+          [parsed.data.firstName, parsed.data.lastName].filter(Boolean).join(" ") ||
+          publicBusinessName ||
+          email.split("@")[0],
         headers: request.headers,
-        ...(accountType === "Vendor" ? { callbackURL: "/check-vendor-email" } : {}),
+        callbackURL: "/api/v1/auth/complete",
       });
     } catch (error) {
       dependencies.reportError(error);
@@ -88,8 +102,8 @@ export function createRegistrationHandler(dependencies: RegistrationDependencies
 
     // Save profile fields after auth creates the account, using its normalized email as the lookup key.
     await dependencies.updateUser(email, {
-      firstName: parsed.data.firstName,
-      lastName: parsed.data.lastName,
+      ...(parsed.data.firstName ? { firstName: parsed.data.firstName } : {}),
+      ...(parsed.data.lastName ? { lastName: parsed.data.lastName } : {}),
       phoneNumber,
       accountType,
       role: accountType,
@@ -114,6 +128,7 @@ export function createRegistrationHandler(dependencies: RegistrationDependencies
     } catch (error) {
       dependencies.reportError(error);
     }
+    // Preserve Better Auth's session cookie so the new user can continue into onboarding.
     return response;
   };
 }

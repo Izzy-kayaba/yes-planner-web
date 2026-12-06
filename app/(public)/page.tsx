@@ -84,7 +84,7 @@ export default async function HomePage() {
           <a href="#stories">{text("Stories")}</a>
         </div>
         <div className="landing-actions">
-          <Link className="button button-ghost button-medium" href="/register">
+          <Link className="button button-ghost-white button-medium" href="/register">
             {text("Start planning")}
           </Link>
           <Link className="button button-primary text-center" href="/login">
@@ -108,7 +108,7 @@ export default async function HomePage() {
             <Link className="button button-primary button-large" href="/login">
               {text("Plan your wedding")} <span>→</span>
             </Link>
-            <Link className="button button-ghost button-large" href="/register">
+            <Link className="button button-ghost-white button-large" href="/register">
               <span className="play">▶</span> {text("Explore the workspace")}
             </Link>
           </div>

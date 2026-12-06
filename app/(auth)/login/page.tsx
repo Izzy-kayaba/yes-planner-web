@@ -9,11 +9,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: text("Sign in") };
 }
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  const { notice } = await searchParams;
   return (
     <div className="auth-card">
       <AuthHeading mode="login" />
-      <AuthForm mode="login" />
+      <AuthForm mode="login" initialNotice={notice === "verify-email" ? notice : undefined} />
     </div>
   );
 }

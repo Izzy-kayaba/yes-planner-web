@@ -3,6 +3,18 @@
 @import "./styles/public.css";
 @import "./styles/auth.css";
 
+/* Keep number-field semantics without showing the browser's stepper controls. */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 /* Tailwind utilities consume the same tokens as the bespoke editorial artwork. */
 @theme inline {
   --color-yes-ink: var(--ink);
@@ -206,6 +218,10 @@
 }
 .button-ghost {
   @apply border border-yes-soft bg-transparent text-yes-ink hover:bg-yes-soft;
+}
+.button-ghost-white {
+  @apply border border-yes-soft text-yes-ink hover:bg-yes-soft;
+  background: var(--surface);
 }
 :root[data-theme="dark"] .landing .button-ghost {
   color: var(--wine-deep);

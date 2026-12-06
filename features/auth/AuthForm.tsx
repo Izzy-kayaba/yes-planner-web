@@ -37,8 +37,8 @@ const registrationSchema = loginSchema
   .extend({
     accountType: z.enum(["Couple", "Venue", "Vendor"]),
     publicBusinessName: z.string().trim().max(160).optional(),
-    firstName: z.string().trim().min(2, "Enter your first name."),
-    lastName: z.string().trim().min(2, "Enter your last name."),
+    firstName: z.string().trim().optional(),
+    lastName: z.string().trim().optional(),
     phoneNumber: z
       .string()
       .trim()
@@ -50,6 +50,20 @@ const registrationSchema = loginSchema
       .regex(/[^A-Za-z0-9]/, "Add at least one symbol."),
   })
   .superRefine((values, ctx) => {
+    if (values.accountType !== "Vendor" && (values.firstName?.length ?? 0) < 2) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["firstName"],
+        message: "Enter your first name.",
+      });
+    }
+    if (values.accountType !== "Vendor" && (values.lastName?.length ?? 0) < 2) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["lastName"],
+        message: "Enter your last name.",
+      });
+    }
     if (values.accountType === "Vendor" && (values.publicBusinessName?.length ?? 0) < 2) {
       ctx.addIssue({
         code: "custom",
@@ -76,11 +90,14 @@ export function AuthForm({
   initialNotice,
 }: {
   mode: "login" | "register";
-  initialNotice?: "account-exists";
+  initialNotice?: "account-exists" | "verify-email";
 }) {
   const { t, text } = useLanguage();
   const isRegister = mode === "register";
   const [defaultCountry, setDefaultCountry] = useState<Country>("ZA");
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
+  const [registrationComplete, setRegistrationComplete] = useState(false);
   const {
     register,
     control,
@@ -115,9 +132,13 @@ export function AuthForm({
   }, [isRegister]);
 
   useEffect(() => {
-    if (initialNotice !== "account-exists") return;
-    void authClient.signOut();
-    toast.error(text("An account already exists with this email. Sign in instead."));
+    if (initialNotice === "account-exists") {
+      void authClient.signOut();
+      toast.error(text("An account already exists with this email. Sign in instead."));
+    }
+    if (initialNotice === "verify-email") {
+      setResendMessage(text("You can sign in, but verify your email to unlock your workspace. Enter your email below to request another verification link."));
+    }
   }, [initialNotice, text]);
 
   async function submit(values: AuthValues) {
@@ -141,9 +162,10 @@ export function AuthForm({
           ...(registration.accountType === "Vendor" ? { publicBusinessName } : {}),
           phoneNumber: parsePhoneNumber(registration.phoneNumber).number,
         });
-        const authenticatedUser = await waitForAuthenticatedSession();
-        const platformRoles = await getPlatformRoles();
-        authenticatedRole = platformRoles.length ? "PlatformAdmin" : authenticatedUser?.role;
+        // The server returns success only after Better Auth awaited the verification email send.
+        setRegistrationComplete(true);
+        setResendMessage(text("Verification email sent! Please check your inbox and follow the link to activate your account."));
+        return;
       } else {
         await getBackend().login(result.data);
         // Confirm the cookie-backed session before loading a server-protected dashboard.
@@ -151,26 +173,73 @@ export function AuthForm({
         const platformRoles = await getPlatformRoles();
         authenticatedRole = platformRoles.length ? "PlatformAdmin" : authenticatedUser?.role;
       }
-      if (isRegister && authenticatedRole === "Vendor") {
-        window.location.replace(getPostAuthPath(authenticatedRole));
+      if (isRegister) {
+        window.location.replace(getRegionalPath("/onboarding"));
         return;
       }
       toast.success(text(isRegister ? "Your workspace is ready." : "Welcome back."));
       // A full navigation prevents the dashboard from rendering with a stale RSC session.
       window.location.replace(getPostAuthPath(authenticatedRole));
     } catch (error) {
-      toast.error(text(error instanceof Error ? error.message : "Authentication failed."));
+      const message = error instanceof Error ? error.message : "Authentication failed.";
+      if (!isRegister && /verify|verification|email_not_verified/i.test(message)) {
+        await requestVerification(watch("email").trim());
+      } else {
+        toast.error(text(message));
+      }
     }
+  }
+
+  async function requestVerification(email: string) {
+    if (!email) {
+      setError("email", { type: "validate", message: "Enter your email address first." });
+      setResendMessage(text("Enter your email address to request a verification link."));
+      return;
+    }
+    setResendBusy(true);
+    setResendMessage("");
+    try {
+      const result = await authClient.sendVerificationEmail({ email, callbackURL: "/api/v1/auth/complete" });
+      setResendMessage(result.error
+        ? text("We could not send a verification link just now. Please try again.")
+        : text("Verification email sent! Please check your inbox and follow the link to activate your account."));
+    } catch {
+      setResendMessage(text("We could not send a verification link just now. Please try again."));
+    } finally {
+      setResendBusy(false);
+    }
+  }
+
+  async function resendVerification() {
+    await requestVerification(watch("email").trim());
+  }
+
+  if (registrationComplete) {
+    return (
+      <section className="panel section-stack" aria-live="polite">
+        <p className="eyebrow">{text("One last step")}</p>
+        <h2>{text("Verification email sent")}</h2>
+        <p>{text("Please check your inbox and follow the link to activate your account.")}</p>
+        <p>{text("We sent the link to")} <strong>{watch("email")}</strong>.</p>
+        <Button disabled={resendBusy} onClick={() => void resendVerification()} type="button">
+          {text(resendBusy ? "Sending…" : "Resend verification email")}
+        </Button>
+        {resendMessage ? <p role="status">{resendMessage}</p> : null}
+      </section>
+    );
   }
 
   async function socialSignIn(provider: "google" | "facebook") {
     if (isRegister) {
-      document.cookie = `yes-pending-account-type=${selectedAccountType}; Path=/; Max-Age=600; SameSite=Lax`;
+      document.cookie = `yes-pending-account-type=${selectedAccountType}; Path=/; Max-Age=86400; SameSite=Lax`;
       document.cookie = `yes-auth-intent=register:${provider}:${Date.now()}; Path=/; Max-Age=600; SameSite=Lax`;
     }
+    const callbackURL = isRegister
+      ? `/api/v1/auth/complete?accountType=${encodeURIComponent(selectedAccountType)}`
+      : "/api/v1/auth/complete";
     const result = await authClient.signIn.social({
       provider,
-      callbackURL: "/api/v1/auth/complete",
+      callbackURL,
     });
     if (result?.error) {
       toast.error(
@@ -185,6 +254,16 @@ export function AuthForm({
 
   return (
     <form className="auth-form" onSubmit={handleSubmit(submit)} noValidate>
+      {resendMessage ? (
+        <div className="alert alert-info" role="status">
+          <p>{resendMessage}</p>
+          {!isRegister ? (
+            <Button disabled={resendBusy} onClick={() => void resendVerification()} type="button">
+              {text(resendBusy ? "Sending…" : "Resend verification email")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       {isRegister && (
         <fieldset className="grid gap-2 border-0 p-0">
           <legend>
@@ -207,7 +286,7 @@ export function AuthForm({
         </fieldset>
       )}
 
-      {isRegister && (
+      {isRegister && selectedAccountType !== "Vendor" && (
         <div className="form-row">
           <label>
             <FieldLabel required>{t("auth.firstName")}</FieldLabel>
@@ -253,12 +332,6 @@ export function AuthForm({
             aria-invalid={Boolean(errors.publicBusinessName)}
             required
           />
-          <small className={errors.publicBusinessName ? "form-error" : "form-hint"}>
-            {text(
-              errors.publicBusinessName?.message ??
-                "Couples will see this name in the marketplace.",
-            )}
-          </small>
         </label>
       )}
 
@@ -380,12 +453,16 @@ async function getPlatformRoles() {
 }
 
 function getPostAuthPath(role?: string) {
-  const regionalPrefix = window.location.pathname.match(/^\/[a-z]{2}(?=\/|$)/)?.[0] ?? "";
   const destination =
     role === "SystemAdmin" || role === "SuperAdmin" || role === "PlatformAdmin"
       ? "/admin"
       : role === "Vendor" || role === "Venue"
         ? "/vendor"
         : "/dashboard";
+  return getRegionalPath(destination);
+}
+
+function getRegionalPath(destination: string) {
+  const regionalPrefix = window.location.pathname.match(/^\/[a-z]{2}(?=\/|$)/)?.[0] ?? "";
   return `${regionalPrefix}${destination}`;
 }

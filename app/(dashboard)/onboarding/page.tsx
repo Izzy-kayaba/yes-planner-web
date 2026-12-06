@@ -18,14 +18,17 @@ import { visibleVendorStages } from "@/lib/vendors/marketplace-visibility";
 import { vendorPriceRanges } from "@/lib/estimate-ranges";
 import { currencyForCountry, type SupportedCurrency } from "@/lib/currency";
 import { detectCountry } from "@/lib/country";
+import { getTextTranslator } from "@/lib/i18n-server";
 
 export const metadata: Metadata = { title: "Wedding details" };
 
 export default async function OnboardingPage() {
   if ((process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo") redirect("/dashboard");
-  const session = await requirePageRole(["Couple", "Venue", "Vendor"]);
-  if (session.user.role === "Vendor" && !session.user.emailVerified)
-    redirect("/check-vendor-email");
+  const text = await getTextTranslator();
+  const session = await requirePageRole(["Couple", "Venue", "Vendor"], {
+    allowUnverified: true,
+    allowIncompleteProfile: true,
+  });
   const [user, wedding, vendor, venueVendors] = await Promise.all([
     mongoDb.collection("user").findOne({ email: session.user.email }),
     mongoDb.collection("weddingProfiles").findOne({ ownerUserId: session.user.id }),
@@ -49,8 +52,13 @@ export default async function OnboardingPage() {
       : currencyForCountry(regionalCountry);
   if (session.user.role === "Vendor" || session.user.role === "Venue") {
     const initialVendor: VendorOnboardingValue = {
+      firstName: String(user?.firstName ?? ""),
+      lastName: String(user?.lastName ?? ""),
+      phoneNumber: String(user?.phoneNumber ?? ""),
       businessName: String(vendor?.businessName ?? ""),
-      contactName: String(vendor?.contactName ?? user?.name ?? ""),
+      contactName: String(
+        vendor?.contactName ?? [user?.firstName, user?.lastName].filter(Boolean).join(" "),
+      ),
       bio: String(vendor?.bio ?? ""),
       services: Array.isArray(vendor?.services) ? vendor.services.map(String) : [],
       serviceArea: String(vendor?.serviceArea ?? ""),
@@ -93,6 +101,11 @@ export default async function OnboardingPage() {
           }
           description="Add the services your business offers and the details couples can view."
         />
+        {session.user.emailVerified !== true ? (
+          <p className="alert alert-info" role="status">
+            {text("Finish your business setup first. We’ll ask you to verify your email before unlocking the rest of the platform.")}
+          </p>
+        ) : null}
         <VendorOnboardingForm
           accountType={session.user.role}
           initialValue={initialVendor}
@@ -112,12 +125,11 @@ export default async function OnboardingPage() {
     location: String(wedding?.location ?? ""),
     budgetMinor: Number(wedding?.budgetMinor ?? 0),
     budgetEnteredMinor: Number(wedding?.budgetEnteredMinor ?? wedding?.budgetMinor ?? 0),
-    budgetCurrency: wedding ? (supportedCurrency(wedding.budgetCurrency) ?? "USD") : undefined,
+    budgetCurrency: wedding ? (supportedCurrency(wedding.budgetCurrency) ?? accountCurrency) : undefined,
     currency: accountCurrency,
     currencyPreferenceSet: user?.currencyPreferenceSet === true,
     estimatedGuests: Number(wedding?.estimatedGuests ?? 0),
     weddingStyle: String(wedding?.weddingStyle ?? ""),
-    planningNotes: String(wedding?.planningNotes ?? ""),
   };
 
   return (

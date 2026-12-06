@@ -28,7 +28,10 @@ function taskFromDocument(document: WorkspaceDocument): DashboardTask {
   };
 }
 
-function weddingFromDocument(document: Record<string, unknown> | null): WeddingProfile | null {
+function weddingFromDocument(
+  document: Record<string, unknown> | null,
+  accountCurrency: unknown,
+): WeddingProfile | null {
   if (!document) return null;
   return {
     weddingKey: text(document.weddingKey),
@@ -40,12 +43,16 @@ function weddingFromDocument(document: Record<string, unknown> | null): WeddingP
     budgetMinor: typeof document.budgetMinor === "number" ? document.budgetMinor : 0,
     budgetEnteredMinor:
       typeof document.budgetEnteredMinor === "number" ? document.budgetEnteredMinor : undefined,
-    budgetCurrency: document.budgetCurrency === "ZAR" ? "ZAR" : "USD",
+    budgetCurrency:
+      document.budgetCurrency === "ZAR" || document.budgetCurrency === "USD"
+        ? document.budgetCurrency
+        : accountCurrency === "ZAR"
+          ? "ZAR"
+          : "USD",
     budgetRangeKey: typeof document.budgetRangeKey === "string" ? document.budgetRangeKey : "",
     estimatedGuests: typeof document.estimatedGuests === "number" ? document.estimatedGuests : 0,
     guestRangeKey: typeof document.guestRangeKey === "string" ? document.guestRangeKey : "",
     weddingStyle: text(document.weddingStyle),
-    planningNotes: text(document.planningNotes),
   };
 }
 
@@ -91,7 +98,7 @@ export async function loadDashboardData(
 
   return {
     user: { firstName, name: fullName, role: session.user.role },
-    wedding: weddingFromDocument(weddingDocument),
+    wedding: weddingFromDocument(weddingDocument, user?.currency),
     counts: {
       guests: guests.length,
       attendingGuests: guests.filter((guest) => guest.data?.status === "Attending").length,

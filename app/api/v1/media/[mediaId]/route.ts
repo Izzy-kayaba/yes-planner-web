@@ -30,7 +30,10 @@ export async function GET(_request: Request, context: RouteContext) {
 }
 
 export async function DELETE(request: Request, context: RouteContext) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, {
+    allowIncompleteProfile: true,
+    allowUnverified: true,
+  });
   if (authentication.error) return authentication.error;
   const { mediaId } = await context.params;
   if (!ObjectId.isValid(mediaId))

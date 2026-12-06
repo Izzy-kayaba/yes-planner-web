@@ -1,10 +1,38 @@
 export const frenchSupplementalLiterals: Record<string, string> = {
+  "These details belong to your account and are not part of your public business listing.":
+    "Ces informations concernent votre compte et ne font pas partie de votre fiche professionnelle publique.",
+  "Enter your first and last name.": "Saisissez votre prénom et votre nom.",
+  "Include your country code.": "Incluez l’indicatif de votre pays.",
+  "Finish your business setup first. We’ll ask you to verify your email before unlocking the rest of the platform.":
+    "Terminez d’abord la configuration de votre entreprise. Vous devrez ensuite vérifier votre adresse e-mail pour accéder au reste de la plateforme.",
+  "One last step": "Une dernière étape",
+  "Verify your email to unlock your workspace":
+    "Vérifiez votre adresse e-mail pour accéder à votre espace",
+  "You’re signed in. We sent a verification link to":
+    "Vous êtes connecté. Nous avons envoyé un lien de vérification à",
+  "Open that link to confirm this address and continue to your account.":
+    "Ouvrez ce lien pour confirmer cette adresse et continuer vers votre compte.",
+  "I’ve verified my email": "J’ai vérifié mon adresse e-mail",
+  "Checking…": "Vérification…",
+  "Please wait…": "Veuillez patienter…",
+  "Your email is not verified yet. Open the latest link in your inbox, then check again.":
+    "Votre adresse e-mail n’est pas encore vérifiée. Ouvrez le dernier lien reçu, puis vérifiez à nouveau.",
+  "We could not check your email status. Please try again.":
+    "Nous n’avons pas pu vérifier le statut de votre adresse e-mail. Réessayez.",
+  "Need to use another account?": "Vous souhaitez utiliser un autre compte ?",
+  "Sign out": "Se déconnecter",
+  "Need help?": "Besoin d’aide ?",
+  "You can sign in, but verify your email to unlock your workspace. Enter your email below to request another verification link.":
+    "Vous pouvez vous connecter, mais vous devez vérifier votre adresse e-mail pour accéder à votre espace. Saisissez votre adresse ci-dessous pour demander un nouveau lien.",
+  "You can sign in, but verify your email to unlock your workspace. A verification link has been sent if the address needs confirmation.":
+    "Vous pouvez vous connecter, mais vous devez vérifier votre adresse e-mail pour accéder à votre espace. Un lien a été envoyé si cette adresse doit être confirmée.",
   "Illustrative image": "Image illustrative",
   "Service examples": "Exemples de services",
   "AI-generated illustrations, not photos of this vendor’s work.":
     "Illustrations générées par IA, et non des photos des réalisations de ce prestataire.",
   "Price currency": "Devise du prix",
   "Budget currency": "Devise du budget",
+  "Estimated wedding budget amount": "Montant du budget estimé du mariage",
   "Changing the currency does not convert the amount.":
     "Changer de devise ne convertit pas le montant.",
   "Budget totals by currency": "Totaux du budget par devise",
@@ -61,6 +89,81 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Visual theme": "Thème visuel",
   "Available after publishing": "Disponible après publication",
   "Website actions": "Actions du site",
+  "A clear path to sharing": "Un parcours clair pour partager",
+  "Your guest page, one step at a time": "Votre page invités, étape par étape",
+  ready: "prêts",
+  "Page content": "Contenu de la page",
+  "Names, date and your story": "Noms, date et votre histoire",
+  "Venue and directions": "Lieu et itinéraire",
+  "Help guests find the celebration": "Aidez les invités à trouver le lieu",
+  "Photos and style": "Photos et style",
+  "Choose a cover and page theme": "Choisissez une couverture et un thème",
+  "Review and share": "Vérifier et partager",
+  "Preview privately or publish for guests": "Prévisualisez en privé ou publiez pour les invités",
+  "Your page stays private until you choose Publish. Only guest-facing details belong here.":
+    "Votre page reste privée jusqu’à sa publication. N’ajoutez ici que les informations destinées aux invités.",
+  "Your page is public. Save changes to update it or unpublish it to hide it.":
+    "Votre page est publique. Enregistrez les modifications pour la mettre à jour ou dépubliez-la pour la masquer.",
+  "Unsaved edits": "Modifications non enregistrées",
+  "Saved for preview": "Enregistré pour l’aperçu",
+  "Saving…": "Enregistrement…",
+  "The link could not be copied. Select and copy the address instead.":
+    "Impossible de copier le lien. Sélectionnez et copiez l’adresse directement.",
+  "Current page preview": "Aperçu actuel de la page",
+  "Your cover photo will appear here": "Votre photo de couverture apparaîtra ici",
+  "Guest page": "Page des invités",
+  "A glimpse of your page": "Un aperçu de votre page",
+  "Your welcome message will appear here for guests.":
+    "Votre message de bienvenue apparaîtra ici pour les invités.",
+  "The card above reflects your current edits. Private preview opens the last saved draft; save first to include these changes.":
+    "La carte ci-dessus reflète vos modifications actuelles. L’aperçu privé ouvre le dernier brouillon enregistré ; enregistrez d’abord pour y inclure ces changements.",
+  "The card above and private preview reflect your saved draft. Only wedding managers can open the private preview.":
+    "La carte ci-dessus et l’aperçu privé reflètent votre brouillon enregistré. Seuls les gestionnaires du mariage peuvent ouvrir l’aperçu privé.",
+  "Guest check-in list": "Liste d’accueil des invités",
+  "Save checklist PDF": "Enregistrer la liste en PDF",
+  Billing: "Facturation",
+  "Get help with your wedding budget, tasks and planning questions.": "Obtenez de l’aide pour le budget, les tâches et les questions liées à votre mariage.",
+  "Open Billing to see the monthly price and subscribe to Couple AI.": "Ouvrez Facturation pour voir le prix mensuel et vous abonner à Couple AI.",
+  "Not active": "Inactif",
+  "Payment pending": "Paiement en attente",
+  "Status unavailable": "Statut indisponible",
+  "Checking subscription status...": "Vérification de l’abonnement…",
+  "PayFast checkout in USD is not available yet.": "Le paiement PayFast en dollars américains n’est pas encore disponible.",
+  "Plans and payments": "Offres et paiements",
+  "Vendor and Venue accounts receive a 30-day trial, followed by a monthly PayFast subscription.":
+    "Les comptes prestataire et lieu bénéficient d’un essai de 30 jours, puis d’un abonnement mensuel PayFast.",
+  "Your account includes a 30-day trial, followed by a monthly subscription.":
+    "Votre compte comprend un essai de 30 jours, suivi d’un abonnement mensuel.",
+  "Trial days remaining": "Jours d’essai restants",
+  "Monthly plan": "Offre mensuelle",
+  "Continue to PayFast sandbox": "Continuer vers le bac à sable PayFast",
+  "Preparing sandbox checkout…": "Préparation du paiement de test…",
+  "The Couple AI assistant plan ($5/month) will be available when the assistant launches. No charge is available now.":
+    "Lumi est l’assistant de planification des couples. L’abonnement à 5 $/mois et la facturation intégrée ne sont pas encore activés. Aucun montant ne vous sera facturé.",
+  "PayFast recurring debit": "Débit récurrent PayFast",
+  "per month": "par mois",
+  "PayFast bills subscriptions in ZAR. Your bank or PayFast may convert the card charge; the USD plan price is a reference, not a guaranteed USD debit.":
+    "PayFast facture les abonnements en ZAR. Votre banque ou PayFast peut convertir le débit de la carte ; le prix en USD est indicatif et ne garantit pas un débit en USD.",
+  "PayFast subscriptions use a ZAR recurring amount. The USD plan price is a reference; PayFast or the card issuer may convert it, so the final USD debit can vary.":
+    "Les abonnements PayFast utilisent un montant récurrent en ZAR. Le prix en USD est indicatif ; PayFast ou l’émetteur de la carte peut le convertir, le montant final en USD peut donc varier.",
+  "This account already has an active subscription.": "Ce compte possède déjà un abonnement actif.",
+  "A PayFast checkout is already in progress for this account.":
+    "Un paiement PayFast est déjà en cours pour ce compte.",
+  "Checkout must start from the Yes Planner site.":
+    "Le paiement doit être démarré depuis le site Yes Planner.",
+  "Verify your email before setting up a subscription.":
+    "Vérifiez votre adresse e-mail avant de configurer un abonnement.",
+  "Sandbox billing needs merchant credentials and a monthly price in the local environment.":
+    "La facturation de test nécessite les identifiants marchand et un tarif mensuel dans l’environnement local.",
+  "Sandbox checkout is disabled until the merchant details, site URL, and monthly ZAR recurring amount are configured.":
+    "Le paiement de test est désactivé tant que les identifiants marchand, l’adresse du site et le montant mensuel récurrent en ZAR ne sont pas configurés.",
+  "Could not start sandbox checkout.": "Impossible de démarrer le paiement de test.",
+  "Open PayFast sandbox": "Ouvrir le bac à sable PayFast",
+  "Preparing checklist…": "Préparation de la liste…",
+  Here: "Présent",
+  "Table / seat": "Table / place",
+  "Planning task checklist": "Liste de tâches",
+  Done: "Terminé",
   "Loading wedding website": "Chargement du site du mariage",
   "Create a beautiful private page, then publish it when your guests are ready.":
     "Créez une belle page privée, puis publiez-la lorsque vos invités seront prêts.",
@@ -129,6 +232,12 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Your wedding page is live.": "La page de votre mariage est en ligne.",
   "Your page is now private.": "Votre page est maintenant privée.",
   "Website draft saved.": "Brouillon du site enregistré.",
+  "Your published page has been updated.": "Votre page publiée a été mise à jour.",
+  "Save live updates": "Enregistrer les modifications en ligne",
+  "These edits are not live yet. Saving updates the published page immediately.":
+    "Ces modifications ne sont pas encore visibles. Leur enregistrement met immédiatement à jour la page publiée.",
+  Unpublished: "Non publié",
+  Archived: "Archivé",
   "Choose JPG, PNG or WebP images.": "Choisissez des images JPG, PNG ou WebP.",
   Platform: "Plateforme",
   "Roles and permissions": "Rôles et permissions",
@@ -422,8 +531,6 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Business name": "Nom de l'entreprise",
   "Enter the business name couples will see.":
     "Saisissez le nom de l’entreprise que les couples verront.",
-  "Couples will see this name in the marketplace.":
-    "Les couples verront ce nom sur la place de marché.",
   "Contact name": "Nom du contact",
   "Business description": "Description de l'entreprise",
   "Services offered": "Services proposés",
@@ -585,7 +692,6 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Amount (USD)": "Montant (USD)",
   "Ask Gogo about the family blessing and send Lerato the final English translation.":
     "Demander la bénédiction familiale à Gogo et envoyer la traduction à Lerato.",
-  "Authentication required.": "Connexion requise.",
   "Beautiful Day Events": "Beautiful Day Events",
   "Ceremony readings": "Lectures de cérémonie",
   "Committed amount (USD)": "Montant engagé (USD)",
@@ -930,4 +1036,117 @@ export const frenchSupplementalLiterals: Record<string, string> = {
     "Envoyez un lien d'invitation sécurisé et à usage unique, valable 7 jours.",
   "Loading…": "Chargement…",
   "Checking invitation…": "Vérification de l'invitation…",
+  "Your wedding companion": "Votre compagnon de mariage",
+  "AI assistant": "Assistant IA",
+  "Your wedding planning helper": "Votre aide à l’organisation du mariage",
+  "Hello": "Bonjour",
+  "I can help you think through your wedding plans. Ask me about details, guests, seating, menus or next steps.":
+    "Je peux vous aider à réfléchir à l’organisation de votre mariage. Posez-moi vos questions sur les détails, les invités, les places, le menu ou les prochaines étapes.",
+  "The AI assistant is unavailable for this account.": "L’assistant IA n’est pas disponible pour ce compte.",
+  "An active Couple AI plan is required to use the AI assistant.":
+    "Un abonnement IA Couple actif est nécessaire pour utiliser l’assistant IA.",
+  "An active subscription is required to use the AI assistant after the trial.":
+    "Un abonnement actif est nécessaire pour utiliser l’assistant IA après l’essai.",
+  "The AI assistant is not connected yet. No message will be sent until setup is complete.":
+    "L’assistant IA n’est pas encore connecté. Aucun message ne sera envoyé avant la fin de la configuration.",
+  "The AI assistant is included in your 30-day Vendor trial. An active Vendor subscription is needed to continue after the trial.":
+    "L’assistant IA est inclus dans votre essai de 30 jours pour prestataires. Un abonnement prestataire actif sera nécessaire après l’essai.",
+  "The AI assistant is included in your 30-day Venue trial. An active Venue subscription is needed to continue after the trial.":
+    "L’assistant IA est inclus dans votre essai de 30 jours pour lieux de réception. Un abonnement actif sera nécessaire après l’essai.",
+  "The AI assistant is an optional $5/month add-on for Couples. Couple subscription checkout is not available yet, and no charge will be made.":
+    "L’assistant IA est une option à 5 $/mois pour les couples. Le paiement n’est pas encore disponible et aucun montant ne sera prélevé.",
+  "Explore the AI assistant": "Découvrir l’assistant IA",
+  "Close chat": "Fermer la conversation",
+  "Close AI assistant chat": "Fermer l’assistant IA",
+  "Close AI assistant": "Fermer l’assistant IA",
+  "Open AI assistant chat": "Ouvrir l’assistant IA",
+  "Ask the AI assistant…": "Posez une question à l’assistant IA…",
+  "A thoughtful planning partner for the decisions, details and little questions along the way.":
+    "Un partenaire attentif pour vos décisions, vos détails et vos petites questions tout au long de l’organisation.",
+  "Chat with Lumi": "Discuter avec Lumi",
+  "A little more clarity, one question at a time.":
+    "Un peu plus de clarté, une question à la fois.",
+  "Lumi helps you think through wedding planning. You stay in charge of every decision.":
+    "Lumi vous aide à réfléchir à l’organisation du mariage. Vous gardez la maîtrise de chaque décision.",
+  "Lumi is part of the Couple AI plan.": "Lumi fait partie de l’offre IA pour les couples.",
+  "Lumi access is $5 per month with the Couple AI plan. Subscription checkout is not available yet, and no charge will be made.":
+    "L’accès à Lumi coûte 5 $ par mois avec l’offre IA pour les couples. Le paiement n’est pas encore disponible et aucun montant ne sera prélevé.",
+  "Lumi is included in your 30-day Vendor trial. An active Vendor subscription is needed to continue after the trial.":
+    "Lumi est inclus dans votre essai de 30 jours pour prestataires. Un abonnement prestataire actif sera nécessaire après l’essai.",
+  "Lumi is included in your 30-day Venue trial. An active Venue subscription is needed to continue after the trial.":
+    "Lumi est inclus dans votre essai de 30 jours pour lieux de réception. Un abonnement lieu actif sera nécessaire après l’essai.",
+  "Your Lumi trial has ended.": "Votre essai de Lumi est terminé.",
+  "Lumi is unavailable for this account.": "Lumi n’est pas disponible pour ce compte.",
+  "Please contact support for help with Lumi access.":
+    "Contactez l’assistance pour obtenir de l’aide concernant l’accès à Lumi.",
+  "The assistant is not connected yet. No message will be sent until setup is complete.":
+    "L’assistant n’est pas encore connecté. Aucun message ne sera envoyé avant la fin de la configuration.",
+  "Your account plan is active.": "L’offre de votre compte est active.",
+  "View plan details": "Voir les détails de l’offre",
+  "Lumi is being prepared.": "Lumi est en préparation.",
+  "The assistant is not connected yet. Your planning workspace is ready, and no message will be sent until setup is complete.":
+    "L’assistant n’est pas encore connecté. Votre espace de planification est prêt et aucun message ne sera envoyé avant la fin de la configuration.",
+  "Your chat stays in this browser and is not saved to your Yes Planner account. Don’t share passwords, payment details or sensitive personal information. Messages are sent to our AI provider to generate replies.":
+    "Votre conversation reste dans ce navigateur et n’est pas enregistrée dans votre compte Yes Planner. Ne partagez pas de mots de passe, de coordonnées de paiement ni d’informations personnelles sensibles. Vos messages sont transmis à notre fournisseur d’IA pour générer les réponses.",
+  "Your chat stays in this browser and is not saved to your Yes Planner account. Don’t share passwords, payment details or sensitive personal information. Messages are sent to our AI provider to generate replies; the provider’s privacy and retention terms apply.":
+    "Votre conversation reste dans ce navigateur et n’est pas enregistrée dans votre compte Yes Planner. Ne partagez pas de mots de passe, de coordonnées de paiement ni d’informations personnelles sensibles. Vos messages sont transmis à notre fournisseur d’IA pour générer les réponses ; les règles de confidentialité et de conservation de ce fournisseur s’appliquent.",
+  "Conversation with Lumi": "Conversation avec Lumi",
+  "Where would you like a hand?": "Pour quoi aimeriez-vous un coup de main ?",
+  "Choose a starting point or ask your own question.":
+    "Choisissez un sujet ou posez votre propre question.",
+  "Help me create a realistic month-by-month wedding plan.":
+    "Aidez-moi à créer un calendrier de mariage réaliste, mois par mois.",
+  "What should I prioritise this week?": "Quelles sont mes priorités cette semaine ?",
+  "Suggest thoughtful questions to ask a venue.":
+    "Proposez-moi des questions utiles à poser à un lieu de réception.",
+  "Help me compare two wedding options.": "Aidez-moi à comparer deux options pour mon mariage.",
+  "Lumi could not reply just now. Try again.":
+    "Lumi ne peut pas répondre pour le moment. Réessayez.",
+  You: "Vous",
+  "Lumi is thinking…": "Lumi réfléchit…",
+  "Ask Lumi a question": "Poser une question à Lumi",
+  "Ask about your plans, priorities or ideas…": "Parlez de vos projets, priorités ou idées…",
+  "Send message": "Envoyer le message",
+  Send: "Envoyer",
+  "Lumi can make mistakes. Check important details with the people involved.":
+    "Lumi peut se tromper. Vérifiez les informations importantes auprès des personnes concernées.",
+  "That message is too long. Please shorten it and try again.":
+    "Ce message est trop long. Raccourcissez-le et réessayez.",
+  "Please send a valid message.": "Veuillez envoyer un message valide.",
+  "One of those messages is invalid or too long.":
+    "L’un de ces messages est invalide ou trop long.",
+  "Please send a new question to continue.": "Posez une nouvelle question pour continuer.",
+  "Lumi could not form a reply. Please try again.":
+    "Lumi n’a pas pu formuler de réponse. Réessayez.",
+  "Lumi could not reply just now. Please try again shortly.":
+    "Lumi ne peut pas répondre pour le moment. Réessayez bientôt.",
+  "This request could not be verified.": "Impossible de vérifier cette demande.",
+  "Authentication required.": "Connexion requise.",
+  "Too many requests. Please try again later.": "Trop de demandes. Réessayez plus tard.",
+  "Lumi is not configured yet.": "Lumi n’est pas encore configuré.",
+  "An active Couple AI plan is required to use Lumi.":
+    "Un abonnement IA Couple actif est nécessaire pour utiliser Lumi.",
+  "Lumi is an optional $5/month add-on for Couples. Couple subscription checkout is not available yet, and no charge will be made.":
+    "Lumi est une option à 5 $/mois pour les couples. Le paiement n’est pas encore disponible et aucun montant ne sera prélevé.",
+  "An active subscription is required to use Lumi after the trial.":
+    "Un abonnement actif est nécessaire pour utiliser Lumi après l’essai.",
+  "Verify your email address before using Lumi.":
+    "Vérifiez votre adresse e-mail avant d’utiliser Lumi.",
+  "This account cannot use Lumi.": "Ce compte ne peut pas utiliser Lumi.",
+  "Check your email to finish creating your account":
+    "Consultez votre e-mail pour terminer la création du compte",
+  "We sent a verification link to": "Nous avons envoyé un lien de vérification à",
+  "Verify this address before signing in. The link returns you to your account setup.":
+    "Vérifiez cette adresse avant de vous connecter. Le lien vous ramènera à la configuration de votre compte.",
+  "Already verified?": "Déjà vérifié ?",
+  "Verify your email address before signing in. Enter your email below to request another verification link.":
+    "Vérifiez votre adresse e-mail avant de vous connecter. Saisissez votre adresse ci-dessous pour demander un nouveau lien.",
+  "Verify your email address before signing in. A verification link has been sent if the address needs confirmation.":
+    "Vérifiez votre adresse e-mail avant de vous connecter. Un lien a été envoyé si cette adresse doit être confirmée.",
+  "If this account needs verification, a new link has been sent.":
+    "Si ce compte doit être vérifié, un nouveau lien a été envoyé.",
+  "We could not send a verification link just now. Please try again.":
+    "Impossible d’envoyer un lien de vérification pour le moment. Réessayez.",
+  "Enter your email address first.": "Saisissez d’abord votre adresse e-mail.",
+  "Meet Lumi": "Découvrir Lumi",
 };

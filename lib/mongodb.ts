@@ -71,6 +71,18 @@ export async function ensureMongoIndexes() {
       .collection("user")
       .createIndex({ phoneNumber: 1 }, { name: "user_phone_number", unique: true, sparse: true }),
     mongoDb
+      .collection("billingPayments")
+      .createIndex({ paymentId: 1 }, { name: "billing_payment_id", unique: true }),
+    mongoDb
+      .collection("subscriptions")
+      .createIndex({ userId: 1 }, { name: "subscription_user", unique: true }),
+    mongoDb
+      .collection("billingEvents")
+      .createIndex(
+        { providerTransactionId: 1 },
+        { name: "billing_provider_transaction", unique: true },
+      ),
+    mongoDb
       .collection("weddingProfiles")
       .createIndex({ ownerUserId: 1 }, { name: "wedding_profile_owner", unique: true }),
     mongoDb
@@ -88,16 +100,14 @@ export async function ensureMongoIndexes() {
         { "metadata.ownerUserId": 1, "metadata.weddingKey": 1, uploadDate: -1 },
         { name: "wedding_media_owner_wedding" },
       ),
-    mongoDb
-      .collection("vendorProfiles")
-      .createIndex(
-        { adminSetupKey: 1 },
-        {
-          name: "vendor_admin_setup_key",
-          unique: true,
-          partialFilterExpression: { adminSetupKey: { $type: "string" } },
-        },
-      ),
+    mongoDb.collection("vendorProfiles").createIndex(
+      { adminSetupKey: 1 },
+      {
+        name: "vendor_admin_setup_key",
+        unique: true,
+        partialFilterExpression: { adminSetupKey: { $type: "string" } },
+      },
+    ),
     mongoDb.collection("vendorProfiles").createIndex(
       { ownerUserId: 1 },
       {

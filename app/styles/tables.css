@@ -1,20 +1,26 @@
-/* Shared wedding table layout. Individual tables only define their columns. */
+/* Shared wedding table frame. Consumers define at least five grid tracks. */
 .workspace-table-scroll {
+  --workspace-table-min-width: 790px;
+
   max-width: 100%;
   max-height: min(70vh, 42rem);
   overflow-x: auto;
   overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
   scrollbar-color: color-mix(in srgb, var(--wine) 42%, var(--line)) transparent;
   scrollbar-width: thin;
 }
 
 .workspace-table-head,
 .workspace-table-row {
-  min-width: 790px;
+  min-width: var(--workspace-table-min-width);
   display: grid;
   align-items: center;
   gap: 12px;
   padding-inline: 20px;
+  box-sizing: border-box;
 }
 
 .workspace-table-head {
@@ -34,6 +40,11 @@
   font-size: 12px;
 }
 
+.workspace-table-head > *,
+.workspace-table-row > * {
+  min-width: 0;
+}
+
 .workspace-table-actions {
   display: flex;
   justify-content: flex-end;
@@ -41,9 +52,3 @@
   min-width: 120px;
 }
 
-@media (max-width: 768px) {
-  .workspace-table-head,
-  .workspace-table-row {
-    min-width: 790px;
-  }
-}
