@@ -11,7 +11,6 @@ type BillingSummary = {
   eligible: boolean;
   configured?: boolean;
   payFastZarAmount?: string | null;
-  usdMonthlyPrice?: string | null;
   trialEndsAt?: string;
   trialDaysRemaining?: number;
   subscriptionStatus?: string;
@@ -165,22 +164,9 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
                 {text("Trial days remaining")}: {summary.trialDaysRemaining}
               </p>
             ) : null}
-            {summary?.eligible && summary.usdMonthlyPrice ? (
+            {summary?.eligible && !active && summary.payFastZarAmount ? (
               <p>
-                {text("Monthly plan")}: ${summary.usdMonthlyPrice} USD {text("per month")}.
-              </p>
-            ) : null}
-            {summary?.eligible && summary.payFastZarAmount ? (
-              <p>
-                {text("PayFast recurring debit")}: R{summary.payFastZarAmount} ZAR{" "}
-                {text("per month")}.
-              </p>
-            ) : null}
-            {summary?.eligible ? (
-              <p>
-                {text(
-                  "PayFast subscriptions use a ZAR recurring amount. The USD plan price is a reference; PayFast or the card issuer may convert it, so the final USD debit can vary.",
-                )}
+                {text("Monthly plan")}: <strong>R{summary.payFastZarAmount} {text("per month")}</strong>
               </p>
             ) : null}
             {summary?.subscriptionStatus === "active" ? (
