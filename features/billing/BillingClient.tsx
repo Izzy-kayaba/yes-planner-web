@@ -21,7 +21,6 @@ type BillingSummary = {
   nextBillingDate?: string | null;
   cancelAt?: string | null;
   paymentStatus?: string;
-
   canCancel?: boolean;
 };
 
@@ -122,139 +121,91 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
     }
   }
 
+  const isCouple = accountType === "Couple";
   const active = summary?.subscriptionStatus === "active";
-  const paidUntil = summary?.subscriptionStatus === "cancelled" && summary.cancelAt &&
-    Date.parse(summary.cancelAt) > Date.now() ? summary.cancelAt : null;
-  const statusLabel = active ? "Active" : pending ? "Payment pending" : paidUntil ? "Cancelled" :
-    summary ? "Not active" : error ? "Status unavailable" : "Checking subscription status...";
-  const flat = embedded && accountType === "Couple";
-  const Wrapper = flat ? "div" : "main";
+  const onTrial = !isCouple && summary?.subscriptionStatus === "trial";
+  const cancelled = summary?.subscriptionStatus === "cancelled";
+  const paidUntil = cancelled && summary.cancelAt && Date.parse(summary.cancelAt) > Date.now()
+    ? summary.cancelAt : null;
+  const statusLabel = active ? "Active" : pending ? "Payment pending" : onTrial ? "Trial" :
+    paidUntil ? "Cancelled" : summary ? "Not active" :
+    error ? "Status unavailable" : "Checking subscription status...";
+  const title = isCouple ? "Couple AI" : "Plans and payments";
+  const description = isCouple
+    ? "Get help with your wedding budget, tasks and planning questions."
+    : "Your business account includes a 30-day trial, followed by a monthly subscription.";
+  const monthlyAmount = active ? summary.subscriptionAmount : summary?.payFastZarAmount;
+  const currency = active && !isCouple && summary.subscriptionCurrency !== "ZAR" ? "$" : "R";
+  const canSubscribe = summary && (isCouple || summary.eligible) && !active && !paidUntil && !pending;
+  const Wrapper = embedded ? "div" : "main";
+  const Heading = embedded ? "h2" : "h1";
+
   return (
     <Wrapper className="dashboard-stack">
-      <div className={flat ? undefined : "panel"}>
-        {accountType === "Couple" ? (
-          <section aria-labelledby="couple-billing-heading" className="grid gap-5">
-            <header className="flex flex-wrap items-start justify-between gap-x-5 gap-y-3">
-              <div>
-                {!embedded ? <p className="eyebrow">{text("Billing")}</p> : null}
-                <h2 id="couple-billing-heading" className="flex items-center gap-2 text-2xl">
-                  <Sparkles aria-hidden="true" size={20} /> {text("Couple AI")}
-                </h2>
-                <p className="mt-2 text-sm text-yes-muted">
-                  {text("Get help with your wedding budget, tasks and planning questions.")}
-                </p>
-              </div>
-              <span role="status" className={active
-                ? "rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
-                : "rounded-full bg-yes-line/40 px-3 py-1 text-xs font-semibold text-yes-muted"}>
-                {text(statusLabel)}
-              </span>
-            </header>
-            <div className="grid gap-3 border-t border-yes-line pt-4 text-sm">
-              {active && summary.subscriptionAmount != null ? (
-                <p className="font-semibold">R{summary.subscriptionAmount} {text("per month")}</p>
-              ) : summary?.payFastZarAmount ? (
-                <p className="font-semibold">R{summary.payFastZarAmount} {text("per month")}</p>
-              ) : null}
-              {active && summary?.nextBillingDate ? (
-                <p>{text("Next billing date")}: {new Date(summary.nextBillingDate).toLocaleDateString(language)}</p>
-              ) : null}
-              {active && summary?.canCancel ? (
-                <button className="button button-secondary w-fit" disabled={cancelling} onClick={() => void cancelSubscription()} type="button">
-                  {text(cancelling ? "Cancelling." : "Cancel subscription")}
-                </button>
-              ) : null}
-              {paidUntil ? (
-                <p className="text-yes-muted">{text("Cancelled. Access remains available until")}: {new Date(paidUntil).toLocaleDateString(language)}.</p>
-              ) : null}
-              {pending ? (
-                <p className="text-yes-muted">{text("This page updates automatically.")}</p>
-              ) : null}
-              {summary && !active && !paidUntil && !pending ? (
-                <div className="grid gap-2">
-                  <button
-                    className="button button-primary w-fit"
-                    disabled={loading || !summary.configured}
-                    aria-describedby={summary.configured ? undefined : "couple-checkout-unavailable"}
-                    onClick={() => void beginCheckout()}
-                    type="button"
-                  >
-                    <CreditCard aria-hidden="true" size={16} />
-                    {text(loading ? "Preparing checkout." : "Subscribe with PayFast")}
-                  </button>
-                  {!summary.configured ? (
-                    <p id="couple-checkout-unavailable" className="text-yes-muted">
-                      {text("PayFast sandbox checkout is not configured yet.")}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-              {error ? <p role="alert">{error}</p> : null}
-            </div>
-          </section>
-        ) : (
-          <>
-            <p className="eyebrow">{text("Billing")}</p>
-            <h1>{text("Plans and payments")}</h1>
-            <p>
-              {text("Your business account includes a 30-day trial, followed by a monthly subscription.")}
-            </p>
-            <Link className="button button-secondary" href="/assistant">
-              {text("Explore the AI assistant")} →
-            </Link>
-            {summary?.eligible ? (
-              <p>
-                {text("Trial days remaining")}: {summary.trialDaysRemaining}
-              </p>
-            ) : null}
-            {summary?.eligible && !active && summary.payFastZarAmount ? (
-              <p>
-                {text("Monthly plan")}: <strong>R{summary.payFastZarAmount} {text("per month")}</strong>
-              </p>
-            ) : null}
-            {summary?.subscriptionStatus === "active" ? (
-              <div className="billing-plan-summary">
-                <h2>{text(summary.planName ?? "Monthly plan")}</h2>
-                <p>{text("Status")}: {text("Active")}</p>
-                <p>{text("Monthly payment")}: {summary.subscriptionCurrency === "ZAR" ? "R" : "$"}{summary.subscriptionAmount} / {text("month")}</p>
-                {summary.nextBillingDate ? <p>{text("Next billing date")}: {new Date(summary.nextBillingDate).toLocaleDateString()}</p> : null}
-                <p>{text("Payment status")}: {text(summary.paymentStatus ?? "Active")}</p>
-                {summary.canCancel ? <button className="button button-secondary" disabled={cancelling} onClick={() => void cancelSubscription()} type="button">{text(cancelling ? "Cancelling…" : "Cancel subscription")}</button> : null}
-              </div>
-            ) : null}
-            {summary?.subscriptionStatus === "cancelled" ? <p role="status">{text("Cancelled. Access remains available until")}: {summary.cancelAt ? new Date(summary.cancelAt).toLocaleDateString() : text("the end of your current billing period")}.</p> : null}
-            {summary?.subscriptionStatus === "checkout_pending" ? (
-              <p>{text("A PayFast checkout is already in progress for this account.")}</p>
-            ) : null}
-            {summary?.eligible ? (
+      <section aria-labelledby="billing-plan-heading" className={embedded ? "grid gap-5" : "panel grid gap-5"}>
+        <header className="flex flex-wrap items-start justify-between gap-x-5 gap-y-3">
+          <div>
+            {!embedded ? <p className="eyebrow">{text("Billing")}</p> : null}
+            <Heading id="billing-plan-heading" className="flex items-center gap-2 text-2xl">
+              {isCouple ? <Sparkles aria-hidden="true" size={20} /> : <CreditCard aria-hidden="true" size={20} />}
+              {text(title)}
+            </Heading>
+            <p className="mt-2 text-sm text-yes-muted">{text(description)}</p>
+          </div>
+          <span role="status" className={active
+            ? "rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
+            : "rounded-full bg-yes-line/40 px-3 py-1 text-xs font-semibold text-yes-muted"}>
+            {text(statusLabel)}
+          </span>
+        </header>
+        <div className="grid gap-3 border-t border-yes-line pt-4 text-sm">
+          {monthlyAmount != null ? (
+            <p className="font-semibold">{currency}{monthlyAmount} {text("per month")}</p>
+          ) : null}
+          {!isCouple && !active && (summary?.trialDaysRemaining ?? 0) > 0 ? (
+            <p className="text-yes-muted">{text("Trial days remaining")}: {summary?.trialDaysRemaining}</p>
+          ) : null}
+          {active && summary.nextBillingDate ? (
+            <p>{text("Next billing date")}: {new Date(summary.nextBillingDate).toLocaleDateString(language)}</p>
+          ) : null}
+          {active && summary.canCancel ? (
+            <button className="button button-secondary w-fit" disabled={cancelling} onClick={() => void cancelSubscription()} type="button">
+              {text(cancelling ? "Cancelling." : "Cancel subscription")}
+            </button>
+          ) : null}
+          {paidUntil ? (
+            <p className="text-yes-muted">{text("Cancelled. Access remains available until")}: {new Date(paidUntil).toLocaleDateString(language)}.</p>
+          ) : null}
+          {isCouple && pending ? (
+            <p className="text-yes-muted">{text("This page updates automatically.")}</p>
+          ) : null}
+          {canSubscribe ? (
+            <div className="grid gap-2">
               <button
-                className="button button-primary"
-                disabled={
-                  loading ||
-                  !summary.configured ||
-                  summary.subscriptionStatus === "active" ||
-                  summary.subscriptionStatus === "checkout_pending"
-                }
+                className="button button-primary w-fit"
+                disabled={loading || !summary.configured}
+                aria-describedby={summary.configured ? undefined : "billing-checkout-unavailable"}
                 onClick={() => void beginCheckout()}
                 type="button"
               >
-                <CreditCard size={16} />{" "}
-                {loading
-                  ? text("Preparing sandbox checkout…")
-                  : text("Continue to PayFast sandbox")}
+                <CreditCard aria-hidden="true" size={16} />
+                {text(loading ? "Preparing checkout." : isCouple ? "Subscribe with PayFast" : "Continue to PayFast sandbox")}
               </button>
-            ) : null}
-            {summary?.eligible && !summary.configured ? (
-              <p>
-                {text(
-                  "Sandbox checkout is disabled until the merchant details, site URL, and monthly ZAR recurring amount are configured.",
-                )}
-              </p>
-            ) : null}
-            {error ? <p role="alert">{error}</p> : null}
-          </>
-        )}
-      </div>
+              {!summary.configured ? (
+                <p id="billing-checkout-unavailable" className="text-yes-muted">
+                  {text("PayFast sandbox checkout is not configured yet.")}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {!isCouple ? (
+            <Link className="w-fit font-medium underline underline-offset-4" href="/assistant">
+              {text("Explore the AI assistant")} →
+            </Link>
+          ) : null}
+          {error ? <p role="alert">{error}</p> : null}
+        </div>
+      </section>
       {checkout ? (
         <form ref={formRef} id="payfast-sandbox-form" action={checkout.action} method="post">
           {Object.entries(checkout.fields).map(([name, value]) => (
