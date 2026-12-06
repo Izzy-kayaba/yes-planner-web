@@ -147,10 +147,7 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "PayFast subscriptions use a ZAR recurring amount. The USD plan price is a reference; PayFast or the card issuer may convert it, so the final USD debit can vary.":
     "Les abonnements PayFast utilisent un montant récurrent en ZAR. Le prix en USD est indicatif ; PayFast ou l’émetteur de la carte peut le convertir, le montant final en USD peut donc varier.",
   "This account already has an active subscription.": "Ce compte possède déjà un abonnement actif.",
-  "If PayFast did not open, check the payment status before trying again.":
-    "Si PayFast ne s’est pas ouvert, vérifiez le statut du paiement avant de réessayer.",
-  "Try again after": "Réessayez après",
-  "Check payment status": "Vérifier le statut du paiement",
+  "This page updates automatically.": "Cette page se met à jour automatiquement.",
   "Could not check payment status.": "Impossible de vérifier le statut du paiement.",
   "A PayFast checkout is already in progress for this account.":
     "Un paiement PayFast est déjà en cours pour ce compte.",

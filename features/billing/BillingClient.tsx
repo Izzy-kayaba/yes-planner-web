@@ -21,7 +21,7 @@ type BillingSummary = {
   nextBillingDate?: string | null;
   cancelAt?: string | null;
   paymentStatus?: string;
-  checkoutExpiresAt?: string | null;
+
   canCancel?: boolean;
 };
 
@@ -37,7 +37,7 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
-  const [checkingStatus, setCheckingStatus] = useState(false);
+
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -50,19 +50,36 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
     if (checkout) formRef.current?.requestSubmit();
   }, [checkout]);
 
-  async function checkStatus() {
-    setCheckingStatus(true);
-    setError("");
-    try {
-      const result = await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" });
-      setSummary(result);
-      if (result.subscriptionStatus !== "checkout_pending") setCheckout(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : text("Could not check payment status."));
-    } finally {
-      setCheckingStatus(false);
+  const pending = summary?.subscriptionStatus === "checkout_pending";
+  useEffect(() => {
+    if (accountType !== "Couple" || !pending) return;
+    const controller = new AbortController();
+    let checking = false;
+    async function refreshPendingPayment() {
+      if (checking || document.visibilityState !== "visible") return;
+      checking = true;
+      try {
+        const result = await apiRequest<BillingSummary>("/api/v1/billing/checkout", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        setSummary(result);
+        if (result.subscriptionStatus !== "checkout_pending") setCheckout(null);
+      } catch {
+        // A failed status check must not create a replacement checkout.
+      } finally {
+        checking = false;
+      }
     }
-  }
+    const timer = window.setInterval(() => void refreshPendingPayment(), 5_000);
+    document.addEventListener("visibilitychange", refreshPendingPayment);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshPendingPayment);
+    };
+  }, [accountType, pending]);
 
   async function beginCheckout() {
     setLoading(true);
@@ -78,7 +95,11 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
       }
     } catch (e) {
       if (accountType === "Couple" && e instanceof ApiError && e.status === 409) {
-        await checkStatus();
+        try {
+          setSummary(await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" }));
+        } catch {
+          setError(text("Could not check payment status."));
+        }
       } else {
         setError(e instanceof Error ? e.message : text("Could not start sandbox checkout."));
       }
@@ -102,7 +123,6 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
   }
 
   const active = summary?.subscriptionStatus === "active";
-  const pending = summary?.subscriptionStatus === "checkout_pending";
   const paidUntil = summary?.subscriptionStatus === "cancelled" && summary.cancelAt &&
     Date.parse(summary.cancelAt) > Date.now() ? summary.cancelAt : null;
   const statusLabel = active ? "Active" : pending ? "Payment pending" : paidUntil ? "Cancelled" :
@@ -148,17 +168,7 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
                 <p className="text-yes-muted">{text("Cancelled. Access remains available until")}: {new Date(paidUntil).toLocaleDateString(language)}.</p>
               ) : null}
               {pending ? (
-                <div className="grid gap-2">
-                  <p className="text-yes-muted">
-                    {text("If PayFast did not open, check the payment status before trying again.")}
-                    {summary.checkoutExpiresAt
-                      ? ` ${text("Try again after")}: ${new Date(summary.checkoutExpiresAt).toLocaleTimeString(language, { hour: "numeric", minute: "2-digit" })}.`
-                      : ""}
-                  </p>
-                  <button className="button button-secondary w-fit" disabled={checkingStatus} onClick={() => void checkStatus()} type="button">
-                    {text(checkingStatus ? "Checking subscription status..." : "Check payment status")}
-                  </button>
-                </div>
+                <p className="text-yes-muted">{text("This page updates automatically.")}</p>
               ) : null}
               {summary && !active && !paidUntil && !pending ? (
                 <div className="grid gap-2">
