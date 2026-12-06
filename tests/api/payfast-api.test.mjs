@@ -40,3 +40,32 @@ test("PayFast recurring API signature covers the sorted request headers and pass
   assert.deepEqual(Object.keys(headers).sort(), ["merchant-id", "signature", "timestamp", "version"]);
   assert.equal(JSON.stringify(headers).includes(passphrase), false);
 });
+
+test("only Vercel staging permits the exact PayFast Sandbox form destination", async () => {
+  const { default: config } = await import("../../next.config.ts");
+  const savedEnv = process.env.VERCEL_ENV;
+  const savedRef = process.env.VERCEL_GIT_COMMIT_REF;
+  try {
+    for (const [env, ref, allowed] of [
+      ["preview", "staging", true],
+      ["preview", "feature/checkout", false],
+      ["production", "main", false],
+      ["production", "staging", false],
+    ]) {
+      process.env.VERCEL_ENV = env;
+      process.env.VERCEL_GIT_COMMIT_REF = ref;
+      const rules = await config.headers();
+      const policy = rules.find((rule) => rule.source === "/:path*").headers
+        .find((header) => header.key === "Content-Security-Policy").value;
+      assert.equal(
+        policy.split(";").map((part) => part.trim()).find((part) => part.startsWith("form-action ")),
+        allowed ? "form-action 'self' https://sandbox.payfast.co.za" : "form-action 'self'",
+      );
+    }
+  } finally {
+    if (savedEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = savedEnv;
+    if (savedRef === undefined) delete process.env.VERCEL_GIT_COMMIT_REF;
+    else process.env.VERCEL_GIT_COMMIT_REF = savedRef;
+  }
+});

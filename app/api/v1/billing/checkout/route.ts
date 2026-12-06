@@ -58,6 +58,7 @@ export async function GET(request: Request) {
       coupleAiAvailable: activeCouplePlan || Boolean(cancelled && couplePlan?.cancelAt instanceof Date && couplePlan.cancelAt > new Date()),
       payFastZarAmount: monthlyPlanFor("Couple")?.zarAmount ?? null,
       subscriptionAmount: couplePlan?.amount ?? null,
+      checkoutExpiresAt: pending ? couplePlan.checkoutExpiresAt.toISOString() : null,
       subscriptionStatus: activeCouplePlan ? "active" : pending ? "checkout_pending" : cancelled ? "cancelled" : "not_subscribed",
       cancelAt: couplePlan?.cancelAt instanceof Date ? couplePlan.cancelAt.toISOString() : null,
       canCancel: activeCouplePlan && couplePlan?.provider === "payfast-sandbox" && Boolean(couplePlan.providerSubscriptionId),
