@@ -1,7 +1,7 @@
 "use client";
 // Purpose: implements features/messages/MessagesWorkspace.tsx for the Yes Planner web application.
 
-import { ImageIcon, Search, Send } from "lucide-react";
+import { LoaderCircle, MessageCircle, Search, Send } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -154,11 +154,18 @@ export function MessagesWorkspace() {
     }
   }
 
-  if (loading) return <div className="panel messages-loading">{text("Loading messages…")}</div>;
+  if (loading) {
+    return (
+      <div className="panel messages-loading" role="status">
+        <LoaderCircle aria-hidden="true" className="text-yes-burgundy motion-safe:animate-spin" size={24} />
+        <span className="sr-only">{text("Loading messages.")}</span>
+      </div>
+    );
+  }
   if (!conversations.length) {
     return (
-      <div className="panel messages-empty">
-        <ImageIcon size={28} />
+      <div className="panel empty-state messages-empty">
+        <span aria-hidden="true"><MessageCircle size={22} strokeWidth={1.75} /></span>
         <h2>{text("No conversations yet")}</h2>
         <p>{text("An accepted vendor request will open a private conversation here.")}</p>
       </div>

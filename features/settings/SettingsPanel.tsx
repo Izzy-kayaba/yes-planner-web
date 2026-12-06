@@ -510,21 +510,18 @@ export function SettingsPanel({ accountType }: { accountType: AccountType | null
             </div>
           )}
           {active === "connections" && (
-            <div className="grid gap-4">
-              {!profile.linkedProviders.includes("google") && (
-                <PreferenceNotice
-                  icon={Cloud}
-                  label="Google connections"
-                  description="Connect Google during sign-in to use Google Calendar and Google Drive connections."
-                />
+            <PreferenceList
+              className="self-start"
+              items={connectionPreferences.filter(
+                (item) => profile.linkedProviders.includes("google") || item.id === "whatsapp",
               )}
-              <PreferenceList
-                items={connectionPreferences.filter(
-                  (item) => profile.linkedProviders.includes("google") || item.id === "whatsapp",
-                )}
-                storageKey="whatsapp-connection"
-              />
-            </div>
+              notice={profile.linkedProviders.includes("google") ? undefined : {
+                icon: Cloud,
+                label: "Google connections",
+                description: "Connect Google during sign-in to use Google Calendar and Google Drive connections.",
+              }}
+              storageKey="whatsapp-connection"
+            />
           )}
           {active === "billing" &&
             (accountType === "Couple" || accountType === "Vendor" || accountType === "Venue") && (
@@ -548,7 +545,7 @@ function PreferenceNotice({
   const { text } = useLanguage();
 
   return (
-    <div className="settings-checkbox-row" aria-disabled="true">
+    <div className="settings-checkbox-row settings-checkbox-row-static">
       <span className="settings-row-copy">
         <span className="settings-row-icon" aria-hidden="true">
           <Icon size={17} strokeWidth={1.8} />
@@ -562,7 +559,17 @@ function PreferenceNotice({
   );
 }
 
-function PreferenceList({ items, storageKey }: { items: Preference[]; storageKey: string }) {
+function PreferenceList({
+  className,
+  items,
+  notice,
+  storageKey,
+}: {
+  className?: string;
+  items: Preference[];
+  notice?: Omit<Preference, "id">;
+  storageKey: string;
+}) {
   // Store browser-only toggles separately by group so security and connection preferences cannot overwrite each other.
   const { text } = useLanguage();
   const key = `yes-planner-settings-${storageKey}`;
@@ -588,7 +595,8 @@ function PreferenceList({ items, storageKey }: { items: Preference[]; storageKey
   }
 
   return (
-    <div className="settings-preference-list">
+    <div className={cn("settings-preference-list", className)}>
+      {notice && <PreferenceNotice {...notice} />}
       {items.map((item) => (
         <label className="settings-checkbox-row" key={item.id}>
           <span className="settings-row-copy">

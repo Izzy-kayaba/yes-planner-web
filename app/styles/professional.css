@@ -1048,7 +1048,10 @@
     border-color 0.2s,
     background 0.2s;
 }
-.settings-form .settings-checkbox-row:hover {
+.settings-form .settings-checkbox-row-static {
+  cursor: default;
+}
+.settings-form .settings-checkbox-row:not(.settings-checkbox-row-static):hover {
   border-color: color-mix(in srgb, var(--wine) 30%, var(--line));
   background: color-mix(in srgb, var(--blush) 14%, var(--surface));
 }
