@@ -16,6 +16,8 @@ import { FieldLabel } from "@/components/forms/FieldLabel";
 import { BackButton } from "@/components/navigation/BackButton";
 import type { IllustrativeServiceImage } from "@/lib/vendors/illustrative-covers";
 import { formatVendorPriceRange } from "@/lib/vendors/pricing";
+import { MarketplaceCountryFlag } from "@/features/marketplace/MarketplaceCountryFlag";
+import { VendorProfileGallery } from "@/features/marketplace/VendorProfileGallery";
 
 export function VendorPublicProfile({
   vendor,
@@ -35,6 +37,7 @@ export function VendorPublicProfile({
     bio: string;
     services: string[];
     serviceArea: string;
+    countryCode: string;
     priceCurrency?: SupportedCurrency;
     startingPriceMinor: number;
     startingPriceMinMinor: number;
@@ -56,7 +59,7 @@ export function VendorPublicProfile({
   illustrativeGallery?: IllustrativeServiceImage[];
 }) {
   const router = useRouter();
-  const { text } = useLanguage();
+  const { text, language } = useLanguage();
   const { displayStoredMoney } = useCurrency();
   const [service, setService] = useState(vendor.services[0] ?? "");
   const [message, setMessage] = useState("");
@@ -116,14 +119,12 @@ export function VendorPublicProfile({
           ) : (
             <span>{vendor.businessName.slice(0, 1)}</span>
           )}
-          {!vendor.profileImage && illustrativeCover && (
-            <span className="vendor-illustrative-label">{text("Illustrative image")}</span>
-          )}
         </div>
         <div className="vendor-profile-copy">
           <p className="eyebrow">{vendor.services.map(text).join(" · ")}</p>
-          <h1 className="flex items-center gap-4">
-            {vendor.businessName}{" "}
+          <h1 className="flex flex-wrap items-center gap-2 sm:gap-4">
+            {vendor.businessName}
+            <MarketplaceCountryFlag countryCode={vendor.countryCode} locale={language} inline />
             {claimed && (
               <BadgeCheck
                 aria-label={text("Verified business")}
@@ -218,49 +219,12 @@ export function VendorPublicProfile({
           </Button>
         </section>
       )}
-      <section className="panel vendor-portfolio-panel">
-        <p className="eyebrow">{text("Portfolio")}</p>
-        <h2>{text("Selected work")}</h2>
-        {vendor.portfolioImages.length ? (
-          <div className="vendor-public-gallery">
-            {vendor.portfolioImages.map((image, index) => (
-              <div key={`${image.slice(-20)}-${index}`}>
-                <Image
-                  alt={`${vendor.businessName} work ${index + 1}`}
-                  className="vendor-work-image"
-                  fill
-                  sizes="(max-width: 640px) 100vw, 33vw"
-                  src={image}
-                  loading={index === 0 ? "eager" : "lazy"}
-                  unoptimized
-                />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-yes-muted">
-            {text("This vendor has not added portfolio images yet.")}
-          </p>
-        )}
-      </section>
-      {illustrativeGallery.length > 0 && (
-        <section aria-labelledby="vendor-service-gallery" className="panel vendor-portfolio-panel">
-          <h2 id="vendor-service-gallery">{text("Service examples")}</h2>
-          <p className="text-yes-muted">
-            {text("AI-generated illustrations, not photos of this vendor’s work.")}
-          </p>
-          <div className="vendor-public-gallery vendor-service-example-gallery">
-            {illustrativeGallery.map(({ service: exampleService, src }) => (
-              <figure key={src}>
-                <div>
-                  <Image alt="" fill sizes="(max-width: 640px) 50vw, 33vw" src={src} unoptimized />
-                </div>
-                <figcaption>{text(exampleService)}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
+      <VendorProfileGallery
+        businessName={vendor.businessName}
+        illustrativeGallery={illustrativeGallery}
+        portfolioImages={vendor.portfolioImages}
+        text={text}
+      />
       {canRequest && (
         <form
           className="panel onboarding-form vendor-request-form grid gap-4"

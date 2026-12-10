@@ -354,31 +354,6 @@ export function SettingsPanel({ accountType }: { accountType: AccountType | null
                   required
                 />
               </label>
-              {/* Sign-in status is shown in Security. */}
-              {/*
-                <h3>{text("Sign-in providers")}</h3>
-                <p className="text-sm text-yes-muted">
-                  {text("Social providers")}:{" "}
-                  {profile.linkedProviders.length
-                    ? profile.linkedProviders
-                        .map((provider) => (provider === "google" ? "Google" : provider))
-                        .join(", ")
-                    : text("None connected")}
-                </p>
-                <p className="text-sm text-yes-muted">
-                  {text(profile.emailVerified ? "Email verified" : "Email not verified")}
-                </p>
-                {!profile.emailVerified &&
-                  (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") !== "demo" && (
-                    <button
-                      className="button button-secondary w-fit"
-                      onClick={() => void sendVerificationEmail()}
-                      type="button"
-                    >
-                      {text("Send verification email")}
-                    </button>
-                  )}
-              </section> */}
               <div className="settings-actions">
                 {session?.user.role === "Couple" && (
                   <Link className="button button-secondary" href="/onboarding">
@@ -405,7 +380,7 @@ export function SettingsPanel({ accountType }: { accountType: AccountType | null
                   <FieldLabel required>{text("Display currency")}</FieldLabel>
                   <div
                     aria-disabled="true"
-                    className="settings-readonly-select"
+                    className="settings-readonly-select settings-currency-select"
                     id="settings-currency"
                     role="status"
                   >
@@ -441,23 +416,41 @@ export function SettingsPanel({ accountType }: { accountType: AccountType | null
           {active === "security" && (
             <div className="grid gap-6">
               <section className="grid gap-4">
-                <div>
+                <div className="security-methods-header">
                   <h3>{text("Sign-in methods")}</h3>
-                  <p className="mt-2 text-sm text-yes-muted">
-                    {text("Use your connected provider or password to sign in.")}
-                  </p>
+                  <span
+                    className={cn(
+                      "security-email-badge",
+                      profile.emailVerified ? "is-verified" : "is-unverified",
+                    )}
+                  >
+                    {profile.emailVerified && <Check aria-hidden="true" size={14} />}
+                    {text(profile.emailVerified ? "Email verified" : "Email not verified")}
+                  </span>
                 </div>
-                <p className="text-sm text-yes-muted">
-                  {text("Social providers")}:{" "}
-                  {profile.linkedProviders.length
-                    ? profile.linkedProviders
-                        .map((provider) => (provider === "google" ? "Google" : provider))
-                        .join(", ")
-                    : text("None connected")}
-                </p>
-                <p className="text-sm text-yes-muted">
-                  {text(profile.emailVerified ? "Email verified" : "Email not verified")}
-                </p>
+                <div className="security-provider-section">
+                  <p className="text-sm text-yes-muted">{text("Connected accounts")}</p>
+                  {profile.linkedProviders.length ? (
+                    <div className="security-provider-list">
+                      {profile.linkedProviders.map((provider) => (
+                        <span className="security-provider-chip" key={provider}>
+                          <SignInProviderIcon provider={provider.toLowerCase()} />
+                          {text(
+                            provider === "google"
+                              ? "Google"
+                              : provider === "facebook"
+                                ? "Facebook"
+                                : provider,
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="security-provider-empty">
+                      {text("No social accounts connected")}
+                    </p>
+                  )}
+                </div>
                 {!profile.emailVerified &&
                   (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") !== "demo" && (
                     <button
@@ -515,11 +508,16 @@ export function SettingsPanel({ accountType }: { accountType: AccountType | null
               items={connectionPreferences.filter(
                 (item) => profile.linkedProviders.includes("google") || item.id === "whatsapp",
               )}
-              notice={profile.linkedProviders.includes("google") ? undefined : {
-                icon: Cloud,
-                label: "Google connections",
-                description: "Connect Google during sign-in to use Google Calendar and Google Drive connections.",
-              }}
+              notice={
+                profile.linkedProviders.includes("google")
+                  ? undefined
+                  : {
+                      icon: Cloud,
+                      label: "Google connections",
+                      description:
+                        "Connect Google during sign-in to use Google Calendar and Google Drive connections.",
+                    }
+              }
               storageKey="whatsapp-connection"
             />
           )}
@@ -620,4 +618,37 @@ function PreferenceList({
       ))}
     </div>
   );
+}
+
+function SignInProviderIcon({ provider }: { provider: string }) {
+  if (provider === "google") {
+    return (
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48">
+        <path
+          fill="#4285F4"
+          d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.8Z"
+        />
+        <path
+          fill="#34A853"
+          d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20 20 0 0 0 24 44Z"
+        />
+        <path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18Z" />
+        <path
+          fill="#EA4335"
+          d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8A19.5 19.5 0 0 0 24 4 20 20 0 0 0 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4Z"
+        />
+      </svg>
+    );
+  }
+  if (provider === "facebook") {
+    return (
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+        <path
+          fill="#1877F2"
+          d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.3c0-3 1.8-4.7 4.5-4.7 1.3 0 2.6.2 2.6.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12H17l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12Z"
+        />
+      </svg>
+    );
+  }
+  return <Cloud aria-hidden="true" size={18} />;
 }

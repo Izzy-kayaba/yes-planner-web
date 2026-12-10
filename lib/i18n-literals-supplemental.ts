@@ -122,28 +122,44 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Guest check-in list": "Liste d’accueil des invités",
   "Save checklist PDF": "Enregistrer la liste en PDF",
   Billing: "Facturation",
-  "Get help with your wedding budget, tasks and planning questions.": "Obtenez de l’aide pour le budget, les tâches et les questions liées à votre mariage.",
-  "Open Billing to see the monthly price and subscribe to Couple AI.": "Ouvrez Facturation pour voir le prix mensuel et vous abonner à Couple AI.",
-  "Couple AI is an optional R69 per month add-on. Open Billing to subscribe.": "Couple AI est une option facultative à 69 R par mois. Ouvrez Facturation pour vous abonner.",
-  "Couple AI is an optional $5 per month display price. PayFast bills R69 per month in ZAR and may offer a converted amount at checkout. Open Billing to subscribe.": "Couple AI affiche un prix indicatif de 5 $ par mois. PayFast facture 69 R par mois en ZAR et peut proposer un montant converti au paiement. Ouvrez Facturation pour vous abonner.",
-  "The AI assistant is an optional Couple add-on at R69 per month. Unlock it for planning help tailored to your wedding.": "L’assistant IA est une option facultative pour les couples, à 69 R par mois. Activez-le pour obtenir de l’aide adaptée à votre mariage.",
-  "The AI assistant is an optional Couple add-on with a $5 per month display price. PayFast bills R69 per month in ZAR and may offer a converted amount at checkout. Unlock it for planning help tailored to your wedding.": "L’assistant IA est une option facultative pour les couples, avec un prix indicatif de 5 $ par mois. PayFast facture 69 R par mois en ZAR et peut proposer un montant converti au paiement. Activez-le pour obtenir de l’aide adaptée à votre mariage.",
+  "Get help with your wedding budget, tasks and planning questions.":
+    "Obtenez de l’aide pour le budget, les tâches et les questions liées à votre mariage.",
+  "Open Billing to see the monthly price and subscribe to Couple AI.":
+    "Ouvrez Facturation pour voir le prix mensuel et vous abonner à Couple AI.",
+  "Couple AI is an optional R69 per month add-on. Open Billing to subscribe.":
+    "Couple AI est une option facultative à 69 R par mois. Ouvrez Facturation pour vous abonner.",
+  "Couple AI is an optional $5 per month display price. PayFast bills R69 per month in ZAR and may offer a converted amount at checkout. Open Billing to subscribe.":
+    "Couple AI affiche un prix indicatif de 5 $ par mois. PayFast facture 69 R par mois en ZAR et peut proposer un montant converti au paiement. Ouvrez Facturation pour vous abonner.",
+  "The AI assistant is an optional Couple add-on at R69 per month. Unlock it for planning help tailored to your wedding.":
+    "L’assistant IA est une option facultative pour les couples, à 69 R par mois. Activez-le pour obtenir de l’aide adaptée à votre mariage.",
+  "The AI assistant is an optional Couple add-on with a $5 per month display price. PayFast bills R69 per month in ZAR and may offer a converted amount at checkout. Unlock it for planning help tailored to your wedding.":
+    "L’assistant IA est une option facultative pour les couples, avec un prix indicatif de 5 $ par mois. PayFast facture 69 R par mois en ZAR et peut proposer un montant converti au paiement. Activez-le pour obtenir de l’aide adaptée à votre mariage.",
   "Not active": "Inactif",
   "Payment pending": "Paiement en attente",
   "Awaiting PayFast confirmation": "En attente de confirmation de PayFast",
-  "Payment is not confirmed yet. If you paid, check again shortly.": "Le paiement n’est pas encore confirmé. Si vous avez payé, vérifiez à nouveau dans quelques instants.",
-  "Your trial is active. PayFast has not confirmed the subscription setup yet.": "Votre période d’essai est active. PayFast n’a pas encore confirmé la mise en place de l’abonnement.",
-  "Still unresolved? Contact support before retrying to avoid a duplicate payment.": "Le problème persiste ? Contactez l’assistance avant de réessayer afin d’éviter un double paiement.",
+  "Payment is not confirmed yet. If you paid, check again shortly.":
+    "Le paiement n’est pas encore confirmé. Si vous avez payé, vérifiez à nouveau dans quelques instants.",
+  "Your trial is active. PayFast has not confirmed the subscription setup yet.":
+    "Votre période d’essai est active. PayFast n’a pas encore confirmé la mise en place de l’abonnement.",
+  "Still unresolved? Contact support before retrying to avoid a duplicate payment.":
+    "Le problème persiste ? Contactez l’assistance avant de réessayer afin d’éviter un double paiement.",
   "Checking payment status…": "Vérification du paiement…",
   "Check payment status": "Vérifier le statut du paiement",
   "Why choose Yes Planner": "Pourquoi choisir Yes Planner",
-  "Get discovered. Build lasting client relationships.": "Gagnez en visibilité. Créez des relations durables avec vos clients.",
-  "Be discovered by couples looking for your services": "Soyez visible auprès des couples qui recherchent vos services",
-  "Showcase your services, location, pricing and portfolio in one polished profile": "Présentez vos services, votre zone, vos tarifs et votre portfolio dans un profil soigné",
-  "Receive work requests directly from interested couples": "Recevez directement les demandes des couples intéressés",
-  "Move accepted requests into shared wedding workspaces": "Transformez les demandes acceptées en espaces de mariage partagés",
-  "Keep conversations moving with in-app messaging": "Poursuivez vos échanges grâce à la messagerie intégrée",
-  "Work smarter with Sapphire, included in your plan": "Travaillez plus efficacement avec Sapphire, inclus dans votre offre",
+  "Get discovered. Build lasting client relationships.":
+    "Gagnez en visibilité. Créez des relations durables avec vos clients.",
+  "Be discovered by couples looking for your services":
+    "Soyez visible auprès des couples qui recherchent vos services",
+  "Showcase your services, location, pricing and portfolio in one polished profile":
+    "Présentez vos services, votre zone, vos tarifs et votre portfolio dans un profil soigné",
+  "Receive work requests directly from interested couples":
+    "Recevez directement les demandes des couples intéressés",
+  "Move accepted requests into shared wedding workspaces":
+    "Transformez les demandes acceptées en espaces de mariage partagés",
+  "Keep conversations moving with in-app messaging":
+    "Poursuivez vos échanges grâce à la messagerie intégrée",
+  "Work smarter with Sapphire, included in your plan":
+    "Travaillez plus efficacement avec Sapphire, inclus dans votre offre",
   "Subscription required": "Abonnement requis",
   "Unlock Sapphire with Couple AI.": "Débloquez Sapphire avec Couple AI.",
   "Sapphire is available with an active plan.": "Sapphire est disponible avec un abonnement actif.",
@@ -179,7 +195,7 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "PayFast subscriptions use a ZAR recurring amount. The USD plan price is a reference; PayFast or the card issuer may convert it, so the final USD debit can vary.":
     "Les abonnements PayFast utilisent un montant récurrent en ZAR. Le prix en USD est indicatif ; PayFast ou l’émetteur de la carte peut le convertir, le montant final en USD peut donc varier.",
   "This account already has an active subscription.": "Ce compte possède déjà un abonnement actif.",
-  "Trial": "Essai",
+  Trial: "Essai",
   "This page updates automatically.": "Cette page se met à jour automatiquement.",
   "Could not check payment status.": "Impossible de vérifier le statut du paiement.",
   "A PayFast checkout is already in progress for this account.":
@@ -673,6 +689,19 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Request could not be updated.": "Demande non mise à jour.",
   "Security controls": "Contrôles de sécurité",
   "Selected work": "Réalisations",
+  "A look at these services": "Aperçu de ces services",
+  "Illustrative examples, not photos of this vendor’s work.":
+    "Exemples illustratifs, et non des photos des réalisations de ce prestataire.",
+  "portfolio image": "image du portfolio",
+  "service example": "exemple de service",
+  "Previous images": "Images précédentes",
+  "Next images": "Images suivantes",
+  "View image": "Voir l’image",
+  "Close image viewer": "Fermer l’image",
+  "Previous image": "Image précédente",
+  "Next image": "Image suivante",
+  "Portfolio image viewer": "Visionneuse du portfolio",
+  "Service example viewer": "Visionneuse des exemples de services",
   "Server protected": "Protégé par le serveur",
   "Set up the details clients and team members will use.": "Configurez les informations utiles.",
   "System administration": "Administration système",
@@ -844,6 +873,10 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Not set": "Non configuré",
   "Social providers": "Fournisseurs de connexion sociale",
   "None connected": "Aucun compte associé",
+  "Connected accounts": "Comptes connectés",
+  "No social accounts connected": "Aucun compte de réseau social connecté",
+  "Email verified": "E-mail vérifié",
+  "Email not verified": "E-mail non vérifié",
   "Send verification email": "Envoyer l’e-mail de vérification",
   "Send test email": "Envoyer un e-mail de test",
   "Sign-in methods": "Méthodes de connexion",
@@ -1074,10 +1107,11 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Your wedding companion": "Votre compagnon de mariage",
   "AI assistant": "Assistant IA",
   "Your wedding planning helper": "Votre aide à l’organisation du mariage",
-  "Hello": "Bonjour",
+  Hello: "Bonjour",
   "I can help you think through your wedding plans. Ask me about details, guests, seating, menus or next steps.":
     "Je peux vous aider à réfléchir à l’organisation de votre mariage. Posez-moi vos questions sur les détails, les invités, les places, le menu ou les prochaines étapes.",
-  "The AI assistant is unavailable for this account.": "L’assistant IA n’est pas disponible pour ce compte.",
+  "The AI assistant is unavailable for this account.":
+    "L’assistant IA n’est pas disponible pour ce compte.",
   "An active Couple AI plan is required to use the AI assistant.":
     "Un abonnement IA Couple actif est nécessaire pour utiliser l’assistant IA.",
   "An active subscription is required to use the AI assistant after the trial.":
@@ -1183,35 +1217,41 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "We could not send a verification link just now. Please try again.":
     "Impossible d’envoyer un lien de vérification pour le moment. Réessayez.",
   "Enter your email address first.": "Saisissez d’abord votre adresse e-mail.",
-  "Sapphire": "Sapphire",
+  Sapphire: "Sapphire",
   "Sapphire is unavailable for this account.": "Sapphire n’est pas disponible pour ce compte.",
   "Sapphire is being prepared.": "Sapphire est en préparation.",
   "Sapphire is part of the Couple AI plan.": "Sapphire fait partie de l’offre Couple AI.",
   "Your Sapphire trial has ended.": "Votre essai de Sapphire est terminé.",
-  "Please contact support for help with Sapphire access.": "Contactez l’assistance pour obtenir de l’aide concernant l’accès à Sapphire.",
-  "Sapphire is not connected yet. No message will be sent until setup is complete.": "Sapphire n’est pas encore connecté. Aucun message ne sera envoyé avant la fin de la configuration.",
-  "Sapphire helps you think through wedding planning. You stay in charge of every decision.": "Sapphire vous aide à réfléchir à l’organisation du mariage. Vous gardez la maîtrise de chaque décision.",
+  "Please contact support for help with Sapphire access.":
+    "Contactez l’assistance pour obtenir de l’aide concernant l’accès à Sapphire.",
+  "Sapphire is not connected yet. No message will be sent until setup is complete.":
+    "Sapphire n’est pas encore connecté. Aucun message ne sera envoyé avant la fin de la configuration.",
+  "Sapphire helps you think through wedding planning. You stay in charge of every decision.":
+    "Sapphire vous aide à réfléchir à l’organisation du mariage. Vous gardez la maîtrise de chaque décision.",
   "Sapphire chat": "Conversation avec Sapphire",
   "Sapphire is thinking…": "Sapphire réfléchit…",
   "Minimize Sapphire": "Réduire Sapphire",
   "Open minimized Sapphire chat": "Ouvrir la conversation Sapphire réduite",
   "Open Sapphire chat": "Ouvrir Sapphire",
-  "Sapphire could not reply just now. Try again.": "Sapphire ne peut pas répondre pour le moment. Réessayez.",
+  "Sapphire could not reply just now. Try again.":
+    "Sapphire ne peut pas répondre pour le moment. Réessayez.",
   "Ask Sapphire a question": "Poser une question à Sapphire",
   "Ask Sapphire…": "Posez une question à Sapphire…",
-  "Sapphire can make mistakes. Check important wedding details with the people involved.": "Sapphire peut se tromper. Vérifiez les informations importantes auprès des personnes concernées.",
+  "Sapphire can make mistakes. Check important wedding details with the people involved.":
+    "Sapphire peut se tromper. Vérifiez les informations importantes auprès des personnes concernées.",
   "Sapphire conversation": "Conversation avec Sapphire",
-  "The latest published USD/ZAR reference rate is unavailable. Retry the billing status check before starting checkout.": "Le dernier taux de référence USD/ZAR publié est indisponible. Actualisez l’état de facturation avant de commencer le paiement.",
-  "The latest rand price is unavailable. Retry the billing status check before starting checkout.": "Le dernier montant en rands est indisponible. Actualisez l’état de facturation avant de commencer le paiement.",
-  "The latest rand price is unavailable. Please retry shortly.": "Le dernier montant en rands est indisponible. Réessayez dans quelques instants.",
-  "At the latest published USD/ZAR reference rate, the estimated PayFast recurring amount is": "Selon le dernier taux de référence USD/ZAR publié, le montant récurrent estimé par PayFast est de",
-  "Your PayFast recurring mandate is": "Votre mandat récurrent PayFast est de",
-  "rate dated": "taux daté du",
-  "The rand amount is fixed for this subscription mandate. Eligible international cardholders may see an additional PayFast card-currency conversion at checkout.": "Le montant en rands reste fixe pour ce mandat d’abonnement. Les titulaires de cartes internationales éligibles peuvent voir une conversion supplémentaire dans leur devise sur PayFast.",
+  "The latest published USD/ZAR reference rate is unavailable. Retry the billing status check before starting checkout.":
+    "Le dernier taux de référence USD/ZAR publié est indisponible. Actualisez l’état de facturation avant de commencer le paiement.",
+  "The latest rand price is unavailable. Retry the billing status check before starting checkout.":
+    "Le dernier montant en rands est indisponible. Actualisez l’état de facturation avant de commencer le paiement.",
+  "The latest rand price is unavailable. Please retry shortly.":
+    "Le dernier montant en rands est indisponible. Réessayez dans quelques instants.",
+  "PayFast charges": "PayFast prélève",
   "Review rand amount": "Vérifier le montant en rands",
   "You are authorising a recurring charge of": "Vous autorisez un prélèvement récurrent de",
   "starting after your 30-day trial on": "à partir de la fin de votre essai de 30 jours, le",
   "Your plan price is": "Le prix de votre offre est",
-  "The displayed USD price is a reference. This rand amount is fixed for this subscription mandate, based on the USD/ZAR reference rate dated": "Le prix en USD est une référence. Ce montant en rands est fixe pour ce mandat d’abonnement et repose sur le taux USD/ZAR du",
+  "The displayed USD price is a reference. This rand amount is fixed for this subscription mandate, based on the USD/ZAR reference rate dated":
+    "Le prix en USD est une référence. Ce montant en rands est fixe pour ce mandat d’abonnement et repose sur le taux USD/ZAR du",
   "Meet Lumi": "Découvrir Lumi",
 };

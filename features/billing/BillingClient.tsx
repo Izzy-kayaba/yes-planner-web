@@ -34,7 +34,13 @@ type BillingSummary = {
 
 type BillingAccountType = "Couple" | "Vendor" | "Venue";
 
-export function BillingClient({ accountType, embedded = false }: { accountType: BillingAccountType; embedded?: boolean }) {
+export function BillingClient({
+  accountType,
+  embedded = false,
+}: {
+  accountType: BillingAccountType;
+  embedded?: boolean;
+}) {
   const { language, text } = useLanguage();
   const [summary, setSummary] = useState<BillingSummary | null>(null);
   const [checkout, setCheckout] = useState<{
@@ -60,7 +66,9 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
       .catch((e: Error) => setError(e.message));
   }, [accountType]);
 
-  const pending = Boolean(summary?.checkoutPending || summary?.subscriptionStatus === "checkout_pending");
+  const pending = Boolean(
+    summary?.checkoutPending || summary?.subscriptionStatus === "checkout_pending",
+  );
   const paymentGrace = summary?.subscriptionStatus === "payment_grace";
   const paymentNeedsAttention = paymentGrace || summary?.subscriptionStatus === "past_due";
   useEffect(() => {
@@ -77,7 +85,8 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
         });
         if (controller.signal.aborted) return;
         setSummary(result);
-        if (!result.checkoutPending && result.subscriptionStatus !== "checkout_pending") setCheckout(null);
+        if (!result.checkoutPending && result.subscriptionStatus !== "checkout_pending")
+          setCheckout(null);
       } catch {
         // A failed status check must not create a replacement checkout.
       } finally {
@@ -97,9 +106,12 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
     setCheckingPayment(true);
     setError("");
     try {
-      const result = await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" });
+      const result = await apiRequest<BillingSummary>("/api/v1/billing/checkout", {
+        cache: "no-store",
+      });
       setSummary(result);
-      if (!result.checkoutPending && result.subscriptionStatus !== "checkout_pending") setCheckout(null);
+      if (!result.checkoutPending && result.subscriptionStatus !== "checkout_pending")
+        setCheckout(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : text("Could not check payment status."));
     } finally {
@@ -122,21 +134,27 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
           firstBillingDate: string;
         };
         checkoutExpiresAt: string;
-      }>(
-        "/api/v1/billing/checkout",
-        { method: "POST" },
-      );
+      }>("/api/v1/billing/checkout", { method: "POST" });
       setCheckout(result);
-      setSummary((current) => current ? {
-        ...current,
-        subscriptionStatus: current.trialDaysRemaining && current.trialDaysRemaining > 0 ? "trial" : "checkout_pending",
-        checkoutPending: true,
-        checkoutExpiresAt: result.checkoutExpiresAt,
-      } : current);
+      setSummary((current) =>
+        current
+          ? {
+              ...current,
+              subscriptionStatus:
+                current.trialDaysRemaining && current.trialDaysRemaining > 0
+                  ? "trial"
+                  : "checkout_pending",
+              checkoutPending: true,
+              checkoutExpiresAt: result.checkoutExpiresAt,
+            }
+          : current,
+      );
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         try {
-          setSummary(await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" }));
+          setSummary(
+            await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" }),
+          );
         } catch {
           setError(text("Could not check payment status."));
         }
@@ -149,12 +167,31 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
   }
 
   async function cancelSubscription() {
-    if (!window.confirm(text("Cancel the recurring payment? Access remains available until the end of the current paid period."))) return;
+    if (
+      !window.confirm(
+        text(
+          "Cancel the recurring payment? Access remains available until the end of the current paid period.",
+        ),
+      )
+    )
+      return;
     setCancelling(true);
     setError("");
     try {
-      const result = await apiRequest<{ status: string; accessUntil: string }>("/api/v1/billing/subscription", { method: "POST" });
-      setSummary((current) => current ? { ...current, subscriptionStatus: result.status, cancelAt: result.accessUntil, canCancel: false } : current);
+      const result = await apiRequest<{ status: string; accessUntil: string }>(
+        "/api/v1/billing/subscription",
+        { method: "POST" },
+      );
+      setSummary((current) =>
+        current
+          ? {
+              ...current,
+              subscriptionStatus: result.status,
+              cancelAt: result.accessUntil,
+              canCancel: false,
+            }
+          : current,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : text("The subscription could not be cancelled."));
     } finally {
@@ -164,40 +201,82 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
 
   const isCouple = accountType === "Couple";
   const active = summary?.subscriptionStatus === "active";
-  const trialWindowOpen = Boolean(summary?.trialEndsAt && Date.parse(summary.trialEndsAt) > Date.now());
-  const onTrial = !isCouple && (summary?.subscriptionStatus === "trial" || (pending && trialWindowOpen));
+  const trialWindowOpen = Boolean(
+    summary?.trialEndsAt && Date.parse(summary.trialEndsAt) > Date.now(),
+  );
+  const onTrial =
+    !isCouple && (summary?.subscriptionStatus === "trial" || (pending && trialWindowOpen));
   const cancelled = summary?.subscriptionStatus === "cancelled";
-  const pendingExpired = Boolean(summary?.checkoutExpiresAt && Date.parse(summary.checkoutExpiresAt) <= Date.now());
-  const paidUntil = cancelled && summary.cancelAt && Date.parse(summary.cancelAt) > Date.now()
-    ? summary.cancelAt : null;
-  const statusLabel = active ? "Active" : paymentGrace ? "Payment issue — grace period" : paymentNeedsAttention ? "Payment needs attention" : onTrial ? "Trial" : pending ? "Awaiting PayFast confirmation" :
-    cancelled ? "Cancelled" : summary?.subscriptionStatus === "payment_required" ? "Subscription required" : summary ? "Not active" :
-    error ? "Status unavailable" : "Checking subscription status...";
+  const pendingExpired = Boolean(
+    summary?.checkoutExpiresAt && Date.parse(summary.checkoutExpiresAt) <= Date.now(),
+  );
+  const paidUntil =
+    cancelled && summary.cancelAt && Date.parse(summary.cancelAt) > Date.now()
+      ? summary.cancelAt
+      : null;
+  const statusLabel = active
+    ? "Active"
+    : paymentGrace
+      ? "Payment issue — grace period"
+      : paymentNeedsAttention
+        ? "Payment needs attention"
+        : onTrial
+          ? "Trial"
+          : pending
+            ? "Awaiting PayFast confirmation"
+            : cancelled
+              ? "Cancelled"
+              : summary?.subscriptionStatus === "payment_required"
+                ? "Subscription required"
+                : summary
+                  ? "Not active"
+                  : error
+                    ? "Status unavailable"
+                    : "Checking subscription status...";
   const title = isCouple ? "Couple AI" : "Plans and payments";
   const description = isCouple
     ? "Get help with your wedding budget, tasks and planning questions."
     : "Your business account includes a 30-day trial, followed by a monthly subscription.";
-  const monthlyAmount = summary?.priceAmount ?? summary?.subscriptionAmount ?? summary?.payFastZarAmount;
+  const monthlyAmount =
+    summary?.priceAmount ?? summary?.subscriptionAmount ?? summary?.payFastZarAmount;
   const currency = "$";
-  const canSubscribe = summary && (isCouple || summary.eligible) && !active && !paidUntil && !pending && !paymentNeedsAttention;
+  const canSubscribe =
+    summary &&
+    (isCouple || summary.eligible) &&
+    !active &&
+    !paidUntil &&
+    !pending &&
+    !paymentNeedsAttention;
   const Wrapper = embedded ? "div" : "main";
   const Heading = embedded ? "h2" : "h1";
 
   return (
     <Wrapper className="dashboard-stack">
-      <section aria-labelledby="billing-plan-heading" className={embedded ? "grid gap-5" : "panel grid gap-5"}>
+      <section
+        aria-labelledby="billing-plan-heading"
+        className={embedded ? "grid gap-5" : "panel grid gap-5"}
+      >
         <header className="flex flex-wrap items-start justify-between gap-x-5 gap-y-3">
           <div>
             {!embedded ? <p className="eyebrow">{text("Billing")}</p> : null}
             <Heading id="billing-plan-heading" className="flex items-center gap-2 text-2xl">
-              {isCouple ? <Sparkles aria-hidden="true" size={20} /> : <CreditCard aria-hidden="true" size={20} />}
+              {isCouple ? (
+                <Sparkles aria-hidden="true" size={20} />
+              ) : (
+                <CreditCard aria-hidden="true" size={20} />
+              )}
               {text(title)}
             </Heading>
             <p className="mt-2 text-sm text-yes-muted">{text(description)}</p>
           </div>
-          <span role="status" className={active
-            ? "rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
-            : "rounded-full bg-yes-line/40 px-3 py-1 text-xs font-semibold text-yes-muted"}>
+          <span
+            role="status"
+            className={
+              active
+                ? "rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
+                : "rounded-full bg-yes-line/40 px-3 py-1 text-xs font-semibold text-yes-muted"
+            }
+          >
             {text(statusLabel)}
           </span>
         </header>
@@ -206,7 +285,9 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
             <div className="grid gap-2">
               <div>
                 <p className="eyebrow">{text("Why choose Yes Planner")}</p>
-                <h3 className="mt-1 font-serif text-xl">{text("Get discovered. Build lasting client relationships.")}</h3>
+                <h3 className="mt-1 font-serif text-xl">
+                  {text("Get discovered. Build lasting client relationships.")}
+                </h3>
               </div>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {[
@@ -218,7 +299,11 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
                   "Work smarter with Sapphire, included in your plan",
                 ].map((benefit) => (
                   <li className="flex items-start gap-2" key={benefit}>
-                    <Check aria-hidden="true" className="mt-0.5 shrink-0 text-yes-primary" size={16} />
+                    <Check
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-yes-primary"
+                      size={16}
+                    />
                     <span>{text(benefit)}</span>
                   </li>
                 ))}
@@ -226,53 +311,99 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
             </div>
           ) : null}
           {monthlyAmount != null ? (
-            <p className="font-semibold">{currency}{monthlyAmount} {text("per month")}</p>
+            <p className="font-semibold">
+              {currency}
+              {monthlyAmount} {text("per month")}
+            </p>
           ) : null}
           {summary?.priceCurrency === "USD" && summary.payFastZarAmount ? (
             <p className="text-yes-muted">
-              {active || cancelled
-                ? text("Your PayFast recurring mandate is")
-                : text("At the latest published USD/ZAR reference rate, the estimated PayFast recurring amount is")}: R{summary.payFastZarAmount} {text("per month in ZAR")}
-              {summary.exchangeRateDate ? ` (${text("rate dated")} ${summary.exchangeRateDate})` : ""}. {text("The rand amount is fixed for this subscription mandate. Eligible international cardholders may see an additional PayFast card-currency conversion at checkout.")}
+              {text("PayFast charges")} R{summary.payFastZarAmount} {text("per month")}.
             </p>
           ) : null}
           {!summary?.quoteAvailable && !summary?.subscriptionAmount && summary ? (
-            <p role="alert" className="text-yes-muted">{text("The latest rand price is unavailable. Retry the billing status check before starting checkout.")}</p>
+            <p role="alert" className="text-yes-muted">
+              {text(
+                "The latest rand price is unavailable. Retry the billing status check before starting checkout.",
+              )}
+            </p>
           ) : null}
           {!isCouple && !active && (summary?.trialDaysRemaining ?? 0) > 0 ? (
-            <p className="text-yes-muted">{text("Trial days remaining")}: {summary?.trialDaysRemaining}</p>
+            <p className="text-yes-muted">
+              {text("Trial days remaining")}: {summary?.trialDaysRemaining}
+            </p>
           ) : null}
           {active && summary.nextBillingDate ? (
-            <p>{text("Next billing date")}: {new Date(summary.nextBillingDate).toLocaleDateString(language)}</p>
+            <p>
+              {text("Next billing date")}:{" "}
+              {new Date(summary.nextBillingDate).toLocaleDateString(language)}
+            </p>
           ) : null}
           {(active || paymentGrace) && summary.canCancel ? (
-            <button className="button button-secondary w-fit" disabled={cancelling} onClick={() => void cancelSubscription()} type="button">
+            <button
+              className="button button-secondary w-fit"
+              disabled={cancelling}
+              onClick={() => void cancelSubscription()}
+              type="button"
+            >
               {text(cancelling ? "Cancelling." : "Cancel subscription")}
             </button>
           ) : null}
           {paidUntil ? (
-            <p className="text-yes-muted">{text("Cancelled. Access remains available until")}: {new Date(paidUntil).toLocaleDateString(language)}.</p>
+            <p className="text-yes-muted">
+              {text("Cancelled. Access remains available until")}:{" "}
+              {new Date(paidUntil).toLocaleDateString(language)}.
+            </p>
           ) : null}
           {paymentGrace && summary.accessUntil ? (
-            <p className="text-yes-muted">{text("A payment failed. Access remains during the seven-day payment grace period, until")}: {new Date(summary.accessUntil).toLocaleDateString(language)}. <Link className="underline underline-offset-4" href="/support">{text("Contact support")}</Link>.</p>
+            <p className="text-yes-muted">
+              {text(
+                "A payment failed. Access remains during the seven-day payment grace period, until",
+              )}
+              : {new Date(summary.accessUntil).toLocaleDateString(language)}.{" "}
+              <Link className="underline underline-offset-4" href="/support">
+                {text("Contact support")}
+              </Link>
+              .
+            </p>
           ) : null}
           {paymentNeedsAttention && !paymentGrace ? (
-            <p className="text-yes-muted">{text("Billing access is paused. Contact support to review the subscription before starting another checkout.")} <Link className="underline underline-offset-4" href="/support">{text("Contact support")}</Link>.</p>
+            <p className="text-yes-muted">
+              {text(
+                "Billing access is paused. Contact support to review the subscription before starting another checkout.",
+              )}{" "}
+              <Link className="underline underline-offset-4" href="/support">
+                {text("Contact support")}
+              </Link>
+              .
+            </p>
           ) : null}
           {pending ? (
             <div className="grid justify-items-start gap-2">
               <p className="text-yes-muted">
-                {text(onTrial
-                  ? "Your trial is active. PayFast has not confirmed the subscription setup yet."
-                  : "Payment is not confirmed yet. If you paid, check again shortly.")}
+                {text(
+                  onTrial
+                    ? "Your trial is active. PayFast has not confirmed the subscription setup yet."
+                    : "Payment is not confirmed yet. If you paid, check again shortly.",
+                )}
               </p>
-              <button className="button button-secondary" disabled={checkingPayment} onClick={() => void checkPaymentStatus()} type="button">
+              <button
+                className="button button-secondary"
+                disabled={checkingPayment}
+                onClick={() => void checkPaymentStatus()}
+                type="button"
+              >
                 {text(checkingPayment ? "Checking payment status…" : "Check payment status")}
               </button>
               {pendingExpired ? (
                 <p className="text-yes-muted">
-                  {text("Still unresolved? Contact support before retrying to avoid a duplicate payment.")} {" "}
-                  <Link className="underline underline-offset-4" href="/support">{text("Contact support")}</Link>.
+                  {text(
+                    "Still unresolved? Contact support before retrying to avoid a duplicate payment.",
+                  )}{" "}
+                  <Link className="underline underline-offset-4" href="/support">
+                    {text("Contact support")}
+                  </Link>
+                  .
                 </p>
               ) : null}
             </div>
@@ -282,7 +413,11 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
               <button
                 className="button button-primary w-fit"
                 disabled={loading || !summary.configured || !summary.quoteAvailable}
-                aria-describedby={summary.configured && summary.quoteAvailable ? undefined : "billing-checkout-unavailable"}
+                aria-describedby={
+                  summary.configured && summary.quoteAvailable
+                    ? undefined
+                    : "billing-checkout-unavailable"
+                }
                 onClick={() => void beginCheckout()}
                 type="button"
               >
@@ -302,13 +437,26 @@ export function BillingClient({ accountType, embedded = false }: { accountType: 
         </div>
       </section>
       {checkout ? (
-        <form id="payfast-sandbox-form" action={checkout.action} method="post" className="panel grid gap-3">
+        <form
+          id="payfast-sandbox-form"
+          action={checkout.action}
+          method="post"
+          className="panel grid gap-3"
+        >
           <p className="font-semibold">
-            {text("You are authorising a recurring charge of")} R{checkout.quote.zarMonthlyAmount} {text("per month in ZAR")}
-            {onTrial && summary?.trialEndsAt ? ` ${text("starting after your 30-day trial on")} ${new Date(summary.trialEndsAt).toLocaleDateString(language)}` : ""}.
+            {text("You are authorising a recurring charge of")} R{checkout.quote.zarMonthlyAmount}{" "}
+            {text("per month in ZAR")}
+            {onTrial && summary?.trialEndsAt
+              ? ` ${text("starting after your 30-day trial on")} ${new Date(summary.trialEndsAt).toLocaleDateString(language)}`
+              : ""}
+            .
           </p>
           <p className="text-sm text-yes-muted">
-            {text("Your plan price is")} ${checkout.quote.usdMonthlyPrice} {text("per month")} {text("The displayed USD price is a reference. This rand amount is fixed for this subscription mandate, based on the USD/ZAR reference rate dated")} {checkout.quote.exchangeRateDate}.
+            {text("Your plan price is")} ${checkout.quote.usdMonthlyPrice} {text("per month")}{" "}
+            {text(
+              "The displayed USD price is a reference. This rand amount is fixed for this subscription mandate, based on the USD/ZAR reference rate dated",
+            )}{" "}
+            {checkout.quote.exchangeRateDate}.
           </p>
           <button className="button button-primary w-fit" type="submit">
             {text("Continue to PayFast sandbox")}

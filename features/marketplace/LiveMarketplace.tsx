@@ -15,6 +15,7 @@ import { inferMoneyRange, moneyRangeLabel, vendorPriceRanges } from "@/lib/estim
 import { LIST_PAGE_SIZE, Pagination } from "@/components/ui/Pagination";
 import { countryOptions } from "@/lib/countries";
 import { formatVendorPriceRange } from "@/lib/vendors/pricing";
+import { MarketplaceCountryFlag } from "@/features/marketplace/MarketplaceCountryFlag";
 
 export type MarketplaceVendor = {
   id: string;
@@ -133,7 +134,7 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
       {results.length ? (
         <section className="vendor-grid marketplace-grid">
           {visibleResults.map((vendor) => (
-            <article className="vendor-card" key={vendor.id}>
+            <article className="vendor-card marketplace-country-card" key={vendor.id}>
               <Link
                 aria-label={`${text("View profile")}: ${vendor.businessName}`}
                 className="marketplace-vendor-card-link"
@@ -154,9 +155,6 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
                   ) : (
                     <span>{getInitials(vendor.businessName)}</span>
                   )}
-                  {!vendor.profileImage && vendor.illustrativeCover && (
-                    <span className="vendor-illustrative-label">{text("Illustrative image")}</span>
-                  )}
                 </div>
                 <div className="vendor-card-copy">
                   <p>{vendor.services.map(text).join(" · ")}</p>
@@ -174,6 +172,7 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
                   <strong>{priceLabel(vendor)}</strong>
                 </div>
               </Link>
+              <MarketplaceCountryFlag countryCode={vendor.countryCode} locale={language} />
             </article>
           ))}
         </section>

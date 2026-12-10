@@ -1,0 +1,1038 @@
+{
+  "version": 1,
+  "workflow": "Research official public business pages, preserve sources, use platform fallback images, and do not copy or hotlink third-party images.",
+  "countries": {
+    "AF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AX": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "DZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AD": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AQ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BD": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BB": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BJ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BQ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BV": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CV": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TD": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CX": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CD": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "HR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "DK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "DJ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "DM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "DO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "EC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "EG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SV": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GQ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ER": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "EE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ET": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "FK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "FO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "FJ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "FI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "FR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "DE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GD": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GP": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "HT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "HM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "HN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "HK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "HU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ID": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IQ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "IT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "JM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "JP": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "JE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "JO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KP": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "XK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LV": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LB": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MV": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ML": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MQ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "YT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MX": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "FM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MD": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ME": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NP": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MP": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "NO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "OM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "QA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "RE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "RO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "RU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "RW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "WS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ST": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "RS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SX": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SB": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ZA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SS": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ES": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SD": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "CH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TJ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TT": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TR": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "TV": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "UG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "UA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "GB": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "US": {
+      "status": "partial",
+      "existingRowsReviewed": 4,
+      "rowsRetained": 4,
+      "rowsAdded": 34,
+      "totalRows": 38,
+      "targetMinimum": 500,
+      "note": "38 sourced listings; still below requested target minimum of 500 Google-discovered wedding professionals. Country remains partial.",
+      "verificationNotes": [
+        "Event Crush: official site describes Oregon destination wedding planning; retained public email.",
+        "Event By E: official site describes Oregon wedding planning and identifies Erica; email left blank because no reliable public email was verified.",
+        "Power of Love Rentals: official site confirms Portland wedding/event rentals and public email hello@powerofloverentals.com.",
+        "Event Elegance: official site confirms Central Oregon event rentals and the listed service region.",
+        "The Shorey House: official site confirms Hillsboro wedding venue, garden and woodland settings, capacity, and events@shoreyhousevenue.com.",
+        "Summersweet Design: official site confirms Portland wedding floral design and public phone; no public email verified.",
+        "Sugar Blossom Floral Co.: official site confirms Grants Pass/Southern Oregon wedding floral design, Krista Freitas, and public email.",
+        "Portland Catering Company: official wedding page confirms wedding catering services and public contact details.",
+        "Events by Erin: official inquiry page confirms Oregon wedding planning/coordinator service and public name/email.",
+        "TrueLove Sound: official site confirms weddings are a specialty and publishes business email/phone; location areas follow official site title.",
+        "A Beat Above Entertainment: official site confirms wedding DJ/MC, photo booth, lighting and ceremony setup and publishes Portland DJ contact.",
+        "DJ Cutt Entertainment: official contact page confirms wedding DJ, Portland address, email/phone and Oregon service areas.",
+        "Signature Sounds of Oregon: official site confirms wedding DJ/MC services, bases in Medford, Brookings and Portland, and public email.",
+        "Sophisticated Floral Designs: official contact page confirms Portland-area wedding floral design and public email.",
+        "Honor Floral and Events: official site confirms wedding floral/event styling, Portland address and public contact email.",
+        "Oregon Coast Wedding Flowers: official site confirms Tillamook wedding/elopement floral design, coastal service locations and public contact email.",
+        "Eleven venue additions verified on official venue pages: Sunriver Resort, The Venue by Market of Choice, Country Inn Event Venue, Lithia Springs Resort, Ashland Springs Hotel, Sweet Cheeks Winery, The Franklin, Castaway Portland, Hanai, Juniper Preserve, and Mount Pisgah Arboretum. Public email/contact values are included only where shown on the reviewed official source.",
+        "Ang Weddings and Events: official contact page confirms Manhattan/NYC wedding planning, public email and phone.",
+        "CM Production ATL: official page confirms Atlanta wedding planning and coordination, identifies lead planner Shantara Strickland, and publishes events email.",
+        "Lisa Hause Photography: official contact page confirms Austin-area wedding photography and publishes email.",
+        "Michael J Charles Photography: official site confirms Austin wedding photography and publishes Austin location, phone and email.",
+        "Paige Vaughn Photo: official contact page confirms Austin/Texas wedding photography and publishes email.",
+        "Two Doves Planning: official page identifies owner Emma Edwards, Bend location, wedding planning service and public email.",
+        "Katy Nevinsky Photo & Films: official page confirms Bend wedding photography/video services and public phone.",
+        "H&H Photography: official page confirms wedding and elopement photography/video services across Oregon and publishes public email.",
+        "Photography by Lynn Marie: official page confirms Eugene/Central Oregon wedding work and publishes public email and phone.",
+        "Niki Louise Photography: official page confirms wedding work in Eugene/Oregon and publishes public phone.",
+        "Bridal Bliss: official page confirms full-service wedding planning and Portland/Bend service; no direct contact details copied because they were not verified in the opened page."
+      ],
+      "nextCountryCode": "AF"
+    },
+    "UM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "UY": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "UZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VU": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VG": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VI": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "WF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "EH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "YE": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ZM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "ZW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    }
+  }
+}
