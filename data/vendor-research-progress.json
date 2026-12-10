@@ -34,10 +34,6 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
-    "AQ": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
     "AG": {
       "status": "not_started",
       "note": "Not yet researched"
@@ -51,6 +47,10 @@
       "note": "Not yet researched"
     },
     "AW": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "AC": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -110,10 +110,6 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
-    "BQ": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
     "BA": {
       "status": "not_started",
       "note": "Not yet researched"
@@ -122,15 +118,15 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
-    "BV": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
     "BR": {
       "status": "not_started",
       "note": "Not yet researched"
     },
     "IO": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VG": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -163,6 +159,10 @@
       "note": "Not yet researched"
     },
     "CV": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "BQ": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -282,6 +282,10 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
+    "SZ": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
     "ET": {
       "status": "not_started",
       "note": "Not yet researched"
@@ -311,10 +315,6 @@
       "note": "Not yet researched"
     },
     "PF": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "TF": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -383,14 +383,6 @@
       "note": "Not yet researched"
     },
     "HT": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "HM": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "VA": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -470,14 +462,6 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
-    "KP": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "KR": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
     "XK": {
       "status": "not_started",
       "note": "Not yet researched"
@@ -527,10 +511,6 @@
       "note": "Not yet researched"
     },
     "MO": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "MK": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -662,6 +642,14 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
+    "KP": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MK": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
     "MP": {
       "status": "not_started",
       "note": "Not yet researched"
@@ -706,10 +694,6 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
-    "PN": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
     "PL": {
       "status": "not_started",
       "note": "Not yet researched"
@@ -739,34 +723,6 @@
       "note": "Not yet researched"
     },
     "RW": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "BL": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "SH": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "KN": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "LC": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "MF": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "PM": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "VC": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -830,7 +786,7 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
-    "GS": {
+    "KR": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -846,6 +802,34 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
+    "BL": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "SH": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "KN": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "LC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "MF": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "PM": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VC": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
     "SD": {
       "status": "not_started",
       "note": "Not yet researched"
@@ -854,7 +838,7 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
-    "SZ": {
+    "SJ": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -906,6 +890,10 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
+    "TA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
     "TN": {
       "status": "not_started",
       "note": "Not yet researched"
@@ -923,6 +911,10 @@
       "note": "Not yet researched"
     },
     "TV": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
+    "VI": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -946,10 +938,10 @@
       "status": "partial",
       "existingRowsReviewed": 4,
       "rowsRetained": 4,
-      "rowsAdded": 34,
-      "totalRows": 38,
+      "rowsAdded": 252,
+      "totalRows": 256,
       "targetMinimum": 500,
-      "note": "38 sourced listings; still below requested target minimum of 500 Google-discovered wedding professionals. Country remains partial.",
+      "note": "256 sourced listings; US research remains partial and below requested target minimum of 500.",
       "verificationNotes": [
         "Event Crush: official site describes Oregon destination wedding planning; retained public email.",
         "Event By E: official site describes Oregon wedding planning and identifies Erica; email left blank because no reliable public email was verified.",
@@ -978,13 +970,172 @@
         "H&H Photography: official page confirms wedding and elopement photography/video services across Oregon and publishes public email.",
         "Photography by Lynn Marie: official page confirms Eugene/Central Oregon wedding work and publishes public email and phone.",
         "Niki Louise Photography: official page confirms wedding work in Eugene/Oregon and publishes public phone.",
-        "Bridal Bliss: official page confirms full-service wedding planning and Portland/Bend service; no direct contact details copied because they were not verified in the opened page."
+        "Bridal Bliss: official page confirms full-service wedding planning and Portland/Bend service; no direct contact details copied because they were not verified in the opened page.",
+        "Added 17 official-site verified listings across Illinois, Texas, Louisiana, Colorado, Florida, Washington and California; new profiles use only platform fallback images.",
+        "Added 5 further official-site listings for San Francisco, Phoenix, Atlanta and New York City; fallback images remain configured and no third-party media was copied.",
+        "4 additional official-site listings added across Seattle and Dallas, with publicly listed contact details and platform fallback images.",
+        "7 additional official-site listings added across California, Michigan, Tennessee and Pennsylvania; one Dallas venue category was narrowed to Venue to avoid implying catering is part of that listing.",
+        "6 additional official-site records added for Charleston, Boston and Washington, DC, including the businesses’ published service details and contact information.",
+        "7 official listings added for Seattle/Tacoma, Cleveland and San Diego; public service and contact details were verified on the businesses’ own pages or official city source.",
+        "7 additional official-site verified listings added across Philadelphia, Denver, Golden and Austin; new profiles use Yes Planner fallback images only.",
+        "5 additional official-source listings added across San Francisco, New York City and Atlanta; optional fields not confirmed were left blank and platform fallback images are used.",
+        "5 additional official-source listings added across Houston, Chicago and Nashville; source pages confirmed services, service area and listed business contact details where available. Platform fallback images only.",
+        "7 additional official-source listings added across Austin and Seattle; services and public contact details are listed only as verified on official business pages. Platform fallback images only.",
+        "4 additional official-source businesses added for Seattle and Chicago: wedding photography and catering. Unconfirmed optional contact values were left blank; fallback profile and portfolio images remain configured.",
+        "9 official-source listings added across Dallas–Fort Worth, Denver, New York City, and Boston, covering planning, florals, venues, and photography. Public contact details are included only where confirmed; platform fallback images are used.",
+        "7 official-source businesses added for Charleston, South Carolina and Portland, Oregon, spanning wedding planning, floral design and cake/dessert services. No third-party media was copied; fallback image fields are set.",
+        "Searches for Minneapolis wedding venues and Houston officiants in this pass did not produce sufficient official-source details for reliable records; deferred without guessing.",
+        "16 official-source businesses added for Minneapolis–Saint Paul and Seattle, covering wedding venues, planning, photography, floral design and decor. Only publicly posted contacts were recorded; all new records use platform fallback images.",
+        "9 official-source listings added across Austin, Chicago, Denver and Boston, covering planning, floral design, photography, videography and venues. Public contact details are included only when confirmed on the business source pages; platform fallback images are used.",
+        "6 official-source businesses added across Nashville, Philadelphia and Los Angeles: wedding planners, an elopement service, and floral designers. Listing details and publicly posted contacts were checked on official pages; fallback images only.",
+        "10 official-source listings added across Nashville, Philadelphia and Austin, covering florists, wedding venues and venue catering. Mi Florita’s email and phone fields were corrected to match its published contact details. Platform fallback images only.",
+        "9 official-source businesses added across Austin/Pflugerville, Boston and Nashville: wedding cake providers, DJs/MCs, an officiant and a wedding filmmaker. Public contact details are included only where confirmed; all records use platform fallback images.",
+        "10 official-source listings added across San Diego, Maine and Houston, covering wedding planning, decor, floral design, photography and videography. Unverified direct contact values were removed or left blank; all profiles use platform fallback images.",
+        "The Luminare: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "The Van Dusen Mansion: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Watson Block: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "FIVE Event Center: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "The Blaisdell: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Glass House: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Quincy Hall: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Events by Melody: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Style-Architects Weddings: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Joe and Jen Photo: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Eyetography: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Laura Alpizar Photography: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Gather Design Company: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Anthera Floral: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Flora Nova Design: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Love Theory Floral Co.: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Austin Weddings by Corinna: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Lotus Events: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Romee Willow Florals: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Field & Florist: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Dillon Film & Photo: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Dgass Photography: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Frances Photography: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Old South Meeting House: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "The Langham, Boston: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Christina Logan Wedding & Events: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "LeeHenry Events LLC: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Arielle Fera Events: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Cesar Haro Floral Design: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Mi Florita: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Elope in Nashville: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Nashville Floral Company: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Petal Barn: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Flowerbarn.: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Big F*cking Flower Company: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Larson Floral Co.: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "The Victorian: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "The Franklin Institute: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Cescaphe Weddings: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Chateau Bellevue: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Green Pastures: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Quacks Bakeries: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Sweet Treets Bakery: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Simon Lee Bakery: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "CrazyCakes Inc.: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Austin Cake Lady: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "DJ Mark Dixon: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "DJ KYD & Co.: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Kim Collins Entertainment: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Öröm Wedding Films: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "I Do... Weddings & Events: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Wedding Agency San Diego: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Events by Gisele: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Petalage: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Field Floral Studio: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Wintertide Floral: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Jacquelyn Nicole Photography: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "B&A Photography: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Kelly Urban Photography: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Kate’s Event Planning: the official source page confirms the business identity and wedding-relevant service; the profile retains that page as its source. Contact fields are included only where publicly listed.",
+        "Amy DaCosta & Co.: official source confirms Hair & makeup service in Denver and Colorado; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.amydacosta.com/",
+        "Kim J Beauty: official source confirms Hair & makeup service in Denver and Colorado; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.kimjbeauty.com/",
+        "Shannon Marie Bridal: official source confirms Hair & makeup service in Colorado; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.shannonmariebridal.com/",
+        "Jessica Hair and Makeup Artistry: official source confirms Hair & makeup service in Westminster, Denver Metro, Boulder Valley and Northern Colorado; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.jessicahairandmakeupartistry.com/",
+        "Charmed Beauty: official source confirms Hair & makeup service in Denver and Colorado; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.charmedbeautydenver.com/",
+        "Bestow Bridal: official source confirms Wedding attire service in Austin and Central Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.bestowbridal.com/",
+        "Winnie Couture Austin: official source confirms Wedding attire service in Austin, Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.winniecouture.com/stores/wedding-dresses-austin-tx/",
+        "Blue Bridal Boutique of Austin: official source confirms Wedding attire service in South Austin, Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://bluebridalaustin.com/",
+        "IDINA Bride: official source confirms Wedding attire service in Seattle, Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.idinabride.com/",
+        "I Do Bridal: official source confirms Wedding attire service in Seattle, Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.idobridal.com/categories/wedding-dresses-in-seattle-wa",
+        "Brides for a Cause - Seattle: official source confirms Wedding attire service in Seattle, Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://bridesforacause.com/seattle-boutique/",
+        "Songbird Paperie: official source confirms Stationery service in Seattle, Washington and worldwide; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://songbirdpaperie.com/about",
+        "Kimposed: official source confirms Stationery service in Seattle, Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://kimposed.com/pages/wedding-signage-design",
+        "Papier and Design: official source confirms Stationery service in Seattle, Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.papieranddesign.com/about",
+        "Sablewood Paper Company: official source confirms Stationery service in Seattle and the Pacific Northwest; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://sablewoodpaper.com/",
+        "Krisanna Elizabeth Co.: official source confirms Stationery and Wedding planning service in Seattle, Washington and worldwide; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.krisannaelizabeth.com/",
+        "Bumble B Design: official source confirms Stationery service in Seattle, Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.bumblebdesign.com/wedding-event-offerings/",
+        "Seattle Shuttle: official source confirms Transport service in Seattle, Eastside and Puget Sound, Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.seattleshuttle.com/wedding-shuttle-service/",
+        "Austin Charter Bus Company: official source confirms Transport service in Austin and Texas Hill Country; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.austincharterbuscompany.com/wedding-bus-rental",
+        "ATX Royal Limo: official source confirms Transport service in Round Rock, Austin and Central Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.atxroyallimo.com/wedding-shuttle-service-austin/",
+        "Trivino Entertainment: official source confirms Rentals service in Austin, Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.trivinoentertainment.com/wedding-rentals",
+        "La Vie Event Rentals: official source confirms Rentals service in Austin and Central Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.lavieeventrentals.com/",
+        "Whim Event Rentals: official source confirms Rentals service in Austin, Dripping Springs and Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://whimeventrentals.com/",
+        "Austin Event Rentals, LLC: official source confirms Rentals service in Austin, Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.austineventrentals.com/our-rentals",
+        "Swissa Jewelers: official source confirms Jewellery service in Seattle, Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.swissa.com/store/go/about-us/",
+        "Ricky Bobby Music ATX: official source confirms Live entertainment service in Austin, Texas; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://rickybobbymusic.com/parties/weddings/",
+        "Uptown Drive: official source confirms Live entertainment service in Austin, Texas and destination events; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.uptowndrive.com/",
+        "Annemarie Juhlian: official source confirms Celebrant service in Seattle, Tacoma, Puget Sound and Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://marriedbyannemarie.com/",
+        "Frank Harlan - Seattle Officiant: official source confirms Celebrant service in Seattle and western Washington; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.seattleofficiant.com/contact-us",
+        "Weddings By Maura: official source confirms Celebrant service in Austin area and Central Texas Hill Country; listing uses the platform fallback image, and contact details are included only where publicly shown on the official page. Source: https://www.weddingsbymaura.com/about",
+        "Vionnette Vintage Bridal Couture: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://www.vionnettebridal.com/",
+        "Wedding Angels Bridal Boutique - Atlanta: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://www.weddingangels.com/atlanta",
+        "Grace Loves Lace Atlanta: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://graceloveslace.com/pages/atlanta-showroom",
+        "TK Bridal: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://www.tkbridalatlanta.com/",
+        "Carrie's Bridal Collection: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://carriesbridalcollection.com/",
+        "Lovely Bride Atlanta: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://lovelybride.com/stores/atlanta-bridal-shop/",
+        "The White Magnolia - Atlanta: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://www.whitemagnoliabridal.com/atlanta",
+        "Winnie Couture Atlanta: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://www.winniecouture.com/stores/wedding-dresses-atlanta-ga/",
+        "Second City Stationery: official source confirms Stationery and the stated service area; no third-party images or unverified prices were added. Source: https://www.secondcitystationery.com/",
+        "PostScript Paper: official source confirms Stationery and the stated service area; no third-party images or unverified prices were added. Source: https://www.postscriptpaper.com/read-me",
+        "Werner Printing & Engraving Co.: official source confirms Stationery and the stated service area; no third-party images or unverified prices were added. Source: https://wernerprinting.carlsoncraft.com/",
+        "Grace Loves Lace San Francisco: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://graceloveslace.com/pages/san-francisco-showroom",
+        "WildBride: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://www.wildbride.us/",
+        "Marina Morrison: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://marinamorrison.com/",
+        "Lace & Liberty - Bridal SF: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://www.bridalsf.com/",
+        "Glamour Closet San Francisco: official source confirms Wedding attire and the stated service area; no third-party images or unverified prices were added. Source: https://glamourcloset.com/pages/locations-sanfrancisco-bridal-shop",
+        "Ballantyne Jewelers: official source confirms Jewellery and the stated service area; no third-party images or unverified prices were added. Source: https://ballantynejewelers.com/collections/wedding-band",
+        "Brownlee Jewelers - Charlotte: official source confirms Jewellery and the stated service area; no third-party images or unverified prices were added. Source: https://brownleejewelers.com/pages/wedding-bands-carolina",
+        "Skatell's Jewelry: official source confirms Jewellery and the stated service area; no third-party images or unverified prices were added. Source: https://www.skatellsnc.com/",
+        "Malak Jewelers: official source confirms Jewellery and the stated service area; no third-party images or unverified prices were added. Source: https://malakjewelers.com/",
+        "Mckenzie Drury Hair & Makeup Artist: official source confirms Hair & makeup and the stated service area; no third-party images or unverified prices were added. Source: https://www.mckenziedruryhmua.com/",
+        "Flawless Bride: official source confirms Hair & makeup and the stated service area; no third-party images or unverified prices were added. Source: https://www.flawless-bride.com/",
+        "Beautify NOLA: official source confirms Hair & makeup and the stated service area; no third-party images or unverified prices were added. Source: https://www.beautifynola.com/weddings",
+        "Face by Trace: official source confirms Hair & makeup and the stated service area; no third-party images or unverified prices were added. Source: https://www.facebytrace.com/bridal",
+        "GTS Charter: official wedding page confirms Los Angeles wedding transportation, guest shuttles, named Southern California coverage and public phone. Source: https://www.gtscharter.com/events/weddings",
+        "New York Bus Company: official wedding page confirms bridal-party and guest transportation, Brooklyn base, New York City and regional coverage, plus public phone and email. Source: https://newyorkbuscompany.com/weddings/",
+        "Chicago Super Coach: official wedding page confirms Chicago-area wedding shuttles and coach/trolley package, Elk Grove Village address, public phone and email. Source: https://chicagosupercoachbus.com/services/weddings",
+        "L+A Union Ceremonies: official site identifies Lilian Argueta, Los Angeles origin, Southern California wedding officiating, bilingual ceremonies, license guidance and booking email. Source: https://launionceremonies.com/",
+        "My Chicago Wedding Officiant: official site confirms Chicago base, Chicagoland service and personalized wedding officiating, elopements, vow renewals and inclusive ceremonies. Source: https://mychicagoweddingofficiant.com/",
+        "Forever Incredible Ceremonies: official site confirms Chicago-based officiating and service across Chicago suburbs, custom, micro-wedding, multicultural, elopement and vow-renewal ceremonies. Source: https://chicagolandweddingofficiant.com/",
+        "Todo Dulces: official Miami site confirms custom wedding cakes, dessert tables, founder Elina Merchan, Miami location and public email/phone. Source: https://www.tododulces.com/",
+        "Latin Groove Band: official site confirms Houston base, wedding performances and public email/phone; packages list live band, sound, lighting and DJ music during breaks. Source: https://latingrooveband.com/",
+        "ALittleAfterNine: official site confirms Northeast Ohio base, Cleveland and Akron service, custom wedding invitations and event stationery, with published business email. Source: https://www.alittleafternine.com/",
+        "Paper Affair: official wedding-invitations page confirms Dallas, Plano and Frisco coverage, wedding stationery/design and Dallas public phone. Source: https://paperaffairdallas.com/pages/invitations",
+        "VOW Nashville: official site identifies Nashville wedding officiant services, inclusive service offering and public phone. Source: https://www.vownashville.com/",
+        "Kylene Dorthea Photography: official site identifies Cleveland, Ohio wedding photography, services and photographer. Source: https://kylenedorthea.com/",
+        "Lindsey Beckwith Photography: official site confirms wedding and event photography, Cleveland base, greater Cleveland/Northeast Ohio coverage, Lakewood office and Lindsey Beckwith name. Source: https://www.lindseybeckwith.com/",
+        "Grace Loves Lace Phoenix: official boutique page confirms Phoenix showroom, wedding gowns/accessories, address and public Phoenix phone/email. Source: https://graceloveslace.com/pages/phoenix-showroom/"
       ],
-      "nextCountryCode": "AF"
-    },
-    "UM": {
-      "status": "not_started",
-      "note": "Not yet researched"
+      "nextCountryCode": "US",
+      "lastPassDate": "2026-12-10",
+      "lastPassStartRows": 252,
+      "lastPassAdded": 4,
+      "lastPassEndRows": 256,
+      "priceReviewDate": "2026-12-10",
+      "priceReview": {
+        "reviewedListings": 4,
+        "pricedListings": 1,
+        "notes": [
+          "Grace Loves Lace Phoenix: official Phoenix boutique page publishes an approximate gown range of USD 1,600–4,600; stored as 160000–460000 USD minor units. Source: https://graceloveslace.com/pages/phoenix-showroom/.",
+          "VOW Nashville: no wedding-officiant price found on the official pages reviewed; left blank.",
+          "Kylene Dorthea Photography: no wedding-photography price found on the official pages reviewed; left blank.",
+          "Lindsey Beckwith Photography: wedding collections are custom and the official page requests an inquiry for current pricing; left blank. Unrelated portrait prices were not applied to wedding services."
+        ]
+      }
     },
     "UY": {
       "status": "not_started",
@@ -998,19 +1149,15 @@
       "status": "not_started",
       "note": "Not yet researched"
     },
+    "VA": {
+      "status": "not_started",
+      "note": "Not yet researched"
+    },
     "VE": {
       "status": "not_started",
       "note": "Not yet researched"
     },
     "VN": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "VG": {
-      "status": "not_started",
-      "note": "Not yet researched"
-    },
-    "VI": {
       "status": "not_started",
       "note": "Not yet researched"
     },
@@ -1034,5 +1181,254 @@
       "status": "not_started",
       "note": "Not yet researched"
     }
-  }
+  },
+  "countryQueue": [
+    "US",
+    "AF",
+    "AX",
+    "AL",
+    "DZ",
+    "AS",
+    "AD",
+    "AO",
+    "AI",
+    "AG",
+    "AR",
+    "AM",
+    "AW",
+    "AC",
+    "AU",
+    "AT",
+    "AZ",
+    "BS",
+    "BH",
+    "BD",
+    "BB",
+    "BY",
+    "BE",
+    "BZ",
+    "BJ",
+    "BM",
+    "BT",
+    "BO",
+    "BA",
+    "BW",
+    "BR",
+    "IO",
+    "VG",
+    "BN",
+    "BG",
+    "BF",
+    "BI",
+    "KH",
+    "CM",
+    "CA",
+    "CV",
+    "BQ",
+    "KY",
+    "CF",
+    "TD",
+    "CL",
+    "CN",
+    "CX",
+    "CC",
+    "CO",
+    "KM",
+    "CG",
+    "CD",
+    "CK",
+    "CR",
+    "CI",
+    "HR",
+    "CU",
+    "CW",
+    "CY",
+    "CZ",
+    "DK",
+    "DJ",
+    "DM",
+    "DO",
+    "EC",
+    "EG",
+    "SV",
+    "GQ",
+    "ER",
+    "EE",
+    "SZ",
+    "ET",
+    "FK",
+    "FO",
+    "FJ",
+    "FI",
+    "FR",
+    "GF",
+    "PF",
+    "GA",
+    "GM",
+    "GE",
+    "DE",
+    "GH",
+    "GI",
+    "GR",
+    "GL",
+    "GD",
+    "GP",
+    "GU",
+    "GT",
+    "GG",
+    "GN",
+    "GW",
+    "GY",
+    "HT",
+    "HN",
+    "HK",
+    "HU",
+    "IS",
+    "IN",
+    "ID",
+    "IR",
+    "IQ",
+    "IE",
+    "IM",
+    "IL",
+    "IT",
+    "JM",
+    "JP",
+    "JE",
+    "JO",
+    "KZ",
+    "KE",
+    "KI",
+    "XK",
+    "KW",
+    "KG",
+    "LA",
+    "LV",
+    "LB",
+    "LS",
+    "LR",
+    "LY",
+    "LI",
+    "LT",
+    "LU",
+    "MO",
+    "MG",
+    "MW",
+    "MY",
+    "MV",
+    "ML",
+    "MT",
+    "MH",
+    "MQ",
+    "MR",
+    "MU",
+    "YT",
+    "MX",
+    "FM",
+    "MD",
+    "MC",
+    "MN",
+    "ME",
+    "MS",
+    "MA",
+    "MZ",
+    "MM",
+    "NA",
+    "NR",
+    "NP",
+    "NL",
+    "NC",
+    "NZ",
+    "NI",
+    "NE",
+    "NG",
+    "NU",
+    "NF",
+    "KP",
+    "MK",
+    "MP",
+    "NO",
+    "OM",
+    "PK",
+    "PW",
+    "PS",
+    "PA",
+    "PG",
+    "PY",
+    "PE",
+    "PH",
+    "PL",
+    "PT",
+    "PR",
+    "QA",
+    "RE",
+    "RO",
+    "RU",
+    "RW",
+    "WS",
+    "SM",
+    "ST",
+    "SA",
+    "SN",
+    "RS",
+    "SC",
+    "SL",
+    "SG",
+    "SX",
+    "SK",
+    "SI",
+    "SB",
+    "SO",
+    "ZA",
+    "KR",
+    "SS",
+    "ES",
+    "LK",
+    "BL",
+    "SH",
+    "KN",
+    "LC",
+    "MF",
+    "PM",
+    "VC",
+    "SD",
+    "SR",
+    "SJ",
+    "SE",
+    "CH",
+    "SY",
+    "TW",
+    "TJ",
+    "TZ",
+    "TH",
+    "TL",
+    "TG",
+    "TK",
+    "TO",
+    "TT",
+    "TA",
+    "TN",
+    "TR",
+    "TM",
+    "TC",
+    "TV",
+    "VI",
+    "UG",
+    "UA",
+    "AE",
+    "GB",
+    "UY",
+    "UZ",
+    "VU",
+    "VA",
+    "VE",
+    "VN",
+    "WF",
+    "EH",
+    "YE",
+    "ZM",
+    "ZW"
+  ],
+  "countryQueueBasis": "US first, then every remaining country code supported by lib/countries.ts, sorted by English country name.",
+  "updatedAt": "2026-12-10"
 }
