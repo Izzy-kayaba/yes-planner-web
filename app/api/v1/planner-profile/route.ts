@@ -18,7 +18,7 @@ const schema = z.object({
 
 // Compatibility endpoint: save legacy planner fields into the Vendor profile model.
 export async function PUT(request: Request) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, { allowUnpaidPlan: true });
   if (authentication.error) return authentication.error;
   if (authentication.session.user.role !== "Vendor") {
     return NextResponse.json({ message: "A vendor account is required." }, { status: 403 });

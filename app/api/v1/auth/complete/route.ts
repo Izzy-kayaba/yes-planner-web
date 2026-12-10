@@ -25,6 +25,7 @@ export async function GET(request: Request) {
   const authentication = await requireApiSession(request.headers, {
     allowIncompleteProfile: true,
     allowUnverified: true,
+    allowUnpaidPlan: true,
   });
   if ("error" in authentication) return NextResponse.redirect(new URL("/login?notice=verify-email", request.url));
 

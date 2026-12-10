@@ -15,7 +15,7 @@ const passwordSchema = z.object({
 
 // This endpoint only adds a password to accounts that currently have no credential login.
 export async function POST(request: Request) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, { allowUnpaidPlan: true });
   if (authentication.error) return authentication.error;
   const parsed = passwordSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

@@ -19,7 +19,7 @@ export default async function SupportPage({
 }) {
   const demoMode = (process.env.NEXT_PUBLIC_DATA_SOURCE ?? "api") === "demo";
   if (!demoMode) {
-    const session = await requirePageRole();
+    const session = await requirePageRole(undefined, { allowUnpaidPlan: true });
     if ((await getPlatformAccess(session)).permissions.length > 0) {
       redirect("/admin/platform/staff");
     }

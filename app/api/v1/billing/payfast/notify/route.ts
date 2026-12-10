@@ -175,30 +175,62 @@ export async function POST(request: Request) {
           status: "active",
           amount: payment.amount,
           currency: payment.currency,
+          usdMonthlyPrice: payment.usdMonthlyPrice,
+          exchangeRate: payment.exchangeRate,
+          exchangeRateDate: payment.exchangeRateDate,
+          exchangeRateSource: payment.exchangeRateSource,
+          exchangeRateLockedAt: payment.exchangeRateLockedAt,
           trialEndsAt: payment.trialEndsAt,
           lastPaidAt: now,
           nextBillingDate,
           updatedAt: now,
         },
         $setOnInsert: { createdAt: now },
-        $unset: { checkoutPaymentId: "", checkoutExpiresAt: "" },
+        $unset: { checkoutPaymentId: "", checkoutExpiresAt: "", pastDueAt: "" },
       },
       { upsert: payment.accountType !== "Couple" },
     );
   } else if (paymentStatus === "FAILED" || paymentStatus === "CANCELLED") {
-    const nextStatus = paymentStatus === "CANCELLED" ? "cancelled" : "past_due";
-    await subscriptions.updateOne(
-      {
-        userId: payment.userId,
-        $or: [{ checkoutPaymentId: paymentId }, payment.accountType === "Couple"
-          ? { status: { $ne: "cancelled" }, providerSubscriptionId: safeString(fields.token) }
-          : { provider: "payfast-sandbox" }],
-      },
-      {
-        $set: { status: nextStatus, updatedAt: now },
-        $unset: { checkoutPaymentId: "", checkoutExpiresAt: "" },
-      },
+    const currentSubscription = await subscriptions.findOne({ userId: payment.userId });
+    const notifiedToken = safeString(fields.token);
+    const isExistingMandateFailure = Boolean(
+      currentSubscription?.providerSubscriptionId &&
+      notifiedToken === currentSubscription.providerSubscriptionId &&
+      ["active", "past_due"].includes(String(currentSubscription.status)),
     );
+    if (isExistingMandateFailure) {
+      const pastDueAt = currentSubscription?.status === "past_due"
+        ? currentSubscription.pastDueAt ?? currentSubscription.updatedAt ?? now
+        : now;
+      const cancelAt = currentSubscription?.nextBillingDate instanceof Date && currentSubscription.nextBillingDate > now
+        ? currentSubscription.nextBillingDate
+        : now;
+      await subscriptions.updateOne(
+        { userId: payment.userId, providerSubscriptionId: notifiedToken },
+        {
+          $set: {
+            status: paymentStatus === "CANCELLED" ? "cancelled" : "past_due",
+            updatedAt: now,
+            ...(paymentStatus === "FAILED" ? { pastDueAt } : { cancelAt, cancelledAt: now }),
+          },
+          $unset: { checkoutPaymentId: "", checkoutExpiresAt: "" },
+        },
+      );
+    } else {
+      // A failed first checkout is not a failed renewal and must not create a grace-period entitlement.
+      const trialStillOpen = payment.accountType !== "Couple" &&
+        payment.trialEndsAt instanceof Date && payment.trialEndsAt > now;
+      await subscriptions.updateOne(
+        { userId: payment.userId, checkoutPaymentId: paymentId },
+        {
+          $set: {
+            status: trialStillOpen ? "trial" : "payment_required",
+            updatedAt: now,
+          },
+          $unset: { checkoutPaymentId: "", checkoutExpiresAt: "" },
+        },
+      );
+    }
   }
   await events.updateOne(
     { providerTransactionId, state: "processing" },

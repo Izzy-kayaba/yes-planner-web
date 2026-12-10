@@ -5,6 +5,16 @@ if (process.env.NODE_ENV !== "test") {
 import { createHash, randomUUID } from "node:crypto";
 
 export type BillableAccount = "Couple" | "Vendor" | "Venue";
+export type BillingCurrency = "USD" | "ZAR";
+
+const USD_MONTHLY_PRICES: Record<BillableAccount, string> = {
+  Couple: "5.00",
+  Vendor: "15.00",
+  Venue: "20.00",
+};
+
+const USD_ZAR_RATE_URL = "https://api.frankfurter.dev/v2/rate/usd/zar";
+const MAX_RATE_AGE_DAYS = 7;
 
 export function payFastConfig() {
   // Sandbox is the only supported mode in this implementation.
@@ -19,15 +29,49 @@ export function payFastConfig() {
 }
 
 export function monthlyPlanFor(accountType: BillableAccount) {
-  const raw = process.env[`PAYFAST_${accountType.toUpperCase()}_MONTHLY_ZAR_AMOUNT`];
-  const zarAmount = Number(raw);
-  if (!Number.isFinite(zarAmount) || zarAmount < 5 || zarAmount > 100000) return null;
   return {
-    usdMonthlyPrice: accountType === "Couple" ? null : "10.00",
-    zarAmount: zarAmount.toFixed(2),
-    currency: "ZAR" as const,
+    usdMonthlyPrice: USD_MONTHLY_PRICES[accountType],
+    currency: "USD" as const,
     interval: "monthly" as const,
   };
+}
+
+export function displayedPlanFor(accountType: BillableAccount, _currency?: BillingCurrency) {
+  return { amount: USD_MONTHLY_PRICES[accountType], currency: "USD" as const };
+}
+
+export type UsdZarQuote = {
+  rate: number;
+  rateDate: string;
+  source: "Frankfurter reference rate";
+};
+
+export async function getUsdZarQuote(fetcher: typeof fetch = fetch): Promise<UsdZarQuote> {
+  const response = await fetcher(USD_ZAR_RATE_URL, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!response.ok) throw new Error("Exchange rate is unavailable.");
+  const data = await response.json() as { rate?: unknown; date?: unknown; base?: unknown; quote?: unknown };
+  const rateDate = typeof data.date === "string" ? data.date : "";
+  const rate = typeof data.rate === "number" ? data.rate : Number.NaN;
+  const parsedDate = new Date(`${rateDate}T00:00:00.000Z`);
+  const ageDays = (Date.now() - parsedDate.getTime()) / (24 * 60 * 60 * 1000);
+  if (
+    data.base !== "USD" || data.quote !== "ZAR" || !Number.isFinite(rate) || rate <= 0 ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(rateDate) || !Number.isFinite(ageDays) || ageDays < -1 || ageDays > MAX_RATE_AGE_DAYS
+  ) {
+    throw new Error("Exchange rate is unavailable.");
+  }
+  return { rate, rateDate, source: "Frankfurter reference rate" };
+}
+
+export function zarMonthlyAmountFromUsd(usdAmount: string, rate: number) {
+  const usd = Number(usdAmount);
+  if (!Number.isFinite(usd) || usd <= 0 || !Number.isFinite(rate) || rate <= 0) {
+    throw new Error("A valid plan price and exchange rate are required.");
+  }
+  return (Math.round(usd * rate * 100) / 100).toFixed(2);
 }
 
 export function addOneMonth(date: Date) {

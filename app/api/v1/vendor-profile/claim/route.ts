@@ -10,6 +10,7 @@ export async function POST(request: Request) {
   const authentication = await requireApiSession(request.headers, {
     allowIncompleteProfile: true,
     allowUnverified: true,
+    allowUnpaidPlan: true,
   });
   if (authentication.error) return authentication.error;
   if (!["Vendor", "Venue"].includes(authentication.session.user.role)) {

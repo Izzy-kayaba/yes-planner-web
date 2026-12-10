@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   if (origin && origin !== new URL(request.url).origin) {
     return NextResponse.json({ message: "This request could not be verified." }, { status: 403 });
   }
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, { allowUnpaidPlan: true });
   if ("error" in authentication) return authentication.error;
   const { accountType } = authentication.session.user;
   if (accountType !== "Couple" && accountType !== "Vendor" && accountType !== "Venue") {
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (subscription?.status === "cancelled" && subscription.cancelAt instanceof Date) {
     return NextResponse.json({ status: "cancelled", accessUntil: subscription.cancelAt.toISOString() });
   }
-  if (subscription?.status !== "active" || subscription.provider !== "payfast-sandbox" || typeof subscription.providerSubscriptionId !== "string") {
+  if (!(["active", "past_due"].includes(String(subscription?.status))) || subscription?.provider !== "payfast-sandbox" || typeof subscription.providerSubscriptionId !== "string") {
     return NextResponse.json({ message: "There is no active PayFast subscription to cancel." }, { status: 409 });
   }
 
@@ -45,7 +45,14 @@ export async function POST(request: Request) {
   if (!providerNextPayment || !Number.isFinite(providerNextPayment.getTime())) {
     return NextResponse.json({ message: "The next billing date is not available, so access cannot be ended safely." }, { status: 409 });
   }
-  const accessUntil = providerNextPayment > new Date() ? providerNextPayment : new Date();
+  let accessUntil = providerNextPayment > new Date() ? providerNextPayment : new Date();
+  if (subscription.status === "past_due") {
+    const pastDueAt = subscription.pastDueAt instanceof Date
+      ? subscription.pastDueAt
+      : subscription.updatedAt instanceof Date ? subscription.updatedAt : new Date();
+    const graceEnd = new Date(pastDueAt.getTime() + 7 * 24 * 60 * 60 * 1000);
+    if (graceEnd > accessUntil) accessUntil = graceEnd;
+  }
 
   let response: Response;
   let cancellationConfirmed = false;

@@ -18,7 +18,7 @@ const english = {
   "common.search": "Search anything",
   "common.settings": "Settings",
   "nav.dashboard": "Dashboard",
-  "nav.assistant": "AI assistant",
+  "nav.assistant": "Sapphire",
   "nav.wedding": "Our wedding",
   "nav.marketplace": "Vendor marketplace",
   "nav.organisation": "Organisation",

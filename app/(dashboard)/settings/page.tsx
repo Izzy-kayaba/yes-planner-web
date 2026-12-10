@@ -10,6 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SettingsPage() {
-  const session = await requirePageRole();
+  const session = await requirePageRole(undefined, { allowUnpaidPlan: true });
   return <SettingsPanel accountType={session.user.accountType} />;
 }

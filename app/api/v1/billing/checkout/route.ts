@@ -3,13 +3,17 @@ import { getAuthorizedSession } from "@/lib/auth/session";
 import {
   addOneMonth,
   createPaymentId,
+  displayedPlanFor,
+  getUsdZarQuote,
   monthlyPlanFor,
   payFastConfig,
   payFastSignature,
   payFastOrderedSignature,
+  zarMonthlyAmountFromUsd,
   type BillableAccount,
 } from "@/lib/billing/payfast";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
+import { resolveBusinessPlanAccess } from "@/lib/billing/access-rules";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -39,29 +43,69 @@ export async function GET(request: Request) {
   const [user, config] = await Promise.all([
     mongoDb
       .collection("user")
-      .findOne({ email: session.user.email }, { projection: { _id: 1, createdAt: 1 } }),
+      .findOne({ email: session.user.email.toLowerCase() }, { projection: { _id: 1, createdAt: 1 } }),
     Promise.resolve(payFastConfig()),
   ]);
   const subscription = user
     ? await mongoDb.collection("subscriptions").findOne({ userId: String(user._id) })
     : null;
+  const expectedPlanId = accountType === "Couple" ? "couple-ai" : `${accountType.toLowerCase()}-monthly`;
+  const currentMandate = Boolean(
+    subscription?.planId === expectedPlanId &&
+    subscription?.amount && (
+      subscription.status === "active" || subscription.status === "past_due" ||
+      (subscription.status === "cancelled" && subscription.cancelAt instanceof Date && subscription.cancelAt > new Date())
+    ),
+  );
+  const quote = currentMandate || subscription?.status === "checkout_pending"
+    ? null
+    : await getUsdZarQuote().catch(() => null);
+  const displayPlan = displayedPlanFor(accountType);
+  const plan = monthlyPlanFor(accountType);
+  const quoteAmount = quote ? zarMonthlyAmountFromUsd(plan.usdMonthlyPrice, quote.rate) : null;
+  const planAccess = resolveBusinessPlanAccess({
+    accountType,
+    createdAt: user?.createdAt,
+    subscription: subscription
+      ? {
+          accountType: subscription.accountType,
+          planId: subscription.planId,
+          status: subscription.status,
+          cancelAt: subscription.cancelAt,
+          pastDueAt: subscription.pastDueAt,
+          updatedAt: subscription.updatedAt,
+          nextBillingDate: subscription.nextBillingDate,
+        }
+      : null,
+  });
   if (accountType === "Couple") {
     const couplePlan = subscription?.planId === "couple-ai" ? subscription : null;
-    const activeCouplePlan = couplePlan?.status === "active";
-    const pending = couplePlan?.status === "checkout_pending" &&
-      couplePlan.checkoutExpiresAt instanceof Date && couplePlan.checkoutExpiresAt > new Date();
+    const activeCouplePlan = couplePlan?.status === "active" && planAccess.reason === "active";
+    const pending = couplePlan?.status === "checkout_pending";
     const cancelled = couplePlan?.status === "cancelled";
+    const inPaymentGrace = couplePlan?.status === "past_due" && planAccess.reason === "payment-grace";
+    const activeNeedsReconciliation = couplePlan?.status === "active" && planAccess.reason === "payment-required";
     return NextResponse.json({
       accountType,
       eligible: true,
       configured: coupleCheckoutConfigured(config),
-      coupleAiAvailable: activeCouplePlan || Boolean(cancelled && couplePlan?.cancelAt instanceof Date && couplePlan.cancelAt > new Date()),
-      payFastZarAmount: monthlyPlanFor("Couple")?.zarAmount ?? null,
+      coupleAiAvailable: activeCouplePlan || inPaymentGrace || Boolean(cancelled && couplePlan?.cancelAt instanceof Date && couplePlan.cancelAt > new Date()),
+      payFastZarAmount: currentMandate ? couplePlan?.amount ?? null : quoteAmount,
+      priceAmount: displayPlan.amount,
+      priceCurrency: "USD",
+      exchangeRate: currentMandate ? couplePlan?.exchangeRate ?? null : quote?.rate ?? null,
+      exchangeRateDate: currentMandate ? couplePlan?.exchangeRateDate ?? null : quote?.rateDate ?? null,
+      quoteAvailable: currentMandate || Boolean(quote),
       subscriptionAmount: couplePlan?.amount ?? null,
 
-      subscriptionStatus: activeCouplePlan ? "active" : pending ? "checkout_pending" : cancelled ? "cancelled" : "not_subscribed",
+      subscriptionStatus: activeCouplePlan ? "active" : inPaymentGrace ? "payment_grace" : activeNeedsReconciliation ? "past_due" : pending ? "checkout_pending" : cancelled ? "cancelled" : "not_subscribed",
+      checkoutPending: pending,
+      checkoutExpiresAt: pending && couplePlan?.checkoutExpiresAt instanceof Date
+        ? couplePlan.checkoutExpiresAt.toISOString()
+        : null,
       cancelAt: couplePlan?.cancelAt instanceof Date ? couplePlan.cancelAt.toISOString() : null,
-      canCancel: activeCouplePlan && couplePlan?.provider === "payfast-sandbox" && Boolean(couplePlan.providerSubscriptionId),
+      canCancel: (activeCouplePlan || inPaymentGrace || activeNeedsReconciliation) && couplePlan?.provider === "payfast-sandbox" && Boolean(couplePlan.providerSubscriptionId),
+      accessUntil: inPaymentGrace ? planAccess.accessUntil?.toISOString() ?? null : null,
       planName: "Couple AI",
       nextBillingDate: subscription?.nextBillingDate instanceof Date
         ? subscription.nextBillingDate.toISOString()
@@ -71,28 +115,45 @@ export async function GET(request: Request) {
   }
   const createdAt = user?.createdAt instanceof Date ? user.createdAt : new Date();
   const trialEndsAt = new Date(createdAt.getTime() + 30 * DAY_MS);
-  const plan = monthlyPlanFor(accountType as BillableAccount);
+  const isInPaymentGrace = planAccess.reason === "payment-grace";
+  const checkoutPending = subscription?.status === "checkout_pending";
+  const subscriptionStatus = planAccess.reason === "trial"
+    ? "trial"
+    : isInPaymentGrace
+    ? "payment_grace"
+    : planAccess.reason === "payment-required" && subscription?.status === "active"
+      ? "past_due"
+    : subscription?.status ?? (trialEndsAt.getTime() > Date.now() ? "trial" : "payment_required");
   return NextResponse.json({
     accountType,
     eligible: true,
     configured: Boolean(
       plan && config.merchantId && config.merchantKey && config.passphrase && config.appUrl,
     ),
-    usdMonthlyPrice: plan?.usdMonthlyPrice ?? "10.00",
-    payFastZarAmount: plan?.zarAmount ?? null,
+    usdMonthlyPrice: plan.usdMonthlyPrice,
+    priceAmount: displayPlan.amount,
+    priceCurrency: "USD",
+    payFastZarAmount: currentMandate ? subscription?.amount ?? null : quoteAmount,
+    exchangeRate: currentMandate ? subscription?.exchangeRate ?? null : quote?.rate ?? null,
+    exchangeRateDate: currentMandate ? subscription?.exchangeRateDate ?? null : quote?.rateDate ?? null,
+    quoteAvailable: currentMandate || Boolean(quote),
     trialEndsAt: trialEndsAt.toISOString(),
     trialDaysRemaining: Math.max(0, Math.ceil((trialEndsAt.getTime() - Date.now()) / DAY_MS)),
-    subscriptionStatus:
-      subscription?.status ?? (trialEndsAt.getTime() > Date.now() ? "trial" : "payment_required"),
+    subscriptionStatus,
+    checkoutPending,
+    checkoutExpiresAt: checkoutPending && subscription?.checkoutExpiresAt instanceof Date
+      ? subscription.checkoutExpiresAt.toISOString()
+      : null,
     planName: subscription?.planId === "couple-ai" ? "Couple AI" : `${accountType} monthly plan`,
     subscriptionCurrency: subscription?.currency ?? "ZAR",
-    subscriptionAmount: subscription?.amount ?? plan?.zarAmount ?? null,
+    subscriptionAmount: subscription?.amount ?? null,
     nextBillingDate: subscription?.nextBillingDate instanceof Date
       ? subscription.nextBillingDate.toISOString()
       : null,
     cancelAt: subscription?.cancelAt instanceof Date ? subscription.cancelAt.toISOString() : null,
     paymentStatus: subscription?.status ?? (trialEndsAt.getTime() > Date.now() ? "trial" : "payment_required"),
-    canCancel: subscription?.status === "active" && subscription?.provider === "payfast-sandbox" && Boolean(subscription?.providerSubscriptionId),
+    canCancel: (subscription?.status === "active" || subscription?.status === "past_due") && subscription?.provider === "payfast-sandbox" && Boolean(subscription?.providerSubscriptionId),
+    accessUntil: isInPaymentGrace ? planAccess.accessUntil?.toISOString() ?? null : null,
   });
 }
 
@@ -149,6 +210,15 @@ export async function POST(request: Request) {
     }
   }
 
+  const quote = await getUsdZarQuote().catch(() => null);
+  if (!quote) {
+    return NextResponse.json(
+      { message: "The current USD-to-rand rate is unavailable. Please try again shortly." },
+      { status: 503 },
+    );
+  }
+  const zarAmount = zarMonthlyAmountFromUsd(plan.usdMonthlyPrice, quote.rate);
+
   await ensureMongoIndexes();
   const user = await mongoDb
     .collection("user")
@@ -165,10 +235,11 @@ export async function POST(request: Request) {
   );
   const trialIsOpen = accountType !== "Couple" && trialEndsAt.getTime() > now.getTime();
   const planId = accountType === "Couple" ? "couple-ai" : `${accountType.toLowerCase()}-monthly`;
-  const initialAmount = trialIsOpen ? "0.00" : plan.zarAmount;
-  // PayFast uses a ZAR recurring amount. MCP may let eligible buyers choose a card currency at checkout.
+  const initialAmount = trialIsOpen ? "0.00" : zarAmount;
+  // PayFast mandates use one fixed ZAR amount; record the USD/ZAR reference rate used to set it.
   const firstBillingDate = trialIsOpen ? trialEndsAt : addOneMonth(now);
   const paymentId = createPaymentId();
+  const checkoutExpiresAt = new Date(now.getTime() + 20 * 60 * 1000);
   const subscriptions = mongoDb.collection("subscriptions");
   const existing = await subscriptions.findOne({ userId });
   if (existing?.status === "active" ||
@@ -179,13 +250,9 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   }
-  if (
-    existing?.status === "checkout_pending" &&
-    existing.checkoutExpiresAt instanceof Date &&
-    existing.checkoutExpiresAt > now
-  ) {
+  if (existing?.status === "checkout_pending") {
     return NextResponse.json(
-      { message: "A PayFast checkout is already in progress for this account." },
+      { message: "A PayFast checkout is still awaiting confirmation. Check its status before trying again." },
       { status: 409 },
     );
   }
@@ -199,7 +266,6 @@ export async function POST(request: Request) {
         } : {}),
         $or: [
           { status: { $ne: "checkout_pending" } },
-          { status: "checkout_pending", checkoutExpiresAt: { $lte: now } },
         ],
       },
       {
@@ -209,7 +275,7 @@ export async function POST(request: Request) {
           planId,
           status: "checkout_pending",
           checkoutPaymentId: paymentId,
-          checkoutExpiresAt: new Date(now.getTime() + 20 * 60 * 1000),
+          checkoutExpiresAt,
           updatedAt: now,
         },
         $setOnInsert: { createdAt: now },
@@ -240,7 +306,7 @@ export async function POST(request: Request) {
     item_name: accountType === "Couple" ? "Yes Planner Couple AI" : `Yes Planner ${accountType} monthly plan`,
     subscription_type: "1",
     billing_date: firstBillingDate.toISOString().slice(0, 10),
-    recurring_amount: plan.zarAmount,
+    recurring_amount: zarAmount,
     frequency: "3",
     cycles: "0",
   };
@@ -254,8 +320,12 @@ export async function POST(request: Request) {
       userId,
       accountType,
       planId,
-      amount: plan.zarAmount,
+      amount: zarAmount,
       usdMonthlyPrice: plan.usdMonthlyPrice,
+      exchangeRate: quote.rate,
+      exchangeRateDate: quote.rateDate,
+      exchangeRateSource: quote.source,
+      exchangeRateLockedAt: now,
       initialAmount,
       currency: "ZAR",
       provider: "payfast-sandbox",
@@ -281,7 +351,17 @@ export async function POST(request: Request) {
   return NextResponse.json({
     action: config.baseUrl,
     fields,
+    quote: {
+      usdMonthlyPrice: plan.usdMonthlyPrice,
+      zarMonthlyAmount: zarAmount,
+      exchangeRate: quote.rate,
+      exchangeRateDate: quote.rateDate,
+      exchangeRateSource: quote.source,
+      lockedForMandate: true,
+      firstBillingDate: firstBillingDate.toISOString(),
+    },
     trialEndsAt: trialEndsAt.toISOString(),
+    checkoutExpiresAt: checkoutExpiresAt.toISOString(),
     firstBillingDate: firstBillingDate.toISOString(),
   });
 }

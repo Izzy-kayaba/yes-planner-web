@@ -11,6 +11,7 @@ import {
   type PlatformRole,
 } from "@/lib/auth/roles";
 import { mongoDb } from "@/lib/mongodb";
+import { getBusinessPlanAccess } from "@/lib/billing/access";
 
 export type AuthorizedSession = AuthSession & {
   user: AuthSession["user"] & { role: PlatformRole; accountType: AccountType | null };
@@ -55,7 +56,7 @@ export async function getAuthorizedSession(requestHeaders?: Headers) {
 
 export async function requireApiSession(
   requestHeaders: Headers,
-  options: { allowIncompleteProfile?: boolean; allowUnverified?: boolean } = {},
+  options: { allowIncompleteProfile?: boolean; allowUnverified?: boolean; allowUnpaidPlan?: boolean } = {},
 ): Promise<ApiSessionResult> {
   const session = await getAuthorizedSession(requestHeaders);
   if (!session) {
@@ -82,6 +83,21 @@ export async function requireApiSession(
         error: NextResponse.json(
           { message: "Complete your profile and phone number before continuing." },
           { status: 403 },
+        ),
+      };
+    }
+  }
+  const accountType = session.user.accountType;
+  if (!options.allowUnpaidPlan && (accountType === "Vendor" || accountType === "Venue")) {
+    const access = await getBusinessPlanAccess(session.user.email, accountType);
+    if (!access.allowed) {
+      return {
+        error: NextResponse.json(
+          {
+            code: "BUSINESS_SUBSCRIPTION_REQUIRED",
+            message: `Your trial has ended. An active ${accountType} subscription is required to use business features. Open Billing to continue.`,
+          },
+          { status: 402 },
         ),
       };
     }
@@ -137,7 +153,7 @@ export async function requiresOnboarding(session: AuthorizedSession) {
 
 export async function requirePageRole(
   allowedRoles?: readonly PlatformRole[],
-  options: { allowUnverified?: boolean; allowIncompleteProfile?: boolean } = {},
+  options: { allowUnverified?: boolean; allowIncompleteProfile?: boolean; allowUnpaidPlan?: boolean } = {},
 ) {
   const session = await getAuthorizedSession();
   if (!session) redirect("/login");
@@ -156,6 +172,13 @@ export async function requirePageRole(
       { projection: { firstName: 1, lastName: 1, phoneNumber: 1 } },
     );
     if (!user?.firstName || !user?.lastName || !user?.phoneNumber) redirect("/onboarding");
+  }
+  if (
+    !options.allowUnpaidPlan &&
+    (session.user.role === "Vendor" || session.user.role === "Venue")
+  ) {
+    const access = await getBusinessPlanAccess(session.user.email, session.user.role);
+    if (!access.allowed) redirect("/billing");
   }
   return session;
 }

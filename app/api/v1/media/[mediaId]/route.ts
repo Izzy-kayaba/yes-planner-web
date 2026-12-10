@@ -33,6 +33,7 @@ export async function DELETE(request: Request, context: RouteContext) {
   const authentication = await requireApiSession(request.headers, {
     allowIncompleteProfile: true,
     allowUnverified: true,
+    allowUnpaidPlan: true,
   });
   if (authentication.error) return authentication.error;
   const { mediaId } = await context.params;

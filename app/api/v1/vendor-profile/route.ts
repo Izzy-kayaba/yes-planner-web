@@ -78,6 +78,7 @@ export async function GET(request: Request) {
   const authentication = await requireApiSession(request.headers, {
     allowIncompleteProfile: true,
     allowUnverified: true,
+    allowUnpaidPlan: true,
   });
   if (authentication.error) return authentication.error;
   const profile = await mongoDb
@@ -91,6 +92,7 @@ export async function PUT(request: Request) {
   const authentication = await requireApiSession(request.headers, {
     allowIncompleteProfile: true,
     allowUnverified: true,
+    allowUnpaidPlan: true,
   });
   if (authentication.error) return authentication.error;
   if (

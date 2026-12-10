@@ -42,8 +42,13 @@ export function visibleVendorStages(filter: Document = {}): Document[] {
         from: "subscriptions",
         localField: "marketplaceOwnerId",
         foreignField: "userId",
-        pipeline: [{ $project: { status: 1 } }],
+        pipeline: [{ $project: { status: 1, cancelAt: 1, pastDueAt: 1, updatedAt: 1, nextBillingDate: 1 } }],
         as: "marketplaceSubscriptions",
+      },
+    },
+    {
+      $set: {
+        marketplaceSubscription: { $arrayElemAt: ["$marketplaceSubscriptions", 0] },
       },
     },
     {
@@ -62,7 +67,59 @@ export function visibleVendorStages(filter: Document = {}): Document[] {
               { "marketplaceOwners.banned": { $ne: true } },
               {
                 $or: [
-                  { "marketplaceSubscriptions.status": "active" },
+                  {
+                    $expr: {
+                      $and: [
+                        { $eq: ["$marketplaceSubscription.status", "active"] },
+                        {
+                          $or: [
+                            { $eq: [{ $ifNull: ["$marketplaceSubscription.nextBillingDate", null] }, null] },
+                            { $gt: ["$marketplaceSubscription.nextBillingDate", now] },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                  {
+                    $expr: {
+                      $and: [
+                        { $eq: ["$marketplaceSubscription.status", "active"] },
+                        { $lte: ["$marketplaceSubscription.nextBillingDate", now] },
+                        {
+                          $gt: [
+                            { $add: ["$marketplaceSubscription.nextBillingDate", 7 * 24 * 60 * 60 * 1000] },
+                            now,
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                  {
+                    $expr: {
+                      $and: [
+                        { $eq: ["$marketplaceSubscription.status", "cancelled"] },
+                        { $gt: ["$marketplaceSubscription.cancelAt", now] },
+                      ],
+                    },
+                  },
+                  {
+                    $expr: {
+                      $and: [
+                        { $eq: ["$marketplaceSubscription.status", "past_due"] },
+                        {
+                          $gt: [
+                            {
+                              $add: [
+                                { $ifNull: ["$marketplaceSubscription.pastDueAt", "$marketplaceSubscription.updatedAt"] },
+                                7 * 24 * 60 * 60 * 1000,
+                              ],
+                            },
+                            now,
+                          ],
+                        },
+                      ],
+                    },
+                  },
                   { $expr: { $gt: ["$marketplaceTrialEndsAt", now] } },
                 ],
               },
@@ -85,6 +142,7 @@ export function visibleVendorStages(filter: Document = {}): Document[] {
         "marketplaceOwnerId",
         "marketplaceTrialEndsAt",
         "marketplaceSubscriptions",
+        "marketplaceSubscription",
       ],
     },
   ];

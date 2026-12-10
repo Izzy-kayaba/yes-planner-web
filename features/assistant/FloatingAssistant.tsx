@@ -38,10 +38,29 @@ export function FloatingAssistant({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const widgetRef = useRef<HTMLDivElement>(null);
   const ready = Boolean(access?.allowed && configured);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    function closeOnOutsidePointer(event: PointerEvent) {
+      if (event.target instanceof Node && !widgetRef.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [open]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -60,22 +79,22 @@ export function FloatingAssistant({
       });
       setMessages([...next, { role: "assistant", content: result.message }]);
     } catch (cause) {
-      setError(cause instanceof Error ? text(cause.message) : text("The AI assistant could not reply just now. Try again."));
+      setError(cause instanceof Error ? text(cause.message) : text("Sapphire could not reply just now. Try again."));
     } finally {
       setBusy(false);
     }
   }
 
   const lockedMessage = !access
-    ? "The AI assistant is unavailable for this account."
+    ? "Sapphire is unavailable for this account."
     : !access.allowed
       ? access.accountType === "Couple"
-        ? "The AI assistant is a premium Couple feature. Unlock it for $5 per month to get planning help tailored to your wedding."
-        : "An active subscription is required to use the AI assistant after the trial."
-      : "The AI assistant is not connected yet. No message will be sent until setup is complete.";
+        ? "Unlock Sapphire with Couple AI."
+        : "Sapphire is available with an active plan."
+      : "Sapphire is unavailable right now.";
 
   return (
-    <div className="assistant-widget">
+    <div className="assistant-widget" ref={widgetRef}>
       <section
         id="assistant-widget-panel"
         className={`assistant-widget-panel${open ? " is-open" : ""}`}
@@ -86,13 +105,13 @@ export function FloatingAssistant({
         <header className="assistant-widget-header">
             <AssistantLogo />
             <div>
-              <h2 id="assistant-widget-title">{text("AI assistant")}</h2>
+              <h2 id="assistant-widget-title">Sapphire</h2>
               <p>{text("Your wedding planning helper")}</p>
             </div>
             <button
               className="assistant-widget-minimize"
               type="button"
-              aria-label={text("Minimize AI assistant")}
+              aria-label={text("Minimize Sapphire")}
               title={text("Minimize")}
               onClick={() => setOpen(false)}
             >
@@ -103,7 +122,17 @@ export function FloatingAssistant({
             {!ready ? (
               <div className="assistant-widget-locked" role="status">
                 <LockKeyhole size={18} aria-hidden="true" />
-                <div><p>{text(lockedMessage)}</p>{access?.accountType === "Couple" && !access.allowed ? <a className="button button-primary" href="/settings?tab=billing">{text("Unlock Couple AI")} →</a> : null}</div>
+                <div>
+                  <p>{text(lockedMessage)}</p>
+                  {access && !access.allowed ? (
+                    <a
+                      className="button button-primary"
+                      href={access.accountType === "Couple" ? "/settings?tab=billing" : "/billing"}
+                    >
+                      {text(access.accountType === "Couple" ? "Unlock Couple AI" : "View billing")} →
+                    </a>
+                  ) : null}
+                </div>
               </div>
             ) : (
               <>
@@ -117,18 +146,18 @@ export function FloatingAssistant({
                   </article>
                 ) : messages.map((message, index) => (
                   <article className={`assistant-widget-message ${message.role}`} key={`${index}-${message.role}`}>
-                    <strong>{message.role === "assistant" ? text("AI assistant") : text("You")}</strong>
+                    <strong>{message.role === "assistant" ? "Sapphire" : text("You")}</strong>
                     <p>{message.content}</p>
                   </article>
                 ))}
-                {busy ? <p className="assistant-widget-status" role="status">{text("AI assistant is thinking…")}</p> : null}
+                {busy ? <p className="assistant-widget-status" role="status">{text("Sapphire is thinking…")}</p> : null}
                 {error ? <p className="assistant-widget-error" role="alert">{error}</p> : null}
               </>
             )}
         </div>
         {ready ? (
             <form className="assistant-widget-composer" onSubmit={(event) => void send(event)}>
-              <label className="sr-only" htmlFor="assistant-widget-message">{text("Ask the AI assistant a question")}</label>
+              <label className="sr-only" htmlFor="assistant-widget-message">{text("Ask Sapphire a question")}</label>
               <textarea
                 id="assistant-widget-message"
                 ref={inputRef}
@@ -140,13 +169,13 @@ export function FloatingAssistant({
                     event.currentTarget.form?.requestSubmit();
                   }
                 }}
-                placeholder={text("Ask the AI assistant…")}
+                placeholder={text("Ask Sapphire…")}
                 value={draft}
               />
               <button className="assistant-widget-send" disabled={!draft.trim() || busy} type="submit" aria-label={text("Send message")}>
                 <ArrowUp size={19} />
               </button>
-              <p>{text("The AI assistant can make mistakes. Check important wedding details with the people involved.")}</p>
+              <p>{text("Sapphire can make mistakes. Check important wedding details with the people involved.")}</p>
             </form>
         ) : null}
       </section>
@@ -155,12 +184,12 @@ export function FloatingAssistant({
         type="button"
         aria-expanded={open}
         aria-controls="assistant-widget-panel"
-        aria-label={text(open ? "Open minimized AI assistant chat" : "Open AI assistant chat")}
-        title={text("AI assistant")}
+        aria-label={text(open ? "Open minimized Sapphire chat" : "Open Sapphire chat")}
+        title="Sapphire"
         onClick={() => setOpen((value) => !value)}
       >
         <AssistantLogo />
-        <span className="assistant-float-label">{text("AI assistant")}</span>
+        <span className="assistant-float-label">Sapphire</span>
       </button>
     </div>
   );

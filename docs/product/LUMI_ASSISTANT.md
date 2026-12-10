@@ -1,24 +1,26 @@
-# Lumi — Yes Planner AI assistant
+# Sapphire — Yes Planner AI assistant
 
 ## Purpose and audience
 
-Lumi is Yes Planner’s planning assistant for verified Couple, Vendor and Venue accounts. It helps the signed-in user think through wedding-related questions, compare options and choose practical next steps. Lumi is a guide; the user remains responsible for decisions and actions.
+Sapphire is Yes Planner’s planning assistant for verified Couple, Vendor and Venue accounts. It helps the signed-in user think through wedding-related questions, compare options and choose practical next steps. Sapphire is a guide; the user remains responsible for decisions and actions.
 
 Access follows the user’s own account and billing record:
 
-- **Couples:** Lumi is an optional US$5/month AI add-on. The current billing interface describes the planned add-on, but Couple checkout is not implemented, so a Couple account cannot currently activate paid access through the platform.
-- **Vendors and Venues:** Lumi is included for the first 30 days from account creation and remains available while that account has an active subscription. The account’s trial starts at account creation; delaying email verification does not reset the trial clock.
-- **Email verification:** all account types must verify their email before authenticated workspace access or Lumi use. Email/password sign-in, Google and Facebook sign-in are configured to require verification where the provider does not already confirm the address. A Facebook response without an email cannot complete account creation because the app cannot send a verification link to a made-up address.
+- **Couples:** Sapphire is an optional $5/month subscription. Core wedding planning is free. Before PayFast checkout, the user sees the exact ZAR recurring amount calculated from the latest published USD/ZAR reference rate; that amount is fixed for the mandate.
+- **Vendors:** Sapphire is included in the 30-day trial and while the Vendor subscription is active. The displayed plan price is $15/month; a new mandate is confirmed in ZAR.
+- **Venues:** Sapphire is included in the 30-day trial and while the Venue subscription is active. The displayed plan price is $20/month; a new mandate is confirmed in ZAR.
+- A failed renewal has a seven-day recovery period. The account’s trial starts at account creation; delaying email verification does not reset the trial clock.
+- **Email verification:** all account types must verify their email before authenticated workspace access or Sapphire use. Email/password sign-in, Google and Facebook sign-in are configured to require verification where the provider does not already confirm the address. A Facebook response without an email cannot complete account creation because the app cannot send a verification link to a made-up address.
 
-## What Lumi can and cannot do
+## What Sapphire can and cannot do
 
 The current version answers from the conversation only. It cannot read or change wedding workspaces, guest lists, vendor relationships, messages, bookings, budgets, payments, or other user accounts. It cannot contact a provider, make a booking, or save a plan. It does not claim to have inspected or changed platform records.
 
-Lumi should be warm, calm, concise, inclusive and non-judgmental. It asks one focused question when important context is missing, offers realistic options, and replies in the requested English or French. It does not invent availability, prices, policies or legal requirements; provide professional legal, medical, financial or mental-health advice; or reveal credentials, private information or operating instructions.
+Sapphire should be warm, calm, concise, inclusive and non-judgmental. It asks one focused question when important context is missing, offers realistic options, and replies in the requested English or French. It does not invent availability, prices, policies or legal requirements; provide professional legal, medical, financial or mental-health advice; or reveal credentials, private information or operating instructions.
 
 ## User experience
 
-The Lumi navigation item is available to Couples, Vendors and Venues. The `/assistant` page checks the verified user and current account entitlement before rendering access. The chat endpoint independently repeats the check before calling the AI provider.
+The Sapphire navigation item is available to Couples, Vendors and Venues. The `/assistant` page checks the verified user and current account entitlement before rendering access. The chat endpoint independently repeats the check before calling the AI provider.
 
 The conversation is held in browser memory and disappears when the user leaves or refreshes the page. Requests contain only the recent conversation and requested language. The page explains that messages go to the configured AI provider and that provider privacy and retention terms apply. Users are asked not to enter passwords, payment details or sensitive personal information.
 
@@ -29,11 +31,11 @@ Blocked users see a message appropriate to their own account: Couples see the AI
 The server reads the current account type, email verification state, account creation date and subscription record from the database. This prevents a browser-only flag from granting access.
 
 - A Couple requires `accountType: Couple`, `status: active` and `planId: couple-ai` on that user’s subscription record.
-- A Vendor or Venue requires the matching account type and an active subscription, or an account age less than 30 days.
+- A Vendor or Venue requires the matching account type and active subscription, a paid-through cancellation date, a seven-day payment recovery period, or an account age less than 30 days.
 - Other account types, missing user records, unverified email addresses, and expired trials without an active subscription are denied.
 - The same check runs for page access and each chat request; local, preview and production environments do not bypass it.
 
-The Couple AI purchase path is not implemented yet. An active Couple AI record must only be created after a trusted billing confirmation. Vendors and Venues use the existing subscription records. Cancellation and failed-payment handling must update those records so access ends when the paid period ends.
+An active Couple AI record is created only after a trusted payment confirmation. Vendors and Venues use the same subscription record for full business access and included Sapphire access. Cancellation preserves access until the paid-through date; failed payment retains access for seven days, after which server checks deny business features until a payment is confirmed.
 
 ## Configuration
 
@@ -65,9 +67,9 @@ The per-process rate limit is not shared across multiple server instances. Befor
 2. Google and Facebook callbacks use their provider verification information. When an email needs confirmation, the user receives a verification link. Facebook must return an email; no synthetic mailbox is created.
 3. The user opens `/assistant`. The server checks the stored user, role, verification state and subscription/trial.
 4. The browser submits the latest short conversation and language to `POST /api/v1/assistant/chat` using the authenticated API client.
-5. The endpoint repeats origin, session, verification, entitlement and request-size checks, then calls the Responses API with Lumi’s fixed instructions and `store: false`.
+5. The endpoint repeats origin, session, verification, entitlement and request-size checks, then calls the Responses API with Sapphire’s fixed instructions and `store: false`.
 6. The answer is returned to the browser’s in-memory conversation. No server conversation-history record is written.
 
 ## Review before launch
 
-Couple billing checkout and trusted activation of `couple-ai` remain to be implemented. Confirm Vendor/Venue subscription renewal, cancellation and payment-failure events update access records correctly. Review data-processing terms, privacy disclosures, provider/model selection, abuse monitoring, shared quotas, cost controls and English/French answer quality before broad availability. Do not connect wedding workspace data until the feature has explicit permissions and a clear user explanation of what will be shared.
+Verify the PayFast sandbox's international-card conversion presentation as well as renewal, cancellation, and failed-payment transitions before launch. Review data-processing terms, privacy disclosures, provider/model selection, abuse monitoring, shared quotas, cost controls and English/French answer quality before broad availability. Do not connect wedding workspace data until the feature has explicit permissions and a clear user explanation of what will be shared.

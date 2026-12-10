@@ -28,6 +28,7 @@ export default async function OnboardingPage() {
   const session = await requirePageRole(["Couple", "Venue", "Vendor"], {
     allowUnverified: true,
     allowIncompleteProfile: true,
+    allowUnpaidPlan: true,
   });
   const [user, wedding, vendor, venueVendors] = await Promise.all([
     mongoDb.collection("user").findOne({ email: session.user.email }),

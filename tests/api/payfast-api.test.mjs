@@ -3,7 +3,48 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 
 process.env.NODE_ENV = "test";
-const { payFastApiHeaders, payFastConfig } = await import("../../lib/billing/payfast.ts");
+const {
+  displayedPlanFor,
+  getUsdZarQuote,
+  monthlyPlanFor,
+  payFastApiHeaders,
+  payFastConfig,
+  zarMonthlyAmountFromUsd,
+} = await import("../../lib/billing/payfast.ts");
+
+test("USD plan prices are shown consistently regardless of account display preference", () => {
+  assert.equal(monthlyPlanFor("Couple").currency, "USD");
+  assert.equal(monthlyPlanFor("Vendor").currency, "USD");
+  assert.equal(monthlyPlanFor("Venue").currency, "USD");
+  assert.deepEqual(displayedPlanFor("Couple", "USD"), { amount: "5.00", currency: "USD" });
+  assert.deepEqual(displayedPlanFor("Vendor", "USD"), { amount: "15.00", currency: "USD" });
+  assert.deepEqual(displayedPlanFor("Venue", "USD"), { amount: "20.00", currency: "USD" });
+  assert.deepEqual(displayedPlanFor("Vendor", "ZAR"), { amount: "15.00", currency: "USD" });
+  assert.deepEqual(displayedPlanFor("Venue", "ZAR"), { amount: "20.00", currency: "USD" });
+});
+
+test("the reference USD/ZAR quote is validated and converted to a two-decimal rand amount", async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  let calledUrl = "";
+  const quote = await getUsdZarQuote(async (url) => {
+    calledUrl = String(url);
+    return new Response(JSON.stringify({ base: "USD", quote: "ZAR", rate: 18.75, date: today }), { status: 200 });
+  });
+
+  assert.match(calledUrl, /api\.frankfurter\.dev\/v2\/rate\/usd\/zar/);
+  assert.deepEqual(quote, { rate: 18.75, rateDate: today, source: "Frankfurter reference rate" });
+  assert.equal(zarMonthlyAmountFromUsd("5.00", quote.rate), "93.75");
+  assert.equal(zarMonthlyAmountFromUsd("15.00", quote.rate), "281.25");
+  assert.equal(zarMonthlyAmountFromUsd("20.00", quote.rate), "375.00");
+  assert.equal(zarMonthlyAmountFromUsd("5.01", 18.75), "93.94");
+});
+
+test("invalid, stale, or unavailable FX quotes cannot be used to start a mandate", async () => {
+  const invalid = async (payload) => getUsdZarQuote(async () => new Response(JSON.stringify(payload), { status: 200 }));
+  await assert.rejects(invalid({ base: "ZAR", quote: "USD", rate: 18.75, date: new Date().toISOString().slice(0, 10) }));
+  await assert.rejects(invalid({ base: "USD", quote: "ZAR", rate: 18.75, date: "2000-01-01" }));
+  await assert.rejects(getUsdZarQuote(async () => new Response("unavailable", { status: 503 })));
+});
 
 test("PayFast uses the app's canonical site URL instead of a duplicate setting", () => {
   const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;

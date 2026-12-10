@@ -1,56 +1,54 @@
 import "server-only";
 
 import { mongoDb } from "@/lib/mongodb";
+import { resolveBusinessPlanAccess } from "@/lib/billing/access-rules";
 import type { AuthorizedSession } from "@/lib/auth/session";
 
-const TRIAL_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type LumiAccountType = "Couple" | "Vendor" | "Venue";
 export type LumiAccess = {
   allowed: boolean;
-  reason: "active-plan" | "trial" | "trial-ended" | "plan-required";
+  reason: "active-plan" | "trial" | "payment-grace" | "trial-ended" | "plan-required";
   accountType: LumiAccountType;
   trialDaysRemaining: number;
 };
 
 export type LumiAccessView = LumiAccess | null;
 
-function dateValue(value: unknown) {
-  const date = value instanceof Date ? value : typeof value === "string" ? new Date(value) : null;
-  return date && Number.isFinite(date.getTime()) ? date : null;
-}
-
 export function resolveLumiAccess(
   input: {
     accountType: LumiAccountType;
     createdAt: unknown;
-    subscription: { accountType?: unknown; planId?: unknown; status?: unknown; cancelAt?: unknown } | null;
+    subscription: { accountType?: unknown; planId?: unknown; status?: unknown; cancelAt?: unknown; pastDueAt?: unknown; updatedAt?: unknown; nextBillingDate?: unknown } | null;
   },
   now = Date.now(),
 ): LumiAccess {
   const { accountType, subscription } = input;
-  const cancelAt = dateValue(subscription?.cancelAt);
-  const subscriptionIsEntitled =
-    subscription?.status === "active" ||
-    (subscription?.status === "cancelled" && cancelAt !== null && cancelAt.getTime() > now);
-  const matchingActiveSubscription =
-    subscriptionIsEntitled &&
-    subscription.accountType === accountType &&
-    (accountType !== "Couple" || subscription.planId === "couple-ai");
+  const businessAccess = resolveBusinessPlanAccess({
+    accountType,
+    createdAt: input.createdAt,
+    subscription,
+  }, now);
+  const matchingActiveSubscription = accountType === "Couple"
+    ? subscription?.accountType === accountType && subscription?.planId === "couple-ai" &&
+      (businessAccess.reason === "active" || businessAccess.reason === "cancelled-until")
+    : businessAccess?.reason === "active" || businessAccess?.reason === "cancelled-until";
 
   if (matchingActiveSubscription) {
     return { allowed: true, reason: "active-plan", accountType, trialDaysRemaining: 0 };
+  }
+
+  if (businessAccess.reason === "payment-grace" &&
+    (accountType !== "Couple" || subscription?.planId === "couple-ai")) {
+    return { allowed: true, reason: "payment-grace", accountType, trialDaysRemaining: 0 };
   }
 
   if (accountType === "Couple") {
     return { allowed: false, reason: "plan-required", accountType, trialDaysRemaining: 0 };
   }
 
-  const createdAt = dateValue(input.createdAt);
-  const trialEndsAt = createdAt ? createdAt.getTime() + TRIAL_DAYS * DAY_MS : 0;
-  const trialDaysRemaining = Math.max(0, Math.ceil((trialEndsAt - now) / DAY_MS));
-  if (trialEndsAt > now) {
+  if (businessAccess.reason === "trial") {
+    const trialDaysRemaining = Math.max(0, Math.ceil(((businessAccess.trialEndsAt?.getTime() ?? now) - now) / (24 * 60 * 60 * 1000)));
     return { allowed: true, reason: "trial", accountType, trialDaysRemaining };
   }
   return { allowed: false, reason: "trial-ended", accountType, trialDaysRemaining: 0 };
@@ -74,6 +72,9 @@ export async function getLumiAccess(session: AuthorizedSession): Promise<LumiAcc
           planId: subscription.planId,
           status: subscription.status,
           cancelAt: subscription.cancelAt,
+          pastDueAt: subscription.pastDueAt,
+          updatedAt: subscription.updatedAt,
+          nextBillingDate: subscription.nextBillingDate,
         }
       : null,
   });

@@ -2,11 +2,13 @@
 
 ## Implemented locally: PayFast sandbox
 
-The authenticated Billing page provides a PayFast sandbox checkout for Vendor and Venue accounts. A Vendor or Venue marketplace listing is visible during the 30-day period that starts when its owner account was created. After that period, the listing remains visible only while the owner's subscription is active. Seeded directory cards and unrelated legacy listings retain their existing visibility rules.
+Customer-facing monthly prices are $5 for Couple AI, $15 for Vendor, and $20 for Venue, regardless of the saved currency preference used for wedding budgets. For each new mandate, the server converts the USD plan price to ZAR using the latest published USD/ZAR reference rate, rounds to cents and presents the exact recurring rand amount for confirmation. It saves the amount, rate, rate date and source on the payment and subscription records. PayFast recurring mandates use a fixed ZAR amount; that amount stays fixed for that mandate. PayFast Multi-Currency Pricing is a separate merchant setting that may let eligible international cardholders select a card currency at checkout; it does not convert a USD plan price into the mandate's ZAR amount. The Couple workspace itself remains free.
 
-The account page displays a $10 USD monthly plan price. PayFast recurring subscriptions are configured in ZAR, so each sandbox environment must explicitly set the recurring rand amount. The interface shows both values and explains that the $10 value is a plan reference: the recurring PayFast mandate is the configured ZAR amount, and a card issuer or PayFast may apply currency conversion. The application does not calculate an exchange rate. Do not describe the PayFast subscription as a guaranteed fixed $10 USD debit.
+Vendor and Venue accounts receive a 30-day trial from account creation. No card is required to use the trial. A user may establish a PayFast mandate during the trial with a zero initial amount and the recurring charge scheduled for the trial end. If they do not establish a mandate, or do not have an active subscription after the trial, the server restricts business API access. Billing, support, profile maintenance, and personal account settings remain reachable. Marketplace cards are hidden when the trial, paid period, and any recovery window have ended.
 
-Couples' AI assistant plan is $5/month, but the assistant is not implemented. The amount is informational only. Couples cannot start a paid checkout and no payment is collected for that feature.
+The AI assistant is part of the Vendor and Venue trial/paid entitlement. Couples pay only for the optional Couple AI add-on; no subscription is required for their planning workspace.
+
+Cancellation is confirmed with PayFast before local state changes. Access remains through the next scheduled billing date. A failed renewal receives a seven-day recovery period; server feature access and the marketplace listing are paused afterward until payment is confirmed. Existing provider mandates keep their authorized amount; changing the catalog price does not silently alter an existing recurring mandate.
 
 ## Local sandbox configuration
 
@@ -15,10 +17,8 @@ Copy the PayFast sandbox values from the merchant's sandbox account into the loc
 - `PAYFAST_SANDBOX_MERCHANT_ID`
 - `PAYFAST_SANDBOX_MERCHANT_KEY`
 - `PAYFAST_SANDBOX_PASSPHRASE`
-- `PAYFAST_VENDOR_MONTHLY_ZAR_AMOUNT`
-- `PAYFAST_VENUE_MONTHLY_ZAR_AMOUNT`
 
-The app uses `NEXT_PUBLIC_SITE_URL` as its deployment-specific base URL, so no separate PayFast URL is needed. For local UI exploration, set it to `http://localhost:3000`; remotely accessible sandbox checks need an HTTPS tunnel URL because PayFast cannot send notifications to plain localhost. Sandbox checkout stays disabled if the required merchant settings, site URL, or explicit ZAR amount are absent.
+The plan prices are defined with the application and do not need separate price environment variables. The app uses `NEXT_PUBLIC_SITE_URL` as its deployment-specific base URL, so no separate PayFast URL is needed. For local UI exploration, set it to `http://localhost:3000`; remotely accessible sandbox checks need an HTTPS tunnel URL because PayFast cannot send notifications to plain localhost. Sandbox checkout stays disabled if the merchant settings or site URL are absent. Checkout sends the ZAR recurring amount derived from the USD plan price and the latest published reference rate, independent of the account's wedding-budget currency. If the rate service is unavailable or returns a stale or invalid quote, checkout stops safely and asks the user to retry. Confirm PayFast Multi-Currency Pricing separately in the merchant account before relying on its optional buyer card-currency display.
 
 PayFast's subscription request uses a zero initial amount while the account's 30-day trial is still open, and schedules the configured recurring amount at the trial end. If checkout begins after the trial, the configured amount is charged immediately and later monthly charges follow PayFast's schedule. The server verifies Instant Transaction Notifications (ITNs) with their signature, merchant ID, PayFast validation endpoint, transaction ID and expected amount before updating a subscription. Duplicate provider transaction IDs are recorded once and claimed for a single worker. Failed or cancelled notifications update the local subscription state; an account past its trial with no active subscription is excluded from the public marketplace directory.
 
