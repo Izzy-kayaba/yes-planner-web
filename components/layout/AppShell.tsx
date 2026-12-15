@@ -41,6 +41,8 @@ import { formatDate } from "@/lib/date-time";
 import { platformAdminNavigation, visiblePlatformAdminNavigation } from "@/lib/admin-navigation";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { WorkspacePageBoundary } from "@/components/layout/WorkspacePageBoundary";
+import { FloatingAssistant } from "@/features/assistant/FloatingAssistant";
+import type { LumiAccessView } from "@/lib/assistant/access";
 
 type NavigationItem = {
   labelKey: TranslationKey;
@@ -139,11 +141,17 @@ export function AppShell({
   shellData,
   plannerEligible = false,
   platformPermissions = [],
+  assistantAccess = null,
+  assistantConfigured = false,
+  assistantVisible = true,
 }: {
   children: ReactNode;
   shellData?: DashboardData;
   plannerEligible?: boolean;
   platformPermissions?: readonly PlatformPermission[];
+  assistantAccess?: LumiAccessView;
+  assistantConfigured?: boolean;
+  assistantVisible?: boolean;
 }) {
   const pathname = usePathname();
   const navigationPathname = normalizeNavigationPath(pathname);
@@ -353,6 +361,9 @@ export function AppShell({
           <WorkspacePageBoundary>{children}</WorkspacePageBoundary>
         </main>
       </div>
+      {assistantVisible && (role === "Couple" || role === "Vendor" || role === "Venue") ? (
+        <FloatingAssistant access={assistantAccess} configured={assistantConfigured} />
+      ) : null}
       <Modal
         description="Are you sure you want to log out?"
         onClose={() => setLogoutOpen(false)}

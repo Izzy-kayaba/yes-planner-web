@@ -1,10 +1,38 @@
 export const frenchSupplementalLiterals: Record<string, string> = {
+  "These details belong to your account and are not part of your public business listing.":
+    "Ces informations concernent votre compte et ne font pas partie de votre fiche professionnelle publique.",
+  "Enter your first and last name.": "Saisissez votre prénom et votre nom.",
+  "Include your country code.": "Incluez l’indicatif de votre pays.",
+  "Finish your business setup first. We’ll ask you to verify your email before unlocking the rest of the platform.":
+    "Terminez d’abord la configuration de votre entreprise. Vous devrez ensuite vérifier votre adresse e-mail pour accéder au reste de la plateforme.",
+  "One last step": "Une dernière étape",
+  "Verify your email to unlock your workspace":
+    "Vérifiez votre adresse e-mail pour accéder à votre espace",
+  "You’re signed in. We sent a verification link to":
+    "Vous êtes connecté. Nous avons envoyé un lien de vérification à",
+  "Open that link to confirm this address and continue to your account.":
+    "Ouvrez ce lien pour confirmer cette adresse et continuer vers votre compte.",
+  "I’ve verified my email": "J’ai vérifié mon adresse e-mail",
+  "Checking…": "Vérification…",
+  "Please wait…": "Veuillez patienter…",
+  "Your email is not verified yet. Open the latest link in your inbox, then check again.":
+    "Votre adresse e-mail n’est pas encore vérifiée. Ouvrez le dernier lien reçu, puis vérifiez à nouveau.",
+  "We could not check your email status. Please try again.":
+    "Nous n’avons pas pu vérifier le statut de votre adresse e-mail. Réessayez.",
+  "Need to use another account?": "Vous souhaitez utiliser un autre compte ?",
+  "Sign out": "Se déconnecter",
+  "Need help?": "Besoin d’aide ?",
+  "You can sign in, but verify your email to unlock your workspace. Enter your email below to request another verification link.":
+    "Vous pouvez vous connecter, mais vous devez vérifier votre adresse e-mail pour accéder à votre espace. Saisissez votre adresse ci-dessous pour demander un nouveau lien.",
+  "You can sign in, but verify your email to unlock your workspace. A verification link has been sent if the address needs confirmation.":
+    "Vous pouvez vous connecter, mais vous devez vérifier votre adresse e-mail pour accéder à votre espace. Un lien a été envoyé si cette adresse doit être confirmée.",
   "Illustrative image": "Image illustrative",
   "Service examples": "Exemples de services",
   "AI-generated illustrations, not photos of this vendor’s work.":
     "Illustrations générées par IA, et non des photos des réalisations de ce prestataire.",
   "Price currency": "Devise du prix",
   "Budget currency": "Devise du budget",
+  "Estimated wedding budget amount": "Montant du budget estimé du mariage",
   "Changing the currency does not convert the amount.":
     "Changer de devise ne convertit pas le montant.",
   "Budget totals by currency": "Totaux du budget par devise",
@@ -61,6 +89,132 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Visual theme": "Thème visuel",
   "Available after publishing": "Disponible après publication",
   "Website actions": "Actions du site",
+  "A clear path to sharing": "Un parcours clair pour partager",
+  "Your guest page, one step at a time": "Votre page invités, étape par étape",
+  ready: "prêts",
+  "Page content": "Contenu de la page",
+  "Names, date and your story": "Noms, date et votre histoire",
+  "Venue and directions": "Lieu et itinéraire",
+  "Help guests find the celebration": "Aidez les invités à trouver le lieu",
+  "Photos and style": "Photos et style",
+  "Choose a cover and page theme": "Choisissez une couverture et un thème",
+  "Review and share": "Vérifier et partager",
+  "Preview privately or publish for guests": "Prévisualisez en privé ou publiez pour les invités",
+  "Your page stays private until you choose Publish. Only guest-facing details belong here.":
+    "Votre page reste privée jusqu’à sa publication. N’ajoutez ici que les informations destinées aux invités.",
+  "Your page is public. Save changes to update it or unpublish it to hide it.":
+    "Votre page est publique. Enregistrez les modifications pour la mettre à jour ou dépubliez-la pour la masquer.",
+  "Unsaved edits": "Modifications non enregistrées",
+  "Saved for preview": "Enregistré pour l’aperçu",
+  "Saving…": "Enregistrement…",
+  "The link could not be copied. Select and copy the address instead.":
+    "Impossible de copier le lien. Sélectionnez et copiez l’adresse directement.",
+  "Current page preview": "Aperçu actuel de la page",
+  "Your cover photo will appear here": "Votre photo de couverture apparaîtra ici",
+  "Guest page": "Page des invités",
+  "A glimpse of your page": "Un aperçu de votre page",
+  "Your welcome message will appear here for guests.":
+    "Votre message de bienvenue apparaîtra ici pour les invités.",
+  "The card above reflects your current edits. Private preview opens the last saved draft; save first to include these changes.":
+    "La carte ci-dessus reflète vos modifications actuelles. L’aperçu privé ouvre le dernier brouillon enregistré ; enregistrez d’abord pour y inclure ces changements.",
+  "The card above and private preview reflect your saved draft. Only wedding managers can open the private preview.":
+    "La carte ci-dessus et l’aperçu privé reflètent votre brouillon enregistré. Seuls les gestionnaires du mariage peuvent ouvrir l’aperçu privé.",
+  "Guest check-in list": "Liste d’accueil des invités",
+  "Save checklist PDF": "Enregistrer la liste en PDF",
+  Billing: "Facturation",
+  "Get help with your wedding budget, tasks and planning questions.":
+    "Obtenez de l’aide pour le budget, les tâches et les questions liées à votre mariage.",
+  "Open Billing to see the monthly price and subscribe to Couple AI.":
+    "Ouvrez Facturation pour voir le prix mensuel et vous abonner à Couple AI.",
+  "Couple AI is an optional R69 per month add-on. Open Billing to subscribe.":
+    "Couple AI est une option facultative à 69 R par mois. Ouvrez Facturation pour vous abonner.",
+  "Couple AI is an optional $5 per month display price. PayFast bills R69 per month in ZAR and may offer a converted amount at checkout. Open Billing to subscribe.":
+    "Couple AI affiche un prix indicatif de 5 $ par mois. PayFast facture 69 R par mois en ZAR et peut proposer un montant converti au paiement. Ouvrez Facturation pour vous abonner.",
+  "The AI assistant is an optional Couple add-on at R69 per month. Unlock it for planning help tailored to your wedding.":
+    "L’assistant IA est une option facultative pour les couples, à 69 R par mois. Activez-le pour obtenir de l’aide adaptée à votre mariage.",
+  "The AI assistant is an optional Couple add-on with a $5 per month display price. PayFast bills R69 per month in ZAR and may offer a converted amount at checkout. Unlock it for planning help tailored to your wedding.":
+    "L’assistant IA est une option facultative pour les couples, avec un prix indicatif de 5 $ par mois. PayFast facture 69 R par mois en ZAR et peut proposer un montant converti au paiement. Activez-le pour obtenir de l’aide adaptée à votre mariage.",
+  "Not active": "Inactif",
+  "Payment pending": "Paiement en attente",
+  "Awaiting PayFast confirmation": "En attente de confirmation de PayFast",
+  "Payment is not confirmed yet. If you paid, check again shortly.":
+    "Le paiement n’est pas encore confirmé. Si vous avez payé, vérifiez à nouveau dans quelques instants.",
+  "Your trial is active. PayFast has not confirmed the subscription setup yet.":
+    "Votre période d’essai est active. PayFast n’a pas encore confirmé la mise en place de l’abonnement.",
+  "Still unresolved? Contact support before retrying to avoid a duplicate payment.":
+    "Le problème persiste ? Contactez l’assistance avant de réessayer afin d’éviter un double paiement.",
+  "Checking payment status…": "Vérification du paiement…",
+  "Check payment status": "Vérifier le statut du paiement",
+  "Why choose Yes Planner": "Pourquoi choisir Yes Planner",
+  "Get discovered. Build lasting client relationships.":
+    "Gagnez en visibilité. Créez des relations durables avec vos clients.",
+  "Be discovered by couples looking for your services":
+    "Soyez visible auprès des couples qui recherchent vos services",
+  "Showcase your services, location, pricing and portfolio in one polished profile":
+    "Présentez vos services, votre zone, vos tarifs et votre portfolio dans un profil soigné",
+  "Receive work requests directly from interested couples":
+    "Recevez directement les demandes des couples intéressés",
+  "Move accepted requests into shared wedding workspaces":
+    "Transformez les demandes acceptées en espaces de mariage partagés",
+  "Keep conversations moving with in-app messaging":
+    "Poursuivez vos échanges grâce à la messagerie intégrée",
+  "Work smarter with Sapphire, included in your plan":
+    "Travaillez plus efficacement avec Sapphire, inclus dans votre offre",
+  "Subscription required": "Abonnement requis",
+  "Unlock Sapphire with Couple AI.": "Débloquez Sapphire avec Couple AI.",
+  "Sapphire is available with an active plan.": "Sapphire est disponible avec un abonnement actif.",
+  "Sapphire is unavailable right now.": "Sapphire est momentanément indisponible.",
+  "View billing": "Voir la facturation",
+  "Payment issue — grace period": "Problème de paiement — délai de grâce",
+  "Payment needs attention": "Un problème de paiement doit être traité",
+  "A payment failed. Access remains during the seven-day payment grace period, until":
+    "Un paiement a échoué. L’accès reste disponible pendant le délai de grâce de sept jours, jusqu’au",
+  "Billing access is paused. Contact support to review the subscription before starting another checkout.":
+    "L’accès aux fonctions payantes est suspendu. Contactez l’assistance pour vérifier l’abonnement avant de relancer un paiement.",
+  "Display price only. PayFast’s recurring amount is":
+    "Prix indicatif uniquement. Le montant récurrent PayFast est de",
+  "per month in ZAR": "par mois en ZAR",
+  "PayFast may show a converted card-currency amount at checkout for eligible international payments.":
+    "PayFast peut afficher un montant converti dans la devise de la carte lors du paiement pour les paiements internationaux éligibles.",
+  "Contact support": "Contacter l’assistance",
+  "Status unavailable": "Statut indisponible",
+  "Checking subscription status...": "Vérification de l’abonnement…",
+  "Plans and payments": "Offres et paiements",
+  "Vendor and Venue accounts receive a 30-day trial, followed by a monthly PayFast subscription.":
+    "Les comptes prestataire et lieu bénéficient d’un essai de 30 jours, puis d’un abonnement mensuel PayFast.",
+  "Your account includes a 30-day trial, followed by a monthly subscription.":
+    "Votre compte comprend un essai de 30 jours, suivi d’un abonnement mensuel.",
+  "Trial days remaining": "Jours d’essai restants",
+  "Monthly plan": "Offre mensuelle",
+  "Continue to PayFast sandbox": "Continuer vers le bac à sable PayFast",
+  "Preparing sandbox checkout…": "Préparation du paiement de test…",
+  "PayFast recurring debit": "Débit récurrent PayFast",
+  "per month": "par mois",
+  "PayFast bills subscriptions in ZAR. Your bank or PayFast may convert the card charge; the USD plan price is a reference, not a guaranteed USD debit.":
+    "PayFast facture les abonnements en ZAR. Votre banque ou PayFast peut convertir le débit de la carte ; le prix en USD est indicatif et ne garantit pas un débit en USD.",
+  "PayFast subscriptions use a ZAR recurring amount. The USD plan price is a reference; PayFast or the card issuer may convert it, so the final USD debit can vary.":
+    "Les abonnements PayFast utilisent un montant récurrent en ZAR. Le prix en USD est indicatif ; PayFast ou l’émetteur de la carte peut le convertir, le montant final en USD peut donc varier.",
+  "This account already has an active subscription.": "Ce compte possède déjà un abonnement actif.",
+  Trial: "Essai",
+  "This page updates automatically.": "Cette page se met à jour automatiquement.",
+  "Could not check payment status.": "Impossible de vérifier le statut du paiement.",
+  "A PayFast checkout is already in progress for this account.":
+    "Un paiement PayFast est déjà en cours pour ce compte.",
+  "Checkout must start from the Yes Planner site.":
+    "Le paiement doit être démarré depuis le site Yes Planner.",
+  "Verify your email before setting up a subscription.":
+    "Vérifiez votre adresse e-mail avant de configurer un abonnement.",
+  "Sandbox billing needs merchant credentials and a monthly price in the local environment.":
+    "La facturation de test nécessite les identifiants marchand et un tarif mensuel dans l’environnement local.",
+  "Sandbox checkout is disabled until the merchant details, site URL, and monthly ZAR recurring amount are configured.":
+    "Le paiement de test est désactivé tant que les identifiants marchand, l’adresse du site et le montant mensuel récurrent en ZAR ne sont pas configurés.",
+  "Could not start sandbox checkout.": "Impossible de démarrer le paiement de test.",
+  "Open PayFast sandbox": "Ouvrir le bac à sable PayFast",
+  "Preparing checklist…": "Préparation de la liste…",
+  Here: "Présent",
+  "Table / seat": "Table / place",
+  "Planning task checklist": "Liste de tâches",
+  Done: "Terminé",
   "Loading wedding website": "Chargement du site du mariage",
   "Create a beautiful private page, then publish it when your guests are ready.":
     "Créez une belle page privée, puis publiez-la lorsque vos invités seront prêts.",
@@ -129,6 +283,12 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Your wedding page is live.": "La page de votre mariage est en ligne.",
   "Your page is now private.": "Votre page est maintenant privée.",
   "Website draft saved.": "Brouillon du site enregistré.",
+  "Your published page has been updated.": "Votre page publiée a été mise à jour.",
+  "Save live updates": "Enregistrer les modifications en ligne",
+  "These edits are not live yet. Saving updates the published page immediately.":
+    "Ces modifications ne sont pas encore visibles. Leur enregistrement met immédiatement à jour la page publiée.",
+  Unpublished: "Non publié",
+  Archived: "Archivé",
   "Choose JPG, PNG or WebP images.": "Choisissez des images JPG, PNG ou WebP.",
   Platform: "Plateforme",
   "Roles and permissions": "Rôles et permissions",
@@ -422,8 +582,6 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Business name": "Nom de l'entreprise",
   "Enter the business name couples will see.":
     "Saisissez le nom de l’entreprise que les couples verront.",
-  "Couples will see this name in the marketplace.":
-    "Les couples verront ce nom sur la place de marché.",
   "Contact name": "Nom du contact",
   "Business description": "Description de l'entreprise",
   "Services offered": "Services proposés",
@@ -531,6 +689,19 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Request could not be updated.": "Demande non mise à jour.",
   "Security controls": "Contrôles de sécurité",
   "Selected work": "Réalisations",
+  "A look at these services": "Aperçu de ces services",
+  "Illustrative examples, not photos of this vendor’s work.":
+    "Exemples illustratifs, et non des photos des réalisations de ce prestataire.",
+  "portfolio image": "image du portfolio",
+  "service example": "exemple de service",
+  "Previous images": "Images précédentes",
+  "Next images": "Images suivantes",
+  "View image": "Voir l’image",
+  "Close image viewer": "Fermer l’image",
+  "Previous image": "Image précédente",
+  "Next image": "Image suivante",
+  "Portfolio image viewer": "Visionneuse du portfolio",
+  "Service example viewer": "Visionneuse des exemples de services",
   "Server protected": "Protégé par le serveur",
   "Set up the details clients and team members will use.": "Configurez les informations utiles.",
   "System administration": "Administration système",
@@ -585,7 +756,6 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Amount (USD)": "Montant (USD)",
   "Ask Gogo about the family blessing and send Lerato the final English translation.":
     "Demander la bénédiction familiale à Gogo et envoyer la traduction à Lerato.",
-  "Authentication required.": "Connexion requise.",
   "Beautiful Day Events": "Beautiful Day Events",
   "Ceremony readings": "Lectures de cérémonie",
   "Committed amount (USD)": "Montant engagé (USD)",
@@ -703,6 +873,10 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Not set": "Non configuré",
   "Social providers": "Fournisseurs de connexion sociale",
   "None connected": "Aucun compte associé",
+  "Connected accounts": "Comptes connectés",
+  "No social accounts connected": "Aucun compte de réseau social connecté",
+  "Email verified": "E-mail vérifié",
+  "Email not verified": "E-mail non vérifié",
   "Send verification email": "Envoyer l’e-mail de vérification",
   "Send test email": "Envoyer un e-mail de test",
   "Sign-in methods": "Méthodes de connexion",
@@ -930,4 +1104,326 @@ export const frenchSupplementalLiterals: Record<string, string> = {
     "Envoyez un lien d'invitation sécurisé et à usage unique, valable 7 jours.",
   "Loading…": "Chargement…",
   "Checking invitation…": "Vérification de l'invitation…",
+  "Your wedding companion": "Votre compagnon de mariage",
+  "AI assistant": "Assistant IA",
+  "Your wedding planning helper": "Votre aide à l’organisation du mariage",
+  Hello: "Bonjour",
+  "I can help you think through your wedding plans. Ask me about details, guests, seating, menus or next steps.":
+    "Je peux vous aider à réfléchir à l’organisation de votre mariage. Posez-moi vos questions sur les détails, les invités, les places, le menu ou les prochaines étapes.",
+  "The AI assistant is unavailable for this account.":
+    "L’assistant IA n’est pas disponible pour ce compte.",
+  "An active Couple AI plan is required to use the AI assistant.":
+    "Un abonnement IA Couple actif est nécessaire pour utiliser l’assistant IA.",
+  "An active subscription is required to use the AI assistant after the trial.":
+    "Un abonnement actif est nécessaire pour utiliser l’assistant IA après l’essai.",
+  "The AI assistant is not connected yet. No message will be sent until setup is complete.":
+    "L’assistant IA n’est pas encore connecté. Aucun message ne sera envoyé avant la fin de la configuration.",
+  "The AI assistant is included in your 30-day Vendor trial. An active Vendor subscription is needed to continue after the trial.":
+    "L’assistant IA est inclus dans votre essai de 30 jours pour prestataires. Un abonnement prestataire actif sera nécessaire après l’essai.",
+  "The AI assistant is included in your 30-day Venue trial. An active Venue subscription is needed to continue after the trial.":
+    "L’assistant IA est inclus dans votre essai de 30 jours pour lieux de réception. Un abonnement actif sera nécessaire après l’essai.",
+  "The AI assistant is an optional $5/month add-on for Couples. Couple subscription checkout is not available yet, and no charge will be made.":
+    "L’assistant IA est une option à 5 $/mois pour les couples. Le paiement n’est pas encore disponible et aucun montant ne sera prélevé.",
+  "Explore the AI assistant": "Découvrir l’assistant IA",
+  "Close chat": "Fermer la conversation",
+  "Close AI assistant chat": "Fermer l’assistant IA",
+  "Close AI assistant": "Fermer l’assistant IA",
+  "Open AI assistant chat": "Ouvrir l’assistant IA",
+  "Ask the AI assistant…": "Posez une question à l’assistant IA…",
+  "A thoughtful planning partner for the decisions, details and little questions along the way.":
+    "Un partenaire attentif pour vos décisions, vos détails et vos petites questions tout au long de l’organisation.",
+  "Chat with Lumi": "Discuter avec Lumi",
+  "A little more clarity, one question at a time.":
+    "Un peu plus de clarté, une question à la fois.",
+  "Lumi helps you think through wedding planning. You stay in charge of every decision.":
+    "Lumi vous aide à réfléchir à l’organisation du mariage. Vous gardez la maîtrise de chaque décision.",
+  "Lumi is part of the Couple AI plan.": "Lumi fait partie de l’offre IA pour les couples.",
+  "Lumi access is $5 per month with the Couple AI plan. Subscription checkout is not available yet, and no charge will be made.":
+    "L’accès à Lumi coûte 5 $ par mois avec l’offre IA pour les couples. Le paiement n’est pas encore disponible et aucun montant ne sera prélevé.",
+  "Lumi is included in your 30-day Vendor trial. An active Vendor subscription is needed to continue after the trial.":
+    "Lumi est inclus dans votre essai de 30 jours pour prestataires. Un abonnement prestataire actif sera nécessaire après l’essai.",
+  "Lumi is included in your 30-day Venue trial. An active Venue subscription is needed to continue after the trial.":
+    "Lumi est inclus dans votre essai de 30 jours pour lieux de réception. Un abonnement lieu actif sera nécessaire après l’essai.",
+  "Your Lumi trial has ended.": "Votre essai de Lumi est terminé.",
+  "Lumi is unavailable for this account.": "Lumi n’est pas disponible pour ce compte.",
+  "Please contact support for help with Lumi access.":
+    "Contactez l’assistance pour obtenir de l’aide concernant l’accès à Lumi.",
+  "The assistant is not connected yet. No message will be sent until setup is complete.":
+    "L’assistant n’est pas encore connecté. Aucun message ne sera envoyé avant la fin de la configuration.",
+  "Your account plan is active.": "L’offre de votre compte est active.",
+  "View plan details": "Voir les détails de l’offre",
+  "Lumi is being prepared.": "Lumi est en préparation.",
+  "The assistant is not connected yet. Your planning workspace is ready, and no message will be sent until setup is complete.":
+    "L’assistant n’est pas encore connecté. Votre espace de planification est prêt et aucun message ne sera envoyé avant la fin de la configuration.",
+  "Your chat stays in this browser and is not saved to your Yes Planner account. Don’t share passwords, payment details or sensitive personal information. Messages are sent to our AI provider to generate replies.":
+    "Votre conversation reste dans ce navigateur et n’est pas enregistrée dans votre compte Yes Planner. Ne partagez pas de mots de passe, de coordonnées de paiement ni d’informations personnelles sensibles. Vos messages sont transmis à notre fournisseur d’IA pour générer les réponses.",
+  "Your chat stays in this browser and is not saved to your Yes Planner account. Don’t share passwords, payment details or sensitive personal information. Messages are sent to our AI provider to generate replies; the provider’s privacy and retention terms apply.":
+    "Votre conversation reste dans ce navigateur et n’est pas enregistrée dans votre compte Yes Planner. Ne partagez pas de mots de passe, de coordonnées de paiement ni d’informations personnelles sensibles. Vos messages sont transmis à notre fournisseur d’IA pour générer les réponses ; les règles de confidentialité et de conservation de ce fournisseur s’appliquent.",
+  "Conversation with Lumi": "Conversation avec Lumi",
+  "Where would you like a hand?": "Pour quoi aimeriez-vous un coup de main ?",
+  "Choose a starting point or ask your own question.":
+    "Choisissez un sujet ou posez votre propre question.",
+  "Help me create a realistic month-by-month wedding plan.":
+    "Aidez-moi à créer un calendrier de mariage réaliste, mois par mois.",
+  "What should I prioritise this week?": "Quelles sont mes priorités cette semaine ?",
+  "Suggest thoughtful questions to ask a venue.":
+    "Proposez-moi des questions utiles à poser à un lieu de réception.",
+  "Help me compare two wedding options.": "Aidez-moi à comparer deux options pour mon mariage.",
+  "Lumi could not reply just now. Try again.":
+    "Lumi ne peut pas répondre pour le moment. Réessayez.",
+  You: "Vous",
+  "Lumi is thinking…": "Lumi réfléchit…",
+  "Ask Lumi a question": "Poser une question à Lumi",
+  "Ask about your plans, priorities or ideas…": "Parlez de vos projets, priorités ou idées…",
+  "Send message": "Envoyer le message",
+  Send: "Envoyer",
+  "Lumi can make mistakes. Check important details with the people involved.":
+    "Lumi peut se tromper. Vérifiez les informations importantes auprès des personnes concernées.",
+  "That message is too long. Please shorten it and try again.":
+    "Ce message est trop long. Raccourcissez-le et réessayez.",
+  "Please send a valid message.": "Veuillez envoyer un message valide.",
+  "One of those messages is invalid or too long.":
+    "L’un de ces messages est invalide ou trop long.",
+  "Please send a new question to continue.": "Posez une nouvelle question pour continuer.",
+  "Lumi could not form a reply. Please try again.":
+    "Lumi n’a pas pu formuler de réponse. Réessayez.",
+  "Lumi could not reply just now. Please try again shortly.":
+    "Lumi ne peut pas répondre pour le moment. Réessayez bientôt.",
+  "This request could not be verified.": "Impossible de vérifier cette demande.",
+  "Authentication required.": "Connexion requise.",
+  "Too many requests. Please try again later.": "Trop de demandes. Réessayez plus tard.",
+  "Lumi is not configured yet.": "Lumi n’est pas encore configuré.",
+  "An active Couple AI plan is required to use Lumi.":
+    "Un abonnement IA Couple actif est nécessaire pour utiliser Lumi.",
+  "Lumi is an optional $5/month add-on for Couples. Couple subscription checkout is not available yet, and no charge will be made.":
+    "Lumi est une option à 5 $/mois pour les couples. Le paiement n’est pas encore disponible et aucun montant ne sera prélevé.",
+  "An active subscription is required to use Lumi after the trial.":
+    "Un abonnement actif est nécessaire pour utiliser Lumi après l’essai.",
+  "Verify your email address before using Lumi.":
+    "Vérifiez votre adresse e-mail avant d’utiliser Lumi.",
+  "This account cannot use Lumi.": "Ce compte ne peut pas utiliser Lumi.",
+  "Check your email to finish creating your account":
+    "Consultez votre e-mail pour terminer la création du compte",
+  "We sent a verification link to": "Nous avons envoyé un lien de vérification à",
+  "Verify this address before signing in. The link returns you to your account setup.":
+    "Vérifiez cette adresse avant de vous connecter. Le lien vous ramènera à la configuration de votre compte.",
+  "Already verified?": "Déjà vérifié ?",
+  "Verify your email address before signing in. Enter your email below to request another verification link.":
+    "Vérifiez votre adresse e-mail avant de vous connecter. Saisissez votre adresse ci-dessous pour demander un nouveau lien.",
+  "Verify your email address before signing in. A verification link has been sent if the address needs confirmation.":
+    "Vérifiez votre adresse e-mail avant de vous connecter. Un lien a été envoyé si cette adresse doit être confirmée.",
+  "If this account needs verification, a new link has been sent.":
+    "Si ce compte doit être vérifié, un nouveau lien a été envoyé.",
+  "We could not send a verification link just now. Please try again.":
+    "Impossible d’envoyer un lien de vérification pour le moment. Réessayez.",
+  "Enter your email address first.": "Saisissez d’abord votre adresse e-mail.",
+  Sapphire: "Sapphire",
+  "Sapphire is unavailable for this account.": "Sapphire n’est pas disponible pour ce compte.",
+  "Sapphire is being prepared.": "Sapphire est en préparation.",
+  "Sapphire is part of the Couple AI plan.": "Sapphire fait partie de l’offre Couple AI.",
+  "Your Sapphire trial has ended.": "Votre essai de Sapphire est terminé.",
+  "Please contact support for help with Sapphire access.":
+    "Contactez l’assistance pour obtenir de l’aide concernant l’accès à Sapphire.",
+  "Sapphire is not connected yet. No message will be sent until setup is complete.":
+    "Sapphire n’est pas encore connecté. Aucun message ne sera envoyé avant la fin de la configuration.",
+  "Sapphire helps you think through wedding planning. You stay in charge of every decision.":
+    "Sapphire vous aide à réfléchir à l’organisation du mariage. Vous gardez la maîtrise de chaque décision.",
+  "Sapphire chat": "Conversation avec Sapphire",
+  "Sapphire is thinking…": "Sapphire réfléchit…",
+  "Minimize Sapphire": "Réduire Sapphire",
+  "Open minimized Sapphire chat": "Ouvrir la conversation Sapphire réduite",
+  "Open Sapphire chat": "Ouvrir Sapphire",
+  "Sapphire could not reply just now. Try again.":
+    "Sapphire ne peut pas répondre pour le moment. Réessayez.",
+  "Ask Sapphire a question": "Poser une question à Sapphire",
+  "Ask Sapphire…": "Posez une question à Sapphire…",
+  "Sapphire can make mistakes. Check important wedding details with the people involved.":
+    "Sapphire peut se tromper. Vérifiez les informations importantes auprès des personnes concernées.",
+  "Sapphire conversation": "Conversation avec Sapphire",
+  "The latest published USD/ZAR reference rate is unavailable. Retry the billing status check before starting checkout.":
+    "Le dernier taux de référence USD/ZAR publié est indisponible. Actualisez l’état de facturation avant de commencer le paiement.",
+  "The latest rand price is unavailable. Retry the billing status check before starting checkout.":
+    "Le dernier montant en rands est indisponible. Actualisez l’état de facturation avant de commencer le paiement.",
+  "The latest rand price is unavailable. Please retry shortly.":
+    "Le dernier montant en rands est indisponible. Réessayez dans quelques instants.",
+  "PayFast charges": "PayFast prélève",
+  "Review rand amount": "Vérifier le montant en rands",
+  "You are authorising a recurring charge of": "Vous autorisez un prélèvement récurrent de",
+  "starting after your 30-day trial on": "à partir de la fin de votre essai de 30 jours, le",
+  "Your plan price is": "Le prix de votre offre est",
+  "per month, excluding VAT": "par mois, hors TVA",
+  "Billing country": "Pays de facturation",
+  "Select country": "Sélectionnez un pays",
+  "South African VAT at 15% applies to this subscription. The amount due is shown before you continue.":
+    "La TVA sud-africaine de 15 % s’applique à cet abonnement. Le montant dû est affiché avant de continuer.",
+  "The price is shown before South African VAT. No South African VAT is added for the billing country selected.":
+    "Le prix est affiché hors TVA sud-africaine. Aucune TVA sud-africaine n’est ajoutée pour le pays de facturation sélectionné.",
+  "Choose the country used for billing so we can show applicable South African VAT.":
+    "Choisissez le pays de facturation afin d’afficher la TVA sud-africaine applicable.",
+  "I confirm this billing country is accurate and agree to the recurring subscription terms in the":
+    "Je confirme que ce pays de facturation est exact et j’accepte les conditions d’abonnement récurrent des documents suivants :",
+  "Cancellation Policy": "Politique d’annulation",
+  "Refund Policy": "Politique de remboursement",
+  "Digital Service Delivery Policy": "Politique de fourniture numérique",
+  "Please review and accept the subscription terms before continuing.":
+    "Veuillez lire et accepter les conditions d’abonnement avant de continuer.",
+  "Choose your billing country before continuing.": "Choisissez votre pays de facturation avant de continuer.",
+  "Set up your subscription": "Configurer votre abonnement",
+  "Choose your billing country and review the total before going to PayFast.": "Choisissez votre pays de facturation et vérifiez le total avant de passer à PayFast.",
+  "This is the country where you are billed, not the wedding location. It determines whether South African VAT applies.": "Il s’agit du pays où vous êtes facturé, et non du lieu du mariage. Ce pays détermine si la TVA sud-africaine s’applique.",
+  "I confirm my billing country and agree to the subscription terms.": "Je confirme mon pays de facturation et accepte les conditions de l’abonnement.",
+  "Review your monthly total before continuing to PayFast.": "Vérifiez le total mensuel avant de passer à PayFast.",
+  "Your billing country determines whether South African VAT applies.": "Votre pays de facturation détermine si la TVA sud-africaine s’applique.",
+  "I confirm my country and accept the recurring subscription terms.": "Je confirme mon pays et accepte les conditions de l’abonnement récurrent.",
+  "Subscription policies": "Politiques d’abonnement",
+  "Ask where to find a feature or how to do something in Yes Planner.": "Demandez où trouver une fonctionnalité ou comment utiliser Yes Planner.",
+  "Review subscription total": "Vérifier le total de l’abonnement",
+  "Review your monthly total": "Vérifier votre total mensuel",
+  "Review total and continue": "Vérifier le total et continuer",
+  "Price before VAT": "Prix hors TVA",
+  "South African VAT": "TVA sud-africaine",
+  "Total monthly charge": "Total mensuel à payer",
+  "Tax invoices": "Factures fiscales",
+  "Invoices are available for confirmed subscription payments.":
+    "Les factures sont disponibles pour les paiements d’abonnement confirmés.",
+  "Loading invoices…": "Chargement des factures…",
+  "Invoices could not be loaded. Please refresh and try again.":
+    "Impossible de charger les factures. Actualisez la page et réessayez.",
+  "Invoices will appear here after the seller’s registered business and VAT details are configured.":
+    "Les factures apparaîtront ici une fois les coordonnées légales et le numéro de TVA du vendeur configurés.",
+  "A full tax invoice for a payment over R5,000 needs recipient billing details. Contact support to request it.":
+    "Une facture fiscale complète pour un paiement supérieur à 5 000 R nécessite les coordonnées de facturation du destinataire. Contactez l’assistance pour en faire la demande.",
+  "Contact support for this invoice": "Contactez l’assistance au sujet de cette facture",
+  "No confirmed subscription payments yet.": "Aucun paiement d’abonnement confirmé pour le moment.",
+  "View or print": "Afficher ou imprimer",
+  "Invoices for confirmed subscription payments are available in Billing and can be printed or saved as a PDF. A zero-value trial mandate setup does not count as a paid invoice.":
+    "Les factures des paiements d’abonnement confirmés sont disponibles dans Facturation et peuvent être imprimées ou enregistrées en PDF. La création d’un mandat d’essai sans paiement ne compte pas comme une facture payée.",
+  "For confirmed subscription payments, we retain the transaction reference, the saved tax breakdown and the seller details used to issue your invoice. You can access eligible invoices in Billing. We retain invoice records as financial records where required by law.":
+    "Pour les paiements d’abonnement confirmés, nous conservons la référence de transaction, le détail fiscal enregistré et les coordonnées du vendeur utilisées pour établir votre facture. Vous pouvez consulter les factures disponibles dans Facturation. Nous conservons les factures comme documents financiers lorsque la loi l’exige.",
+  "per month in ZAR, including applicable South African VAT":
+    "par mois en ZAR, TVA sud-africaine applicable incluse",
+  "Current monthly charge": "Prélèvement mensuel actuel",
+  "No South African VAT was applied to this mandate.": "Aucune TVA sud-africaine n’a été appliquée à ce mandat.",
+  "This mandate predates the saved VAT breakdown. Its recurring amount remains as authorised. Contact support before changing the payment arrangement.":
+    "Ce mandat est antérieur à l’enregistrement détaillé de la TVA. Son montant récurrent reste celui qui a été autorisé. Contactez l’assistance avant de modifier le paiement.",
+  "The displayed USD price is a reference. This rand amount is fixed for this subscription mandate, based on the USD/ZAR reference rate dated":
+    "Le prix en USD est une référence. Ce montant en rands est fixe pour ce mandat d’abonnement et repose sur le taux USD/ZAR du",
+  "Meet Lumi": "Découvrir Lumi",
+  "Terms of Service": "Conditions d’utilisation",
+  "Yes Planner": "Yes Planner",
+  "Last updated: 15 December 2026": "Dernière mise à jour : 15 décembre 2026",
+  "These terms apply when you create or use a Yes Planner account. Yes Planner provides online wedding-planning tools and a marketplace where couples can discover wedding businesses. By using the service, you agree to these terms and the linked policies.":
+    "Ces conditions s’appliquent lorsque vous créez ou utilisez un compte Yes Planner. Yes Planner propose des outils de planification de mariage en ligne et une place de marché permettant aux couples de découvrir des professionnels du mariage. En utilisant le service, vous acceptez ces conditions et les politiques associées.",
+  "Accounts and account information": "Comptes et informations de compte",
+  "Keep your account details accurate, protect your sign-in credentials and tell us promptly if you suspect unauthorised access. You are responsible for activity carried out through your account. Use only the features available to your account type and current access status.":
+    "Veillez à l’exactitude des informations de votre compte, protégez vos identifiants et informez-nous rapidement de tout accès suspect. Vous êtes responsable de l’activité effectuée avec votre compte. Utilisez uniquement les fonctions accessibles à votre type de compte et à votre statut actuel.",
+  "Couple planning tools": "Outils de planification pour les couples",
+  "Couples can organise wedding details, guests, budgets, tasks, timelines, seating, vendors, bookings and documents, and create a guest-facing wedding website. You choose what to publish and must have permission to share the information, photographs and guest details you add.":
+    "Les couples peuvent organiser les détails du mariage, les invités, le budget, les tâches, le calendrier, les places, les prestataires, les réservations et les documents, et créer un site destiné aux invités. Vous choisissez les informations publiées et devez avoir l’autorisation de partager les renseignements, photos et détails des invités ajoutés.",
+  "Vendor and venue listings": "Fiches des prestataires et lieux",
+  "Vendors and venues are responsible for the accuracy and permissions for their business information, services, availability, portfolios and prices. A marketplace listing is not a recommendation, guarantee or endorsement. Couples and businesses agree wedding services, bookings, deposits and contracts directly; Yes Planner subscription checkout does not collect payment for those services.":
+    "Les prestataires et lieux sont responsables de l’exactitude de leurs informations, services, disponibilités, portfolios et tarifs, ainsi que des autorisations nécessaires. Une fiche sur la place de marché ne constitue ni une recommandation, ni une garantie, ni une approbation. Les couples et les professionnels concluent directement leurs accords, réservations, acomptes et contrats. Le paiement d’un abonnement Yes Planner ne règle pas ces prestations.",
+  "Subscriptions, trials and price": "Abonnements, essais et tarifs",
+  "Current monthly base prices are $5 for optional Couple AI, $15 for Vendor access and $20 for Venue access, excluding VAT. Vendor and Venue accounts receive a 30-day trial. Checkout shows the billing country, trial end date, first payment date, applicable South African VAT and total before recurring payments are authorised. The Couple workspace remains available without Couple AI.":
+    "Les tarifs mensuels de base sont de 5 $ pour l’option Couple AI, 15 $ pour l’accès Prestataire et 20 $ pour l’accès Lieu, hors TVA. Les comptes Prestataire et Lieu bénéficient d’un essai de 30 jours. Avant l’autorisation des paiements récurrents, le paiement affiche le pays de facturation, la fin de l’essai, la date du premier paiement, la TVA sud-africaine applicable et le total. L’espace de planification Couple reste disponible sans Couple AI.",
+  "Prices are displayed in USD. PayFast charges subscriptions in ZAR. Checkout shows the rand amount and South African VAT calculated for the selected billing country before authorisation. The ZAR amount and exchange-rate basis are fixed for that mandate. PayFast may offer eligible cardholders a separate card-currency conversion, and your bank may apply its own charges.":
+    "Les prix sont affichés en USD. PayFast prélève les abonnements en ZAR. Avant l’autorisation, le paiement indique le montant en rands et la TVA sud-africaine calculée selon le pays de facturation choisi. Le montant en ZAR et le taux de change de référence sont fixes pour ce mandat. PayFast peut proposer une conversion distincte dans la devise de la carte, et votre banque peut appliquer ses propres frais.",
+  "Subscriptions renew monthly until cancellation is confirmed by PayFast. Paid access normally continues through the date shown in Billing. A failed or pending payment may affect access.":
+    "Les abonnements sont renouvelés chaque mois jusqu’à la confirmation de l’annulation par PayFast. L’accès payant se poursuit normalement jusqu’à la date indiquée dans la rubrique Facturation. Un paiement échoué ou en attente peut affecter l’accès.",
+  "Read our": "Consultez notre",
+  "and": "et",
+  "PayFast and payment status": "PayFast et statut des paiements",
+  "PayFast processes subscription checkout and recurring mandates. Yes Planner records the plan, amount, currency, payment reference and status needed to manage access. A return from PayFast alone does not prove payment; access changes after the payment notification is validated.":
+    "PayFast traite le paiement des abonnements et les mandats récurrents. Yes Planner conserve l’offre, le montant, la devise, la référence et le statut nécessaires pour gérer l’accès. Le retour depuis PayFast ne prouve pas à lui seul le paiement ; l’accès change après validation de la notification de paiement.",
+  "Sapphire and automated suggestions": "Sapphire et suggestions automatisées",
+  "Sapphire can make mistakes or give incomplete suggestions. Check important decisions, supplier information, contracts, safety matters and financial details independently. Sapphire is not professional, legal, tax or financial advice.":
+    "Sapphire peut se tromper ou fournir des suggestions incomplètes. Vérifiez par vous-même les décisions importantes, les informations sur les prestataires, les contrats, la sécurité et les détails financiers. Sapphire ne fournit pas de conseil professionnel, juridique, fiscal ou financier.",
+  "Acceptable use and service changes": "Utilisation acceptable et changements du service",
+  "Do not use Yes Planner unlawfully, mislead users, infringe rights, upload harmful material, interfere with the service or access another person’s account without permission. We may restrict access for abuse, security risks, non-payment or legal requirements. We may update features and will take reasonable steps to communicate material service changes.":
+    "N’utilisez pas Yes Planner illégalement, ne trompez pas les utilisateurs, ne portez pas atteinte aux droits, ne téléversez pas de contenu nuisible, ne perturbez pas le service et n’accédez pas au compte d’autrui sans autorisation. Nous pouvons restreindre l’accès en cas d’abus, de risque de sécurité, de non-paiement ou d’obligation légale. Nous pouvons modifier les fonctions et prendrons des mesures raisonnables pour communiquer les changements importants.",
+  "Policies and contact": "Politiques et contact",
+  "The": "La",
+  "explains how information is handled. Contact yessplanner@gmail.com with questions.":
+    "explique comment les informations sont traitées. Écrivez à yessplanner@gmail.com pour toute question.",
+  "These terms do not remove consumer rights that cannot legally be excluded. If one provision cannot be enforced, the remaining terms continue to apply where permitted by law.":
+    "Ces conditions ne suppriment pas les droits des consommateurs qui ne peuvent légalement être exclus. Si une disposition ne peut être appliquée, les autres dispositions continuent de s’appliquer dans la mesure permise par la loi.",
+  "Privacy Policy": "Politique de confidentialité",
+  "This policy describes how Yes Planner uses information for the wedding-planning workspace, marketplace, messages, guest websites and subscriptions. We use information to provide and protect these services, respond to requests and meet legal obligations.":
+    "Cette politique décrit comment Yes Planner utilise les informations liées à l’espace de planification, à la place de marché, aux messages, aux sites des invités et aux abonnements. Nous utilisons ces informations pour fournir et protéger ces services, répondre aux demandes et respecter nos obligations légales.",
+  "Information you provide": "Informations que vous fournissez",
+  "Depending on your account and features, information may include your name, email, phone number, account type, billing country, wedding details, guest information, budgets, tasks, seating plans, messages, documents, photographs, public business details, enquiries and Sapphire prompts. Add only information you are permitted to provide. You control which wedding and business details are made public.":
+    "Selon votre compte et les fonctions utilisées, les informations peuvent inclure votre nom, votre adresse e-mail, votre téléphone, votre type de compte, votre pays de facturation, les détails du mariage, les invités, budgets, tâches, plans de table, messages, documents, photos, informations professionnelles publiques, demandes et échanges avec Sapphire. Ajoutez uniquement des informations que vous êtes autorisé à fournir. Vous contrôlez les détails du mariage et de l’entreprise rendus publics.",
+  "Sign-in and service providers": "Connexion et prestataires de services",
+  "Google or Facebook shares the identity information needed when you choose social sign-in. Resend may process service emails. PayFast processes checkout information and sends payment references, amounts, currency and status needed to manage your subscription. Yes Planner forms do not request card details. Providers handle information under their own privacy notices.":
+    "Google ou Facebook partage les informations d’identité nécessaires lorsque vous choisissez la connexion sociale. Resend peut traiter les e-mails de service. PayFast traite les informations de paiement et transmet les références, montants, devises et statuts nécessaires à la gestion de l’abonnement. Les formulaires Yes Planner ne demandent pas les données de carte. Chaque prestataire traite les informations selon sa propre politique de confidentialité.",
+  "How information is used": "Utilisation des informations",
+  "We use information to operate accounts and planning tools, show public listings and published wedding pages, deliver messages and notifications, process subscriptions, provide support, prevent fraud and abuse, improve the service and meet applicable requirements. We do not sell personal information.":
+    "Nous utilisons les informations pour gérer les comptes et outils de planification, afficher les fiches publiques et les sites de mariage publiés, transmettre les messages et notifications, traiter les abonnements, fournir de l’assistance, prévenir la fraude et les abus, améliorer le service et respecter les exigences applicables. Nous ne vendons pas les informations personnelles.",
+  "Public and shared information": "Informations publiques et partagées",
+  "Marketplace details are visible as described in each listing. Wedding details become public when a couple publishes them. Workspace collaborators can see information shared with that workspace. Copies or search indexes held by others may remain after information is removed from Yes Planner.":
+    "Les détails de la place de marché sont visibles comme indiqué dans chaque fiche. Les détails du mariage deviennent publics lorsque le couple les publie. Les collaborateurs de l’espace voient les informations qui y sont partagées. Des copies ou index de recherche détenus par des tiers peuvent subsister après leur suppression de Yes Planner.",
+  "Retention and security": "Conservation et sécurité",
+  "We keep information while needed to operate accounts, provide requested features, resolve disputes, maintain records or meet legal requirements. Retention depends on the information and why it was collected. We use safeguards to protect information, but no online service can guarantee absolute security.":
+    "Nous conservons les informations aussi longtemps que nécessaire pour gérer les comptes, fournir les fonctions demandées, résoudre les litiges, tenir les registres ou respecter la loi. La durée dépend du type d’information et de sa finalité. Nous appliquons des mesures de protection, mais aucun service en ligne ne peut garantir une sécurité absolue.",
+  "Your choices and requests": "Vos choix et demandes",
+  "You can update information in account settings and request access, correction or deletion by contacting yessplanner@gmail.com. Some information may need to be retained by law or for transaction records. See the":
+    "Vous pouvez modifier vos informations dans les paramètres et demander leur accès, leur rectification ou leur suppression en écrivant à yessplanner@gmail.com. Certaines informations peuvent devoir être conservées pour respecter la loi ou tenir les registres de transaction. Consultez les",
+  "data deletion instructions": "instructions de suppression des données",
+  "Children and contact": "Mineurs et contact",
+  "Yes Planner is designed for adults planning weddings and wedding businesses. Contact yessplanner@gmail.com with privacy questions or requests. Subscription terms are in the":
+    "Yes Planner est conçu pour les adultes qui organisent un mariage et les professionnels du secteur. Écrivez à yessplanner@gmail.com pour toute question ou demande relative à la confidentialité. Les conditions d’abonnement figurent dans les",
+  "Yes Planner provides online planning tools and digital business services. We do not sell physical products or charge for shipping.":
+    "Yes Planner fournit des outils de planification en ligne et des services numériques aux professionnels. Nous ne vendons pas de produits physiques et ne facturons pas d’expédition.",
+  "Prices and tax": "Tarifs et taxes",
+  "Monthly base prices are $5 for optional Couple AI, $15 for Vendor access and $20 for Venue access, excluding VAT. PayFast checkout converts the base price to rand using the displayed USD/ZAR reference rate, adds South African VAT at 15% when the selected billing country is South Africa, and shows the total before you authorise recurring payment. The rand amount is fixed for that mandate. Banks may add their own charges.":
+    "Les tarifs mensuels de base sont de 5 $ pour Couple AI, 15 $ pour l’accès Prestataire et 20 $ pour l’accès Lieu, hors TVA. PayFast convertit le tarif en rands au taux USD/ZAR affiché, ajoute la TVA sud-africaine de 15 % lorsque le pays de facturation sélectionné est l’Afrique du Sud et affiche le total avant l’autorisation du paiement récurrent. Le montant en rands est fixe pour ce mandat. Les banques peuvent appliquer leurs propres frais.",
+  "Requesting a refund": "Demander un remboursement",
+  "Email yessplanner@gmail.com from your account address with the payment reference, charge date, amount and reason. Never include full card numbers or security codes. We will review the request and may check the payment with PayFast. A request is not an approval or a cancellation.":
+    "Écrivez à yessplanner@gmail.com depuis l’adresse de votre compte en indiquant la référence, la date et le montant du paiement ainsi que le motif. N’incluez jamais un numéro de carte complet ni un code de sécurité. Nous examinerons la demande et pourrons vérifier le paiement auprès de PayFast. Une demande ne vaut ni approbation ni annulation.",
+  "We will investigate unauthorised or duplicate charges and charges taken after confirmed cancellation. An approved refund is normally returned through the original payment method when supported by PayFast. We will tell you the outcome using your account contact details.":
+    "Nous examinerons les prélèvements non autorisés ou en double ainsi que ceux effectués après une annulation confirmée. Si le remboursement est approuvé, il est généralement effectué via le moyen de paiement initial lorsque PayFast le permet. Nous vous communiquerons le résultat à l’aide des coordonnées de votre compte.",
+  "This policy does not remove refund, cancellation or consumer rights provided by law. A mandatory legal right takes priority over this request process.":
+    "Cette politique ne supprime pas les droits au remboursement, à l’annulation ou les droits des consommateurs prévus par la loi. Tout droit légal impératif prévaut sur cette procédure de demande.",
+  "Cancellation and access": "Annulation et accès",
+  "To stop future renewals, follow the": "Pour arrêter les renouvellements futurs, suivez la",
+  "A refund request does not stop a renewal. Paid access normally continues until the paid period ends after cancellation is confirmed. Digital access is covered by the":
+    "Une demande de remboursement n’arrête pas un renouvellement. L’accès payant se poursuit normalement jusqu’à la fin de la période payée après confirmation de l’annulation. L’accès numérique est décrit dans la",
+  "Vendor and Venue accounts include a 30-day trial. Couple AI is an optional monthly subscription. A recurring PayFast mandate is created after the account holder reviews and authorises the amount and schedule.":
+    "Les comptes Prestataire et Lieu bénéficient d’un essai de 30 jours. Couple AI est un abonnement mensuel facultatif. Le mandat récurrent PayFast est créé après vérification et autorisation du montant et de l’échéancier par le titulaire du compte.",
+  "How to cancel": "Comment annuler",
+  "Sign in and use subscription controls in Billing or Settings → Billing. If unavailable, email yessplanner@gmail.com from your account address for help. We will confirm when your request has been sent to PayFast.":
+    "Connectez-vous et utilisez les commandes d’abonnement dans Facturation ou Paramètres → Facturation. Si elles ne sont pas disponibles, écrivez à yessplanner@gmail.com depuis l’adresse de votre compte. Nous confirmerons l’envoi de votre demande à PayFast.",
+  "When cancellation takes effect": "Date d’effet de l’annulation",
+  "Cancellation is complete after PayFast confirms it and Yes Planner records the result. The next renewal is stopped. Paid features normally remain available through the paid-through date in Billing. After that date, Vendor and Venue paid features and Couple AI access end. Free Couple planning features remain available.":
+    "L’annulation est terminée après confirmation par PayFast et enregistrement du résultat par Yes Planner. Le prochain renouvellement est arrêté. Les fonctions payantes restent normalement accessibles jusqu’à la date de fin payée indiquée dans Facturation. Ensuite, les fonctions Prestataire et Lieu ainsi que Couple AI prennent fin. Les outils gratuits de planification Couple restent disponibles.",
+  "If cancellation is pending, check Billing or contact support before submitting another request. Cancellation does not automatically refund a previous charge. Read the":
+    "Si l’annulation est en attente, vérifiez Facturation ou contactez l’assistance avant de soumettre une autre demande. L’annulation ne rembourse pas automatiquement un prélèvement antérieur. Consultez la",
+  "Trial and renewal": "Essai et renouvellement",
+  "Checkout shows the Vendor or Venue trial dates and first scheduled charge. Unless shown otherwise, the authorised mandate starts after the 30-day trial and renews monthly until cancellation is confirmed. The price and applicable South African VAT appear before authorisation.":
+    "Le paiement affiche les dates d’essai et le premier prélèvement prévu pour les comptes Prestataire et Lieu. Sauf indication contraire, le mandat autorisé commence après l’essai de 30 jours et se renouvelle chaque mois jusqu’à confirmation de l’annulation. Le prix et la TVA sud-africaine applicable sont affichés avant l’autorisation.",
+  "This policy does not limit cancellation rights provided by law. Digital access details are in the":
+    "Cette politique ne limite pas les droits d’annulation prévus par la loi. Les détails de l’accès numérique figurent dans la",
+  "Yes Planner sells access to online software. We do not sell or ship physical products, so there is no shipping fee, delivery address or physical delivery schedule.":
+    "Yes Planner vend l’accès à un logiciel en ligne. Nous ne vendons ni n’expédions de produits physiques. Aucun frais, adresse ou délai de livraison physique ne s’applique.",
+  "Account access": "Accès au compte",
+  "After registration, email verification and onboarding, available free features are provided in the account. Paid features become available after the server verifies the payment notification and activates the subscription. Returning from a payment page alone does not confirm payment.":
+    "Après l’inscription, la vérification de l’adresse e-mail et la configuration du compte, les fonctions gratuites sont accessibles dans le compte. Les fonctions payantes sont activées après vérification de la notification de paiement. Le retour depuis la page de paiement ne confirme pas à lui seul le paiement.",
+  "Subscriptions and trial": "Abonnements et essai",
+  "Couple AI is an optional $5 monthly subscription. Vendor access is $15 and Venue access is $20 per month after a 30-day trial. Prices are displayed in USD excluding VAT. PayFast converts them to ZAR, adds South African VAT at 15% when the selected billing country is ZA, and shows the total before recurring-payment authorisation. The authorised rand amount is fixed for that mandate. Checkout shows trial dates and the first scheduled payment.":
+    "Couple AI est un abonnement facultatif de 5 $ par mois. L’accès Prestataire coûte 15 $ et l’accès Lieu 20 $ par mois après un essai de 30 jours. Les prix sont affichés en USD hors TVA. PayFast les convertit en ZAR, ajoute la TVA sud-africaine de 15 % lorsque le pays de facturation choisi est ZA et affiche le total avant autorisation du paiement récurrent. Le montant en rands autorisé est fixe pour ce mandat. Le paiement affiche les dates de l’essai et le premier prélèvement prévu.",
+  "Problems receiving access": "Problème d’accès",
+  "If payment is confirmed but paid features do not appear, check Billing. If the problem remains, email yessplanner@gmail.com with your account email and payment reference. Do not send full card details. We will check the provider notification and account record.":
+    "Si le paiement est confirmé mais que les fonctions payantes n’apparaissent pas, vérifiez Facturation. Si le problème persiste, écrivez à yessplanner@gmail.com avec l’adresse du compte et la référence du paiement. N’envoyez pas les données complètes de votre carte. Nous vérifierons la notification du prestataire et le compte.",
+  "Availability and cancellation": "Disponibilité et annulation",
+  "Access is provided online and depends on account verification, payment status and service availability. Cancellation and paid-through access are explained in the":
+    "L’accès est fourni en ligne et dépend de la vérification du compte, du statut du paiement et de la disponibilité du service. L’annulation et la durée d’accès payée sont expliquées dans la",
+  "Refund requests are handled under the": "Les demandes de remboursement sont traitées selon la",
+  "The main service terms are in the": "Les principales conditions du service figurent dans les",
+  "Terms": "Conditions",
+  "Refunds": "Remboursements",
+  "Privacy": "Confidentialité",
+  "Digital service delivery": "Fourniture numérique",
+  "Cancellation": "Annulation",
+  "PayFast sandbox checkout is not configured yet.": "Le paiement PayFast Sandbox n’est pas encore configuré.",
+  "including": "TVA comprise",
 };
