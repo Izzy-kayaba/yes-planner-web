@@ -114,7 +114,7 @@ export function VendorPublicProfile({
               priority
               sizes="220px"
               src={vendor.profileImage || illustrativeCover!}
-              unoptimized
+              unoptimized={Boolean(vendor.profileImage)}
             />
           ) : (
             <span>{vendor.businessName.slice(0, 1)}</span>

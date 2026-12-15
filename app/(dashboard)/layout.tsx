@@ -8,7 +8,7 @@ import { mongoDb } from "@/lib/mongodb";
 import { offersWeddingPlanning } from "@/lib/vendors/services";
 import { getPlatformAccess } from "@/lib/auth/platform-admin";
 import { permissionsForPlatformRoles } from "@/lib/auth/platform-permissions";
-import { getLumiAccess } from "@/lib/assistant/access";
+import { getSapphireAccess } from "@/lib/assistant/access";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -17,7 +17,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const session = demoMode ? undefined : await getAuthorizedSession();
   if (!demoMode && !session) redirect("/login");
   const verifiedSession = session?.user.emailVerified === true ? session : undefined;
-  const assistantAccess = verifiedSession ? await getLumiAccess(verifiedSession) : null;
+  const assistantAccess = verifiedSession ? await getSapphireAccess(verifiedSession) : null;
   const shellData = verifiedSession ? await loadDashboardData(verifiedSession) : undefined;
   const platformPermissions = verifiedSession
     ? (await getPlatformAccess(verifiedSession)).permissions

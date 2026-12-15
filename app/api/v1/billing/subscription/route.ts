@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/auth/session";
-import { payFastApiHeaders, payFastConfig } from "@/lib/billing/payfast";
+import { payFastApiHeaders, payFastConfig, payFastModeAllowed } from "@/lib/billing/payfast";
 import { mongoDb } from "@/lib/mongodb";
 
 export async function POST(request: Request) {
@@ -21,21 +21,21 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ message: "Account could not be found." }, { status: 404 });
   const subscriptions = mongoDb.collection("subscriptions");
   const subscription = await subscriptions.findOne({ userId: String(user._id) });
+  const config = payFastConfig();
   if (accountType === "Couple" && subscription?.planId !== "couple-ai") {
     return NextResponse.json({ message: "There is no active Couple AI subscription to cancel." }, { status: 409 });
   }
   if (subscription?.status === "cancelled" && subscription.cancelAt instanceof Date) {
     return NextResponse.json({ status: "cancelled", accessUntil: subscription.cancelAt.toISOString() });
   }
-  if (!(["active", "past_due"].includes(String(subscription?.status))) || subscription?.provider !== "payfast-sandbox" || typeof subscription.providerSubscriptionId !== "string") {
+  if (!(["active", "past_due"].includes(String(subscription?.status))) || subscription?.provider !== config.provider || typeof subscription.providerSubscriptionId !== "string") {
     return NextResponse.json({ message: "There is no active PayFast subscription to cancel." }, { status: 409 });
   }
 
-  const config = payFastConfig();
-  if (!config.merchantId || !config.passphrase) {
+  if (!payFastModeAllowed(config.mode) || !config.merchantId || !config.passphrase) {
     return NextResponse.json({ message: "PayFast subscription management is not configured." }, { status: 503 });
   }
-  const apiBase = "https://api.payfast.co.za";
+  const apiBase = config.apiBaseUrl;
   const url = new URL(`${apiBase}/subscriptions/${encodeURIComponent(subscription.providerSubscriptionId)}/cancel`);
   if (config.baseUrl.includes("sandbox")) url.searchParams.set("testing", "true");
 

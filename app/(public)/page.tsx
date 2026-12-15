@@ -79,9 +79,9 @@ export default async function HomePage() {
       <nav className="landing-nav page-width">
         <Brand />
         <div className="landing-links">
-          <a href="#experience">{text("Experience")}</a>
-          <a href="#professionals">{text("For professionals")}</a>
-          <a href="#stories">{text("Stories")}</a>
+          <Link href="#experience">{text("Experience")}</Link>
+          <Link href="#professionals">{text("For professionals")}</Link>
+          <Link href="#stories">{text("Stories")}</Link>
         </div>
         <div className="landing-actions">
           <Link className="button button-ghost-white button-medium" href="/register">
@@ -264,6 +264,13 @@ export default async function HomePage() {
       <footer className="landing-footer page-width">
         <Brand />
         <p>{text("Planning made personal, from yes to I do.")}</p>
+        <nav aria-label="Legal and service policies" className="flex flex-wrap gap-4">
+          <Link href="/terms-of-service">{text("Terms")}</Link>
+          <Link href="/privacy-policy">{text("Privacy")}</Link>
+          <Link href="/refund-policy">{text("Refunds")}</Link>
+          <Link href="/cancellation-policy">{text("Cancellation")}</Link>
+          <Link href="/delivery-policy">{text("Digital service delivery")}</Link>
+        </nav>
         <span>{text("© 2026 Yes Planner")}</span>
       </footer>
     </main>

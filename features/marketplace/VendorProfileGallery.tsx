@@ -123,7 +123,7 @@ export function VendorProfileGallery({
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw"
                 src={image.src}
-                unoptimized
+                unoptimized={isPortfolio}
               />
               <span aria-hidden="true" className="vendor-gallery-zoom">
                 +

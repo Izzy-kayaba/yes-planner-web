@@ -150,7 +150,7 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       src={vendor.profileImage || vendor.illustrativeCover!}
-                      unoptimized
+                      unoptimized={Boolean(vendor.profileImage)}
                     />
                   ) : (
                     <span>{getInitials(vendor.businessName)}</span>

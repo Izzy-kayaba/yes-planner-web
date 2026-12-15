@@ -5,24 +5,24 @@ import { resolveBusinessPlanAccess } from "@/lib/billing/access-rules";
 import type { AuthorizedSession } from "@/lib/auth/session";
 
 
-export type LumiAccountType = "Couple" | "Vendor" | "Venue";
-export type LumiAccess = {
+export type SapphireAccountType = "Couple" | "Vendor" | "Venue";
+export type SapphireAccess = {
   allowed: boolean;
   reason: "active-plan" | "trial" | "payment-grace" | "trial-ended" | "plan-required";
-  accountType: LumiAccountType;
+  accountType: SapphireAccountType;
   trialDaysRemaining: number;
 };
 
-export type LumiAccessView = LumiAccess | null;
+export type SapphireAccessView = SapphireAccess | null;
 
-export function resolveLumiAccess(
+export function resolveSapphireAccess(
   input: {
-    accountType: LumiAccountType;
+    accountType: SapphireAccountType;
     createdAt: unknown;
     subscription: { accountType?: unknown; planId?: unknown; status?: unknown; cancelAt?: unknown; pastDueAt?: unknown; updatedAt?: unknown; nextBillingDate?: unknown } | null;
   },
   now = Date.now(),
-): LumiAccess {
+): SapphireAccess {
   const { accountType, subscription } = input;
   const businessAccess = resolveBusinessPlanAccess({
     accountType,
@@ -54,7 +54,7 @@ export function resolveLumiAccess(
   return { allowed: false, reason: "trial-ended", accountType, trialDaysRemaining: 0 };
 }
 
-export async function getLumiAccess(session: AuthorizedSession): Promise<LumiAccess | null> {
+export async function getSapphireAccess(session: AuthorizedSession): Promise<SapphireAccess | null> {
   const accountType = session.user.accountType;
   if (accountType !== "Couple" && accountType !== "Vendor" && accountType !== "Venue") return null;
   const user = await mongoDb.collection("user").findOne(
@@ -63,7 +63,7 @@ export async function getLumiAccess(session: AuthorizedSession): Promise<LumiAcc
   );
   if (!user || user.emailVerified !== true) return null;
   const subscription = await mongoDb.collection("subscriptions").findOne({ userId: String(user._id) });
-  return resolveLumiAccess({
+  return resolveSapphireAccess({
     accountType,
     createdAt: user.createdAt,
     subscription: subscription

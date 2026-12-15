@@ -938,10 +938,10 @@
       "status": "partial",
       "existingRowsReviewed": 4,
       "rowsRetained": 4,
-      "rowsAdded": 252,
-      "totalRows": 256,
+      "rowsAdded": 262,
+      "totalRows": 266,
       "targetMinimum": 500,
-      "note": "256 sourced listings; US research remains partial and below requested target minimum of 500.",
+      "note": "266 verified US listings; research remains partial and 234 listings below the requested 500 minimum.",
       "verificationNotes": [
         "Event Crush: official site describes Oregon destination wedding planning; retained public email.",
         "Event By E: official site describes Oregon wedding planning and identifies Erica; email left blank because no reliable public email was verified.",
@@ -1118,24 +1118,47 @@
         "VOW Nashville: official site identifies Nashville wedding officiant services, inclusive service offering and public phone. Source: https://www.vownashville.com/",
         "Kylene Dorthea Photography: official site identifies Cleveland, Ohio wedding photography, services and photographer. Source: https://kylenedorthea.com/",
         "Lindsey Beckwith Photography: official site confirms wedding and event photography, Cleveland base, greater Cleveland/Northeast Ohio coverage, Lakewood office and Lindsey Beckwith name. Source: https://www.lindseybeckwith.com/",
-        "Grace Loves Lace Phoenix: official boutique page confirms Phoenix showroom, wedding gowns/accessories, address and public Phoenix phone/email. Source: https://graceloveslace.com/pages/phoenix-showroom/"
+        "Grace Loves Lace Phoenix: official boutique page confirms Phoenix showroom, wedding gowns/accessories, address and public Phoenix phone/email. Source: https://graceloveslace.com/pages/phoenix-showroom/",
+        "Rustic Creek Weddings & Events: official business/pricing pages verified its Tulsa-area wedding service, public contact details where listed, and published wedding rates in USD. Fallback artwork only; no third-party images. Source: https://www.therusticcreek.com/pricing",
+        "GAST Event Center: official business/pricing pages verified its Tulsa-area wedding service, public contact details where listed, and published wedding rates in USD. Fallback artwork only; no third-party images. Source: https://www.gasteventcenter.com/pricing",
+        "High Water Mark DJs: official business/pricing pages verified its Tulsa-area wedding service, public contact details where listed, and published wedding rates in USD. Fallback artwork only; no third-party images. Source: https://www.highwatermarkdjs.com/tulsa-ok-pricing",
+        "DJJohnnyUtah: official site verifies mobile wedding DJ/MC service in Boise, Eagle and Meridian, public email, and wedding package rates of USD 1,250–2,450 by event day. Source: https://djjohnnyutah.com/",
+        "The Bishops' House: official reservation page verifies Boise wedding venue, public contact, and the 12-hour Wedding Day package at USD 3,600 including tax. Source: https://www.thebishopshouse.org/reservations"
       ],
       "nextCountryCode": "US",
       "lastPassDate": "2026-12-10",
-      "lastPassStartRows": 252,
-      "lastPassAdded": 4,
-      "lastPassEndRows": 256,
+      "lastPassStartRows": 261,
+      "lastPassAdded": 5,
+      "lastPassEndRows": 266,
       "priceReviewDate": "2026-12-10",
       "priceReview": {
-        "reviewedListings": 4,
-        "pricedListings": 1,
+        "reviewedListings": 14,
+        "pricedListings": 7,
         "notes": [
           "Grace Loves Lace Phoenix: official Phoenix boutique page publishes an approximate gown range of USD 1,600–4,600; stored as 160000–460000 USD minor units. Source: https://graceloveslace.com/pages/phoenix-showroom/.",
           "VOW Nashville: no wedding-officiant price found on the official pages reviewed; left blank.",
           "Kylene Dorthea Photography: no wedding-photography price found on the official pages reviewed; left blank.",
-          "Lindsey Beckwith Photography: wedding collections are custom and the official page requests an inquiry for current pricing; left blank. Unrelated portrait prices were not applied to wedding services."
+          "Lindsey Beckwith Photography: wedding collections are custom and the official page requests an inquiry for current pricing; left blank. Unrelated portrait prices were not applied to wedding services.",
+          "Rustic Creek Weddings & Events: official listing posts wedding rental rates from USD 1,200 elopements to USD 3,300 Saturday standard rentals; stored as the published low/high wedding package rates. Source: https://www.therusticcreek.com/pricing.",
+          "GAST Event Center: official page lists USD 1,500–3,000 wedding/private-party venue rental rates by weekday, day, and season. Source: https://www.gasteventcenter.com/pricing.",
+          "High Water Mark DJs: official Tulsa pricing page lists three wedding DJ/MC packages at USD 995, 1,495, and 2,195; stored as low/high package prices. Source: https://www.highwatermarkdjs.com/tulsa-ok-pricing.",
+          "DJJohnnyUtah: official menu lists wedding DJ packages at USD 1,250 Monday–Wednesday, USD 1,450 Thursday, USD 1,850 Sunday, and USD 2,450 Friday/Saturday; stored as the posted low/high package rates. Source: https://djjohnnyutah.com/.",
+          "The Bishops' House: official reservations page lists its 12-hour Wedding Day package at USD 3,600 including tax; stored as a fixed wedding package price. Source: https://www.thebishopshouse.org/reservations.",
+          "Diamond Limo Boise: Gold Wedding Package page lists service inclusions but no wedding price; left blank.",
+          "M&D Event Rentals: official site publishes a general order minimum, not a wedding package price; left blank.",
+          "Valerie Madison: product prices appear on the wedding-band catalog, but they are item prices rather than a vendor starting range; left blank.",
+          "Your Magical Day: official site says its elopements start at USD 80; stored as the verified starting price.",
+          "Worthmore Jewelers: wedding band collection page did not provide a vendor starting range; left blank."
         ]
-      }
+      },
+      "target": 500,
+      "lastPassVerificationNotes": [
+        "Diamond Limo Boise: official Gold Wedding Package page confirms wedding transport, service areas, public phone and reservation email; no wedding package price displayed. Source: https://www.diamondlimoboise.com/package/gold-wedding-package/.",
+        "M&D Event Rentals: official site confirms full-service Arizona wedding rentals, service area, public phone and email; the published general order minimum was not treated as a wedding package price. Source: https://mndeventrentals.com/.",
+        "Valerie Madison: official wedding-band page confirms Seattle jewelry design, public phone/email and Seattle address; individual product prices were not treated as a vendor starting price. Source: https://www.valeriemadison.com/collections/wedding-engagement/wedding-bands.",
+        "Your Magical Day: official site confirms Kansas City chapel, wedding officiant/ceremony services, public phone/email/address, and elopements starting at USD 80. Source: https://www.yourmagicalday.net/.",
+        "Worthmore Jewelers: official wedding-band page confirms wedding bands, Midtown Atlanta and Decatur locations, public business email and store phone numbers; no price range displayed. Source: https://www.worthmorejewelers.com/pages/wedding-bands."
+      ]
     },
     "UY": {
       "status": "not_started",

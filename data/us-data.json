@@ -6985,5 +6985,299 @@
     "seeded": true,
     "ownerUserId": null,
     "priceCurrency": "USD"
+  },
+  {
+    "businessName": "Rustic Creek Weddings & Events",
+    "email": "info@therusticcreek.com",
+    "phoneNumber": "918-800-1423",
+    "contactName": null,
+    "bio": "Tulsa-area wedding venue in Claremore with indoor and outdoor ceremony and reception spaces, tables and chairs, dressing rooms, sound system, and an open vendor policy.",
+    "serviceArea": "Claremore and the Tulsa area, Oklahoma",
+    "countryCode": "US",
+    "services": [
+      "Venue"
+    ],
+    "website": "https://www.therusticcreek.com/",
+    "source": {
+      "name": "Official website",
+      "url": "https://www.therusticcreek.com/pricing"
+    },
+    "startingPriceMinor": 120000,
+    "startingPriceMinMinor": 120000,
+    "startingPriceMaxMinor": 330000,
+    "startingPriceRangeKey": "",
+    "priceCurrency": "USD",
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "GAST Event Center",
+    "email": "gasthouseoffice@gmail.com",
+    "phoneNumber": "(918) 744-6997",
+    "contactName": null,
+    "bio": "Tulsa wedding and event venue offering Great Hall ceremony and reception rentals with tables and chairs, event staff, a caterer prep kitchen, and bridal and groom suites.",
+    "serviceArea": "Tulsa, Oklahoma",
+    "countryCode": "US",
+    "services": [
+      "Venue"
+    ],
+    "website": "https://www.gasteventcenter.com/",
+    "source": {
+      "name": "Official website",
+      "url": "https://www.gasteventcenter.com/pricing"
+    },
+    "startingPriceMinor": 150000,
+    "startingPriceMinMinor": 150000,
+    "startingPriceMaxMinor": 300000,
+    "startingPriceRangeKey": "",
+    "priceCurrency": "USD",
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "High Water Mark DJs",
+    "email": "Rashad@highwatermarkdjs.com",
+    "phoneNumber": "(479) 225-0436",
+    "contactName": null,
+    "bio": "Tulsa-area wedding DJ and MC team offering reception, ceremony-audio, and lighting packages, with coordination support for the wedding day.",
+    "serviceArea": "Tulsa, Broken Arrow, Bixby, Jenks, Owasso and surrounding areas, Oklahoma",
+    "countryCode": "US",
+    "services": [
+      "Music & DJ",
+      "Live entertainment"
+    ],
+    "website": "https://www.highwatermarkdjs.com/",
+    "source": {
+      "name": "Official website",
+      "url": "https://www.highwatermarkdjs.com/tulsa-ok-pricing"
+    },
+    "startingPriceMinor": 99500,
+    "startingPriceMinMinor": 99500,
+    "startingPriceMaxMinor": 219500,
+    "startingPriceRangeKey": "",
+    "priceCurrency": "USD",
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "DJJohnnyUtah",
+    "email": "djjohnnyu@gmail.com",
+    "phoneNumber": null,
+    "contactName": null,
+    "bio": "Boise-area mobile wedding DJ offering ceremony and reception sound, custom music mixes, lighting, emcee services, and event timeline management.",
+    "serviceArea": "Boise, Eagle, Meridian and surrounding areas, Idaho",
+    "countryCode": "US",
+    "services": [
+      "Music & DJ",
+      "Live entertainment"
+    ],
+    "website": "https://djjohnnyutah.com/",
+    "source": {
+      "name": "Official website",
+      "url": "https://djjohnnyutah.com/"
+    },
+    "startingPriceMinor": 125000,
+    "startingPriceMinMinor": 125000,
+    "startingPriceMaxMinor": 245000,
+    "startingPriceRangeKey": "",
+    "priceCurrency": "USD",
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "The Bishops' House",
+    "email": null,
+    "phoneNumber": "(208) 342-3279",
+    "contactName": "Amelia M Berg",
+    "bio": "Historic Boise wedding venue with indoor rooms, garden and gazebo ceremony areas, bridal and groom suites, and an all-day wedding rental package.",
+    "serviceArea": "Boise, Idaho",
+    "countryCode": "US",
+    "services": [
+      "Venue"
+    ],
+    "website": "https://www.thebishopshouse.org/",
+    "source": {
+      "name": "Official website",
+      "url": "https://www.thebishopshouse.org/reservations"
+    },
+    "startingPriceMinor": 360000,
+    "startingPriceMinMinor": 360000,
+    "startingPriceMaxMinor": 360000,
+    "startingPriceRangeKey": "",
+    "priceCurrency": "USD",
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "Diamond Limo Boise",
+    "email": "res@diamondlimoboise.com",
+    "phoneNumber": "208-861-1120",
+    "contactName": null,
+    "bio": "Boise wedding limousine service offering chauffeured transportation for the wedding party, ceremony, reception, and getaway.",
+    "serviceArea": "Boise, Sun Valley, Nampa, Caldwell, Southern Idaho, Tamarack, McCall and Idaho Falls, Idaho",
+    "countryCode": "US",
+    "services": [
+      "Transport"
+    ],
+    "website": "https://www.diamondlimoboise.com/",
+    "source": {
+      "name": "Official website",
+      "url": "https://www.diamondlimoboise.com/package/gold-wedding-package/"
+    },
+    "startingPriceMinor": null,
+    "startingPriceMinMinor": null,
+    "startingPriceMaxMinor": null,
+    "startingPriceRangeKey": "",
+    "priceCurrency": null,
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "M&D Event Rentals",
+    "email": "hello@mndeventrentals.com",
+    "phoneNumber": "(602) 551 6672",
+    "contactName": null,
+    "bio": "Arizona wedding rental company offering furniture, farm tables, chairs, dance floors, tabletop pieces, delivery, and optional setup.",
+    "serviceArea": "Phoenix, Scottsdale, Paradise Valley and statewide Arizona",
+    "countryCode": "US",
+    "services": [
+      "Rentals",
+      "Decor"
+    ],
+    "website": "https://mndeventrentals.com/",
+    "source": {
+      "name": "Official website",
+      "url": "https://mndeventrentals.com/"
+    },
+    "startingPriceMinor": null,
+    "startingPriceMinMinor": null,
+    "startingPriceMaxMinor": null,
+    "startingPriceRangeKey": "",
+    "priceCurrency": null,
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "Valerie Madison",
+    "email": "hello@valeriemadison.com",
+    "phoneNumber": "(206) 556-2172",
+    "contactName": null,
+    "bio": "Seattle independent jewelry designer offering wedding bands, engagement rings, and custom fine jewelry.",
+    "serviceArea": "Seattle, Washington",
+    "countryCode": "US",
+    "services": [
+      "Jewellery"
+    ],
+    "website": "https://www.valeriemadison.com/",
+    "source": {
+      "name": "Official website",
+      "url": "https://www.valeriemadison.com/collections/wedding-engagement/wedding-bands"
+    },
+    "startingPriceMinor": null,
+    "startingPriceMinMinor": null,
+    "startingPriceMaxMinor": null,
+    "startingPriceRangeKey": "",
+    "priceCurrency": null,
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "Your Magical Day",
+    "email": "natalie@yourmagicalday.net",
+    "phoneNumber": "816-206-3934",
+    "contactName": null,
+    "bio": "Kansas City wedding chapel providing an officiant, ceremony, decorated venue, and marriage-license filing for elopements and weddings.",
+    "serviceArea": "Greater Kansas City area, Missouri",
+    "countryCode": "US",
+    "services": [
+      "Venue",
+      "Celebrant"
+    ],
+    "website": "https://www.yourmagicalday.net/",
+    "source": {
+      "name": "Official website",
+      "url": "https://www.yourmagicalday.net/"
+    },
+    "startingPriceMinor": 8000,
+    "startingPriceMinMinor": 8000,
+    "startingPriceMaxMinor": 8000,
+    "startingPriceRangeKey": "",
+    "priceCurrency": "USD",
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
+  },
+  {
+    "businessName": "Worthmore Jewelers",
+    "email": "info@worthmorejewelers.com",
+    "phoneNumber": "404-892-8294",
+    "contactName": null,
+    "bio": "Atlanta-area jeweler with a wedding band collection and stores in Midtown Atlanta and Decatur.",
+    "serviceArea": "Atlanta and Decatur, Georgia",
+    "countryCode": "US",
+    "services": [
+      "Jewellery"
+    ],
+    "website": "https://www.worthmorejewelers.com/",
+    "source": {
+      "name": "Official website",
+      "url": "https://www.worthmorejewelers.com/pages/wedding-bands"
+    },
+    "startingPriceMinor": null,
+    "startingPriceMinMinor": null,
+    "startingPriceMaxMinor": null,
+    "startingPriceRangeKey": "",
+    "priceCurrency": null,
+    "instagramHandle": null,
+    "profileImage": null,
+    "portfolioImages": [],
+    "published": true,
+    "claimed": false,
+    "seeded": true,
+    "ownerUserId": null
   }
 ]

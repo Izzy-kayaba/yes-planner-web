@@ -9,9 +9,9 @@ These are explicit price points for each currency. They are not calculated by co
 | Account and access | USD price | ZAR price | Billing rule |
 | --- | ---: | ---: | --- |
 | Couple planning workspace | Free | Free | No subscription required for the core wedding tools. |
-| Couple AI assistant | $5/month | Converted to ZAR at checkout | Optional add-on; access requires a confirmed active subscription. |
-| Vendor account | $15/month | Converted to ZAR at checkout | 30-day full-access trial, then recurring subscription. |
-| Venue account | $20/month | Converted to ZAR at checkout | 30-day full-access trial, then recurring subscription. |
+| Couple AI assistant | $5/month before VAT | Converted to ZAR at checkout, plus applicable South African VAT | Optional add-on; access requires a confirmed active subscription. |
+| Vendor account | $15/month before VAT | Converted to ZAR at checkout, plus applicable South African VAT | 30-day full-access trial, then recurring subscription. |
+| Venue account | $20/month before VAT | Converted to ZAR at checkout, plus applicable South African VAT | 30-day full-access trial, then recurring subscription. |
 
 The USD amounts are the customer-facing plan prices for every account, regardless of the user's saved currency preference for wedding budgets. When a new subscription starts, the server converts its USD price to ZAR using the latest published USD/ZAR reference rate and shows the exact rand amount before sending the customer to PayFast. PayFast requires a fixed ZAR recurring amount, so the amount and rate used are saved with the mandate and stay fixed for that subscription. Later exchange-rate changes do not silently change an existing mandate.
 
@@ -32,4 +32,4 @@ PayFast's recurring amount in this integration is denominated in ZAR. The displa
 
 Tax treatment, statutory renewal notices, consumer cancellation rights, refund handling, and final subscription terms require review for the markets in which Yes Planner operates. This product document records application behavior; it is not a substitute for legal or tax advice.
 
-See [subscriptions](../domains/subscriptions.md), [Sapphire](LUMI_ASSISTANT.md), [multi-tenancy](../architecture/MULTI_TENANCY.md), and [the roadmap](ROADMAP.md).
+See [subscriptions](../domains/subscriptions.md), [Sapphire](SAPPHIRE_ASSISTANT.md), [multi-tenancy](../architecture/MULTI_TENANCY.md), and [the roadmap](ROADMAP.md).

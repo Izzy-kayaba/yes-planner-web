@@ -82,6 +82,22 @@ export async function ensureMongoIndexes() {
         { providerTransactionId: 1 },
         { name: "billing_provider_transaction", unique: true },
       ),
+    mongoDb.collection("billingEvents").createIndex(
+      { userId: 1, state: 1, paymentStatus: 1, confirmedAt: -1 },
+      { name: "billing_user_confirmed_events" },
+    ),
+    mongoDb.collection("billingInvoices").createIndex(
+      { providerTransactionId: 1 },
+      { name: "billing_invoice_transaction", unique: true },
+    ),
+    mongoDb.collection("billingInvoices").createIndex(
+      { invoiceNumber: 1 },
+      { name: "billing_invoice_number", unique: true },
+    ),
+    mongoDb.collection("billingInvoices").createIndex(
+      { userId: 1, issuedAt: -1 },
+      { name: "billing_user_invoices" },
+    ),
     mongoDb
       .collection("weddingProfiles")
       .createIndex({ ownerUserId: 1 }, { name: "wedding_profile_owner", unique: true }),

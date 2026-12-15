@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { payFastFormActionForEnv } from "./lib/billing/payfast-csp";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -9,10 +10,11 @@ const nextConfig: NextConfig = {
   async headers() {
     // App Router navigation keeps the original document's policy, so the
     // preview needs this exact origin even when Billing opens from another page.
-    const payFastFormAction =
-      process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "staging"
-        ? " https://sandbox.payfast.co.za"
-        : "";
+    const payFastFormAction = payFastFormActionForEnv(
+      process.env.VERCEL_ENV,
+      process.env.VERCEL_GIT_COMMIT_REF,
+      process.env.PAYFAST_MODE,
+    );
     return [
       {
         source: "/:path*",

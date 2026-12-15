@@ -1,7 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
-import { payFastConfig, payFastOrderedSignature, payFastSignature, safeString } from "@/lib/billing/payfast";
+import { payFastConfig, payFastModeAllowed, payFastOrderedSignature, payFastSignature, safeString } from "@/lib/billing/payfast";
+import { ensureInvoiceForConfirmedPayment } from "@/lib/billing/invoice-service";
 
 function signaturesMatch(received: string, expected: string) {
   return (
@@ -12,7 +13,7 @@ function signaturesMatch(received: string, expected: string) {
 
 export async function POST(request: Request) {
   const config = payFastConfig();
-  if (!config.merchantId || !config.merchantKey || !config.passphrase) {
+  if (!payFastModeAllowed(config.mode) || !config.merchantId || !config.merchantKey || !config.passphrase) {
     return NextResponse.json(
       { message: "Payment notifications are not configured." },
       { status: 503 },
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
   }
   await ensureMongoIndexes();
   const payment = await mongoDb.collection("billingPayments").findOne({ paymentId });
-  if (!payment || payment.provider !== "payfast-sandbox") {
+  if (!payment || payment.provider !== config.provider) {
     return NextResponse.json({ message: "Payment not found." }, { status: 404 });
   }
 
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
   // Check the signed notification with PayFast itself before recording any status change.
   let validation: Response;
   try {
-    validation = await fetch("https://sandbox.payfast.co.za/eng/query/validate", {
+    validation = await fetch(config.validationUrl, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams(fields),
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
       { providerTransactionId },
       {
         $setOnInsert: {
-          provider: "payfast-sandbox",
+          provider: config.provider,
           providerTransactionId,
           paymentId,
           userId: payment.userId,
@@ -134,6 +135,52 @@ export async function POST(request: Request) {
       { $set: { status: paymentUpdate, providerTransactionId, updatedAt: now } },
     );
 
+  if (paymentStatus === "COMPLETE") {
+    const grossAmountMinor = Number.isFinite(gross) ? Math.round(gross * 100) : 0;
+    const vatRate = Number(payment.vatRate);
+    const savedGrossMinor = Math.round(Number(payment.amount) * 100);
+    const savedNetMinor = Math.round(Number(payment.netAmount) * 100);
+    const savedVatMinor = Math.round(Number(payment.vatAmount) * 100);
+    const hasSavedBreakdown = Number.isFinite(vatRate) && vatRate >= 0 &&
+      Number.isSafeInteger(savedNetMinor) && Number.isSafeInteger(savedVatMinor);
+    const netAmountMinor = hasSavedBreakdown && grossAmountMinor === savedGrossMinor
+      ? savedNetMinor
+      : hasSavedBreakdown
+        ? Math.round(grossAmountMinor / (1 + vatRate))
+        : null;
+    const vatAmountMinor = netAmountMinor === null ? null : grossAmountMinor - netAmountMinor;
+    const user = await mongoDb.collection("user").findOne(
+      { email: String(payment.email_address ?? "").toLowerCase() },
+      { projection: { name: 1, firstName: 1, lastName: 1, email: 1 } },
+    );
+    const buyerName = [user?.firstName, user?.lastName].filter((part) => typeof part === "string" && part.trim()).join(" ") ||
+      (typeof user?.name === "string" ? user.name : "Account holder");
+    await events.updateOne(
+      { providerTransactionId, state: "processing" },
+      {
+        $set: {
+          paymentStatus,
+          grossAmountMinor,
+          ...(netAmountMinor === null ? {} : { netAmountMinor, vatAmountMinor, vatRate }),
+          currency: "ZAR",
+          accountType: payment.accountType,
+          description: payment.accountType === "Couple"
+            ? "Couple AI monthly subscription"
+            : `${String(payment.accountType)} monthly subscription`,
+          buyerName,
+          buyerEmail: typeof user?.email === "string" ? user.email : "",
+          confirmedAt: now,
+          ...(grossAmountMinor === 0
+            ? { invoiceSkippedReason: "zero-value mandate setup" }
+            : netAmountMinor === null
+              ? { invoiceSkippedReason: "saved tax breakdown unavailable" }
+              : { invoiceSkippedReason: null }),
+          updatedAt: now,
+        },
+      },
+    );
+  }
+
   const subscriptions = mongoDb.collection("subscriptions");
   if (paymentStatus === "COMPLETE") {
     const providerToken = safeString(fields.token);
@@ -149,6 +196,11 @@ export async function POST(request: Request) {
         { providerTransactionId, state: "processing" },
         { $set: { state: "applied", updatedAt: now }, $unset: { claimExpiresAt: "" } },
       );
+      try {
+        await ensureInvoiceForConfirmedPayment(providerTransactionId);
+      } catch {
+        console.error("Could not persist a confirmed subscription invoice.");
+      }
       return new NextResponse("OK", { status: 200 });
     }
     const suppliedNextRun = safeString(fields.billing_date);
@@ -170,10 +222,14 @@ export async function POST(request: Request) {
           userId: payment.userId,
           accountType: payment.accountType,
           planId: payment.accountType === "Couple" ? "couple-ai" : `${String(payment.accountType).toLowerCase()}-monthly`,
-          provider: "payfast-sandbox",
+          provider: config.provider,
           providerSubscriptionId: providerToken,
           status: "active",
           amount: payment.amount,
+          netAmount: payment.netAmount,
+          vatAmount: payment.vatAmount,
+          vatRate: payment.vatRate,
+          billingCountryCode: payment.billingCountryCode,
           currency: payment.currency,
           usdMonthlyPrice: payment.usdMonthlyPrice,
           exchangeRate: payment.exchangeRate,
@@ -236,5 +292,12 @@ export async function POST(request: Request) {
     { providerTransactionId, state: "processing" },
     { $set: { state: "applied", updatedAt: now }, $unset: { claimExpiresAt: "" } },
   );
+  if (paymentStatus === "COMPLETE") {
+    try {
+      await ensureInvoiceForConfirmedPayment(providerTransactionId);
+    } catch {
+      console.error("Could not persist a confirmed subscription invoice.");
+    }
+  }
   return new NextResponse("OK", { status: 200 });
 }

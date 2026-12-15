@@ -11,6 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiRequest } from "@/lib/api/client";
@@ -288,7 +289,7 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
         </div>
         <nav aria-label={text("Wedding website setup progress")} className="publication-steps">
           {steps.map((step, index) => (
-            <a href={`#${step.id}`} key={step.id}>
+            <Link href={`#${step.id}`} key={step.id}>
               <span className={`publication-step-number ${step.complete ? "complete" : ""}`}>
                 {step.complete ? <Check aria-hidden="true" size={15} /> : index + 1}
               </span>
@@ -296,7 +297,7 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
                 <strong>{step.title}</strong>
                 <small>{step.detail}</small>
               </span>
-            </a>
+            </Link>
           ))}
         </nav>
         <p className="publication-privacy-note">
@@ -312,9 +313,9 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
             ? text("Saving…")
             : text(value.publicationStatus === "Published" ? "Save live updates" : "Save draft")}
         </button>
-        <a className="button button-secondary" href={`/wedding-preview/${encodeURIComponent(weddingId)}`} rel="noreferrer" target="_blank">
+        <Link className="button button-secondary" href={`/wedding-preview/${encodeURIComponent(weddingId)}`} rel="noreferrer" target="_blank">
           <ExternalLink size={15} /> {text("Preview privately")}
-        </a>
+        </Link>
         {value.publicationStatus === "Published" ? (
           <button className="button button-primary" disabled={saving} onClick={() => void save("unpublish")} type="button">
             {text("Unpublish")}
@@ -608,24 +609,24 @@ export function WeddingPublicationBuilder({ initial }: { initial: WeddingPublica
           >
             {text(value.publicationStatus === "Published" ? "Save live updates" : "Save draft")}
           </button>
-          <a
+          <Link
             className="button button-secondary"
             href={`/wedding-preview/${encodeURIComponent(weddingId)}`}
             rel="noreferrer"
             target="_blank"
           >
             <ExternalLink size={15} /> {text("Preview privately")}
-          </a>
+          </Link>
           {value.publicationStatus === "Published" ? (
             <>
-              <a
+              <Link
                 className="button button-secondary"
-                href={publicUrl}
+                href={`/wedding/${value.publicSlug}`}
                 rel="noreferrer"
                 target="_blank"
               >
                 <ExternalLink size={15} /> {text("View page")}
-              </a>
+              </Link>
               <button
                 className="button button-primary"
                 disabled={saving}

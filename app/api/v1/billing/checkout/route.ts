@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCountries } from "libphonenumber-js";
 import { getAuthorizedSession } from "@/lib/auth/session";
 import {
   addOneMonth,
@@ -9,6 +10,8 @@ import {
   payFastConfig,
   payFastSignature,
   payFastOrderedSignature,
+  payFastModeAllowed,
+  subscriptionTaxForCountry,
   zarMonthlyAmountFromUsd,
   type BillableAccount,
 } from "@/lib/billing/payfast";
@@ -20,7 +23,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 function coupleCheckoutConfigured(config: ReturnType<typeof payFastConfig>) {
   try {
     const url = new URL(config.appUrl);
-    return Boolean(monthlyPlanFor("Couple") && config.merchantId && config.merchantKey && config.passphrase &&
+    return Boolean(payFastModeAllowed(config.mode) && monthlyPlanFor("Couple") && config.merchantId && config.merchantKey && config.passphrase &&
       url.protocol === "https:" && !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(url.hostname));
   } catch {
     return false;
@@ -43,7 +46,7 @@ export async function GET(request: Request) {
   const [user, config] = await Promise.all([
     mongoDb
       .collection("user")
-      .findOne({ email: session.user.email.toLowerCase() }, { projection: { _id: 1, createdAt: 1 } }),
+      .findOne({ email: session.user.email.toLowerCase() }, { projection: { _id: 1, createdAt: 1, billingCountryCode: 1 } }),
     Promise.resolve(payFastConfig()),
   ]);
   const subscription = user
@@ -62,7 +65,17 @@ export async function GET(request: Request) {
     : await getUsdZarQuote().catch(() => null);
   const displayPlan = displayedPlanFor(accountType);
   const plan = monthlyPlanFor(accountType);
-  const quoteAmount = quote ? zarMonthlyAmountFromUsd(plan.usdMonthlyPrice, quote.rate) : null;
+  const quoteNetAmount = quote ? zarMonthlyAmountFromUsd(plan.usdMonthlyPrice, quote.rate) : null;
+  const storedBillingCountry = typeof user?.billingCountryCode === "string"
+    ? user.billingCountryCode.toUpperCase()
+    : "";
+  const billingCountryCode = getCountries().includes(storedBillingCountry as ReturnType<typeof getCountries>[number])
+    ? storedBillingCountry
+    : "";
+  const quoteTax = quoteNetAmount && billingCountryCode
+    ? subscriptionTaxForCountry(billingCountryCode, quoteNetAmount)
+    : null;
+  const quoteAmount = quoteTax?.grossAmount ?? null;
   const planAccess = resolveBusinessPlanAccess({
     accountType,
     createdAt: user?.createdAt,
@@ -89,14 +102,21 @@ export async function GET(request: Request) {
       accountType,
       eligible: true,
       configured: coupleCheckoutConfigured(config),
+      billingCountryCode,
       coupleAiAvailable: activeCouplePlan || inPaymentGrace || Boolean(cancelled && couplePlan?.cancelAt instanceof Date && couplePlan.cancelAt > new Date()),
       payFastZarAmount: currentMandate ? couplePlan?.amount ?? null : quoteAmount,
+      quoteNetAmount: currentMandate ? couplePlan?.netAmount ?? null : quoteTax?.netAmount ?? null,
+      quoteVatAmount: currentMandate ? couplePlan?.vatAmount ?? null : quoteTax?.vatAmount ?? null,
+      quoteVatRate: currentMandate ? couplePlan?.vatRate ?? null : quoteTax?.vatRate ?? null,
       priceAmount: displayPlan.amount,
       priceCurrency: "USD",
       exchangeRate: currentMandate ? couplePlan?.exchangeRate ?? null : quote?.rate ?? null,
       exchangeRateDate: currentMandate ? couplePlan?.exchangeRateDate ?? null : quote?.rateDate ?? null,
       quoteAvailable: currentMandate || Boolean(quote),
       subscriptionAmount: couplePlan?.amount ?? null,
+      subscriptionNetAmount: couplePlan?.netAmount ?? null,
+      subscriptionVatAmount: couplePlan?.vatAmount ?? null,
+      subscriptionVatRate: couplePlan?.vatRate ?? null,
 
       subscriptionStatus: activeCouplePlan ? "active" : inPaymentGrace ? "payment_grace" : activeNeedsReconciliation ? "past_due" : pending ? "checkout_pending" : cancelled ? "cancelled" : "not_subscribed",
       checkoutPending: pending,
@@ -104,7 +124,7 @@ export async function GET(request: Request) {
         ? couplePlan.checkoutExpiresAt.toISOString()
         : null,
       cancelAt: couplePlan?.cancelAt instanceof Date ? couplePlan.cancelAt.toISOString() : null,
-      canCancel: (activeCouplePlan || inPaymentGrace || activeNeedsReconciliation) && couplePlan?.provider === "payfast-sandbox" && Boolean(couplePlan.providerSubscriptionId),
+      canCancel: (activeCouplePlan || inPaymentGrace || activeNeedsReconciliation) && couplePlan?.provider === config.provider && Boolean(couplePlan.providerSubscriptionId),
       accessUntil: inPaymentGrace ? planAccess.accessUntil?.toISOString() ?? null : null,
       planName: "Couple AI",
       nextBillingDate: subscription?.nextBillingDate instanceof Date
@@ -127,13 +147,17 @@ export async function GET(request: Request) {
   return NextResponse.json({
     accountType,
     eligible: true,
+    billingCountryCode,
     configured: Boolean(
-      plan && config.merchantId && config.merchantKey && config.passphrase && config.appUrl,
+      payFastModeAllowed(config.mode) && plan && config.merchantId && config.merchantKey && config.passphrase && config.appUrl,
     ),
     usdMonthlyPrice: plan.usdMonthlyPrice,
     priceAmount: displayPlan.amount,
     priceCurrency: "USD",
     payFastZarAmount: currentMandate ? subscription?.amount ?? null : quoteAmount,
+    quoteNetAmount: currentMandate ? subscription?.netAmount ?? null : quoteTax?.netAmount ?? null,
+    quoteVatAmount: currentMandate ? subscription?.vatAmount ?? null : quoteTax?.vatAmount ?? null,
+    quoteVatRate: currentMandate ? subscription?.vatRate ?? null : quoteTax?.vatRate ?? null,
     exchangeRate: currentMandate ? subscription?.exchangeRate ?? null : quote?.rate ?? null,
     exchangeRateDate: currentMandate ? subscription?.exchangeRateDate ?? null : quote?.rateDate ?? null,
     quoteAvailable: currentMandate || Boolean(quote),
@@ -147,12 +171,15 @@ export async function GET(request: Request) {
     planName: subscription?.planId === "couple-ai" ? "Couple AI" : `${accountType} monthly plan`,
     subscriptionCurrency: subscription?.currency ?? "ZAR",
     subscriptionAmount: subscription?.amount ?? null,
+    subscriptionNetAmount: subscription?.netAmount ?? null,
+    subscriptionVatAmount: subscription?.vatAmount ?? null,
+    subscriptionVatRate: subscription?.vatRate ?? null,
     nextBillingDate: subscription?.nextBillingDate instanceof Date
       ? subscription.nextBillingDate.toISOString()
       : null,
     cancelAt: subscription?.cancelAt instanceof Date ? subscription.cancelAt.toISOString() : null,
     paymentStatus: subscription?.status ?? (trialEndsAt.getTime() > Date.now() ? "trial" : "payment_required"),
-    canCancel: (subscription?.status === "active" || subscription?.status === "past_due") && subscription?.provider === "payfast-sandbox" && Boolean(subscription?.providerSubscriptionId),
+    canCancel: (subscription?.status === "active" || subscription?.status === "past_due") && subscription?.provider === config.provider && Boolean(subscription?.providerSubscriptionId),
     accessUntil: isInPaymentGrace ? planAccess.accessUntil?.toISOString() ?? null : null,
   });
 }
@@ -173,12 +200,20 @@ export async function POST(request: Request) {
       { status: 403 },
     );
   }
+  const requestBody = await request.json().catch(() => null) as { billingCountryCode?: unknown } | null;
+  const billingCountryCode = typeof requestBody?.billingCountryCode === "string"
+    ? requestBody.billingCountryCode.trim().toUpperCase()
+    : "";
+  if (!getCountries().includes(billingCountryCode as ReturnType<typeof getCountries>[number])) {
+    return NextResponse.json({ message: "Choose a valid billing country before continuing." }, { status: 400 });
+  }
   const plan = monthlyPlanFor(accountType as BillableAccount);
   const config = payFastConfig();
   const localAppUrl =
     process.env.NODE_ENV !== "production" && /^http:\/\/localhost(?::\d+)?$/i.test(config.appUrl);
   if (
     !plan ||
+    !payFastModeAllowed(config.mode) ||
     !config.merchantId ||
     !config.merchantKey ||
     !config.passphrase ||
@@ -217,7 +252,9 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
-  const zarAmount = zarMonthlyAmountFromUsd(plan.usdMonthlyPrice, quote.rate);
+  const netZarAmount = zarMonthlyAmountFromUsd(plan.usdMonthlyPrice, quote.rate);
+  const tax = subscriptionTaxForCountry(billingCountryCode, netZarAmount);
+  const zarAmount = tax.grossAmount;
 
   await ensureMongoIndexes();
   const user = await mongoDb
@@ -256,6 +293,11 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   }
+
+  await mongoDb.collection("user").updateOne(
+    { _id: user._id },
+    { $set: { billingCountryCode, updatedAt: new Date() } },
+  );
 
   try {
     await subscriptions.updateOne(
@@ -321,6 +363,10 @@ export async function POST(request: Request) {
       accountType,
       planId,
       amount: zarAmount,
+      netAmount: tax.netAmount,
+      vatAmount: tax.vatAmount,
+      vatRate: tax.vatRate,
+      billingCountryCode,
       usdMonthlyPrice: plan.usdMonthlyPrice,
       exchangeRate: quote.rate,
       exchangeRateDate: quote.rateDate,
@@ -328,7 +374,7 @@ export async function POST(request: Request) {
       exchangeRateLockedAt: now,
       initialAmount,
       currency: "ZAR",
-      provider: "payfast-sandbox",
+      provider: config.provider,
       status: "checkout-created",
       trialEndsAt,
       firstBillingDate,
@@ -353,7 +399,11 @@ export async function POST(request: Request) {
     fields,
     quote: {
       usdMonthlyPrice: plan.usdMonthlyPrice,
+      netZarAmount: tax.netAmount,
+      vatAmount: tax.vatAmount,
+      vatRate: tax.vatRate,
       zarMonthlyAmount: zarAmount,
+      billingCountryCode,
       exchangeRate: quote.rate,
       exchangeRateDate: quote.rateDate,
       exchangeRateSource: quote.source,

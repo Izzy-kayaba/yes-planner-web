@@ -6,6 +6,8 @@ import { createHash, randomUUID } from "node:crypto";
 
 export type BillableAccount = "Couple" | "Vendor" | "Venue";
 export type BillingCurrency = "USD" | "ZAR";
+export type PayFastMode = "sandbox" | "live";
+export const SOUTH_AFRICAN_VAT_RATE = 0.15;
 
 const USD_MONTHLY_PRICES: Record<BillableAccount, string> = {
   Couple: "5.00",
@@ -17,14 +19,21 @@ const USD_ZAR_RATE_URL = "https://api.frankfurter.dev/v2/rate/usd/zar";
 const MAX_RATE_AGE_DAYS = 7;
 
 export function payFastConfig() {
-  // Sandbox is the only supported mode in this implementation.
+  const mode: PayFastMode = process.env.PAYFAST_MODE?.trim().toLowerCase() === "live"
+    ? "live"
+    : "sandbox";
+  const sandbox = mode === "sandbox";
   return {
-    merchantId: process.env.PAYFAST_SANDBOX_MERCHANT_ID?.trim() ?? "",
-    merchantKey: process.env.PAYFAST_SANDBOX_MERCHANT_KEY?.trim() ?? "",
-    passphrase: process.env.PAYFAST_SANDBOX_PASSPHRASE ?? "",
+    mode,
+    merchantId: (sandbox ? process.env.PAYFAST_SANDBOX_MERCHANT_ID : process.env.PAYFAST_LIVE_MERCHANT_ID)?.trim() ?? "",
+    merchantKey: (sandbox ? process.env.PAYFAST_SANDBOX_MERCHANT_KEY : process.env.PAYFAST_LIVE_MERCHANT_KEY)?.trim() ?? "",
+    passphrase: sandbox ? process.env.PAYFAST_SANDBOX_PASSPHRASE ?? "" : process.env.PAYFAST_LIVE_PASSPHRASE ?? "",
     // Use the same deployment-specific canonical URL as the rest of the app.
     appUrl: process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "",
-    baseUrl: "https://sandbox.payfast.co.za/eng/process",
+    baseUrl: sandbox ? "https://sandbox.payfast.co.za/eng/process" : "https://www.payfast.co.za/eng/process",
+    validationUrl: sandbox ? "https://sandbox.payfast.co.za/eng/query/validate" : "https://www.payfast.co.za/eng/query/validate",
+    apiBaseUrl: sandbox ? "https://api.payfast.co.za" : "https://api.payfast.co.za",
+    provider: sandbox ? "payfast-sandbox" : "payfast-live",
   };
 }
 
@@ -45,6 +54,10 @@ export type UsdZarQuote = {
   rateDate: string;
   source: "Frankfurter reference rate";
 };
+
+export function payFastModeAllowed(mode: PayFastMode, deploymentEnvironment = process.env.VERCEL_ENV) {
+  return mode === "sandbox" || deploymentEnvironment === "production";
+}
 
 export async function getUsdZarQuote(fetcher: typeof fetch = fetch): Promise<UsdZarQuote> {
   const response = await fetcher(USD_ZAR_RATE_URL, {
@@ -72,6 +85,21 @@ export function zarMonthlyAmountFromUsd(usdAmount: string, rate: number) {
     throw new Error("A valid plan price and exchange rate are required.");
   }
   return (Math.round(usd * rate * 100) / 100).toFixed(2);
+}
+
+export function subscriptionTaxForCountry(countryCode: string, netZarAmount: string) {
+  const vatRate = countryCode.trim().toUpperCase() === "ZA" ? SOUTH_AFRICAN_VAT_RATE : 0;
+  const netMinor = Math.round(Number(netZarAmount) * 100);
+  if (!Number.isSafeInteger(netMinor) || netMinor <= 0) {
+    throw new Error("A valid rand subscription amount is required.");
+  }
+  const vatMinor = Math.round(netMinor * vatRate);
+  return {
+    vatRate,
+    netAmount: (netMinor / 100).toFixed(2),
+    vatAmount: (vatMinor / 100).toFixed(2),
+    grossAmount: ((netMinor + vatMinor) / 100).toFixed(2),
+  };
 }
 
 export function addOneMonth(date: Date) {

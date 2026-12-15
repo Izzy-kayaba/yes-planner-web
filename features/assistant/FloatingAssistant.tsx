@@ -3,11 +3,29 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUp, LockKeyhole, Minus } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { apiRequest } from "@/lib/api/client";
-import type { LumiAccessView } from "@/lib/assistant/access";
+import type { SapphireAccessView } from "@/lib/assistant/access";
+import { sapphireDestinations } from "@/lib/assistant/platform-guide";
 
 type Message = { role: "user" | "assistant"; content: string };
+
+function renderGuideLinks(content: string, destinations: readonly { href: string }[]) {
+  const parts = [];
+  let offset = 0;
+  for (const match of content.matchAll(/\[([^\]\n]+)\]\((\/[^\s)]+)\)/g)) {
+    const [raw, label, href] = match;
+    const index = match.index ?? 0;
+    parts.push(content.slice(offset, index));
+    parts.push(destinations.some((entry) => entry.href === href)
+      ? <Link className="underline underline-offset-2" key={index} href={href}>{label}</Link>
+      : label);
+    offset = index + raw.length;
+  }
+  parts.push(content.slice(offset));
+  return parts;
+}
 
 function AssistantLogo({ small = false }: { small?: boolean }) {
   return (
@@ -28,7 +46,7 @@ export function FloatingAssistant({
   access,
   configured,
 }: {
-  access: LumiAccessView;
+  access: SapphireAccessView;
   configured: boolean;
 }) {
   const { language, text } = useLanguage();
@@ -39,7 +57,13 @@ export function FloatingAssistant({
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
+  const conversationRef = useRef<HTMLDivElement>(null);
   const ready = Boolean(access?.allowed && configured);
+
+  useEffect(() => {
+    const conversation = conversationRef.current;
+    if (open && conversation) conversation.scrollTop = conversation.scrollHeight;
+  }, [open, messages, busy, error]);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -118,19 +142,19 @@ export function FloatingAssistant({
               <Minus size={16} aria-hidden="true" />
             </button>
         </header>
-        <div className="assistant-widget-content">
+        <div className="assistant-widget-content" ref={conversationRef}>
             {!ready ? (
               <div className="assistant-widget-locked" role="status">
                 <LockKeyhole size={18} aria-hidden="true" />
                 <div>
                   <p>{text(lockedMessage)}</p>
                   {access && !access.allowed ? (
-                    <a
+                    <Link
                       className="button button-primary"
                       href={access.accountType === "Couple" ? "/settings?tab=billing" : "/billing"}
                     >
                       {text(access.accountType === "Couple" ? "Unlock Couple AI" : "View billing")} →
-                    </a>
+                    </Link>
                   ) : null}
                 </div>
               </div>
@@ -141,13 +165,15 @@ export function FloatingAssistant({
                     <AssistantLogo small />
                     <div>
                       <strong>{text("Hello")}</strong>
-                      <p>{text("I can help you think through your wedding plans. Ask me about details, guests, seating, menus or next steps.")}</p>
+                      <p>{text("Ask where to find a feature or how to do something in Yes Planner.")}</p>
                     </div>
                   </article>
                 ) : messages.map((message, index) => (
                   <article className={`assistant-widget-message ${message.role}`} key={`${index}-${message.role}`}>
                     <strong>{message.role === "assistant" ? "Sapphire" : text("You")}</strong>
-                    <p>{message.content}</p>
+                    <p>{message.role === "assistant" && access
+                      ? renderGuideLinks(message.content, sapphireDestinations(access.accountType))
+                      : message.content}</p>
                   </article>
                 ))}
                 {busy ? <p className="assistant-widget-status" role="status">{text("Sapphire is thinking…")}</p> : null}

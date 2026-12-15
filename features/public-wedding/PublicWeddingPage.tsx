@@ -114,9 +114,9 @@ export function PublicWeddingPage({
           <h1>{wedding.displayName}</h1>
           <p className="public-wedding-date">{formatDate(wedding.weddingDate)}</p>
           {wedding.hashtag ? <p className="public-wedding-hashtag">{wedding.hashtag}</p> : null}
-          <a className="public-wedding-scroll-cue" href="#the-day">
+          <Link className="public-wedding-scroll-cue" href="#the-day">
             {labels.discover} <span aria-hidden="true">↓</span>
-          </a>
+          </Link>
           <PublicWeddingCountdown language={language} weddingDate={wedding.weddingDate} />
         </div>
         {cover ? (

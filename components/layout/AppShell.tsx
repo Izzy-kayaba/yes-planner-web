@@ -42,7 +42,7 @@ import { platformAdminNavigation, visiblePlatformAdminNavigation } from "@/lib/a
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { WorkspacePageBoundary } from "@/components/layout/WorkspacePageBoundary";
 import { FloatingAssistant } from "@/features/assistant/FloatingAssistant";
-import type { LumiAccessView } from "@/lib/assistant/access";
+import type { SapphireAccessView } from "@/lib/assistant/access";
 
 type NavigationItem = {
   labelKey: TranslationKey;
@@ -149,7 +149,7 @@ export function AppShell({
   shellData?: DashboardData;
   plannerEligible?: boolean;
   platformPermissions?: readonly PlatformPermission[];
-  assistantAccess?: LumiAccessView;
+  assistantAccess?: SapphireAccessView;
   assistantConfigured?: boolean;
   assistantVisible?: boolean;
 }) {
