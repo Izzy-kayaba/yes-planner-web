@@ -1135,24 +1135,16 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Chat with Sapphire": "Discuter avec Sapphire",
   "A little more clarity, one question at a time.":
     "Un peu plus de clarté, une question à la fois.",
-  "Sapphire helps you think through wedding planning. You stay in charge of every decision.":
-    "Sapphire vous aide à réfléchir à l’organisation du mariage. Vous gardez la maîtrise de chaque décision.",
-  "Sapphire is part of the Couple AI plan.": "Sapphire fait partie de l’offre IA pour les couples.",
   "Sapphire access is $5 per month with the Couple AI plan. Subscription checkout is not available yet, and no charge will be made.":
     "L’accès à Sapphire coûte 5 $ par mois avec l’offre IA pour les couples. Le paiement n’est pas encore disponible et aucun montant ne sera prélevé.",
   "Sapphire is included in your 30-day Vendor trial. An active Vendor subscription is needed to continue after the trial.":
     "Sapphire est inclus dans votre essai de 30 jours pour prestataires. Un abonnement prestataire actif sera nécessaire après l’essai.",
   "Sapphire is included in your 30-day Venue trial. An active Venue subscription is needed to continue after the trial.":
     "Sapphire est inclus dans votre essai de 30 jours pour lieux de réception. Un abonnement lieu actif sera nécessaire après l’essai.",
-  "Your Sapphire trial has ended.": "Votre essai de Sapphire est terminé.",
-  "Sapphire is unavailable for this account.": "Sapphire n’est pas disponible pour ce compte.",
-  "Please contact support for help with Sapphire access.":
-    "Contactez l’assistance pour obtenir de l’aide concernant l’accès à Sapphire.",
   "The assistant is not connected yet. No message will be sent until setup is complete.":
     "L’assistant n’est pas encore connecté. Aucun message ne sera envoyé avant la fin de la configuration.",
   "Your account plan is active.": "L’offre de votre compte est active.",
   "View plan details": "Voir les détails de l’offre",
-  "Sapphire is being prepared.": "Sapphire est en préparation.",
   "The assistant is not connected yet. Your planning workspace is ready, and no message will be sent until setup is complete.":
     "L’assistant n’est pas encore connecté. Votre espace de planification est prêt et aucun message ne sera envoyé avant la fin de la configuration.",
   "Your chat stays in this browser and is not saved to your Yes Planner account. Don’t share passwords, payment details or sensitive personal information. Messages are sent to our AI provider to generate replies.":
@@ -1169,11 +1161,7 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Suggest thoughtful questions to ask a venue.":
     "Proposez-moi des questions utiles à poser à un lieu de réception.",
   "Help me compare two wedding options.": "Aidez-moi à comparer deux options pour mon mariage.",
-  "Sapphire could not reply just now. Try again.":
-    "Sapphire ne peut pas répondre pour le moment. Réessayez.",
   You: "Vous",
-  "Sapphire is thinking…": "Sapphire réfléchit…",
-  "Ask Sapphire a question": "Poser une question à Sapphire",
   "Ask about your plans, priorities or ideas…": "Parlez de vos projets, priorités ou idées…",
   "Send message": "Envoyer le message",
   Send: "Envoyer",
