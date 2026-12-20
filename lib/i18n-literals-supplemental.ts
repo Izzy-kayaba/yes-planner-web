@@ -139,8 +139,8 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Awaiting PayFast confirmation": "En attente de confirmation de PayFast",
   "Payment is not confirmed yet. If you paid, check again shortly.":
     "Le paiement n’est pas encore confirmé. Si vous avez payé, vérifiez à nouveau dans quelques instants.",
-  "Your trial is active. PayFast has not confirmed the subscription setup yet.":
-    "Votre période d’essai est active. PayFast n’a pas encore confirmé la mise en place de l’abonnement.",
+  "Your trial is still active. We haven't confirmed your subscription setup yet. Check payment status before trying again.":
+    "Votre période d'essai est toujours active. Nous n'avons pas encore confirmé la mise en place de votre abonnement. Vérifiez le statut du paiement avant de réessayer.",
   "Still unresolved? Contact support before retrying to avoid a duplicate payment.":
     "Le problème persiste ? Contactez l’assistance avant de réessayer afin d’éviter un double paiement.",
   "Checking payment status…": "Vérification du paiement…",
@@ -1270,6 +1270,10 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Review total and continue": "Vérifier le total et continuer",
   "Price before VAT": "Prix hors TVA",
   "South African VAT": "TVA sud-africaine",
+  "Pay by card": "Payer par carte",
+  "Change billing country": "Modifier le pays de facturation",
+  "Enter your card details securely on PayFast.": "Saisissez vos coordonnées bancaires en toute sécurité sur PayFast.",
+  "R0 today. Your first payment is on": "0 R aujourd’hui. Votre premier paiement est prévu le",
   "Total monthly charge": "Total mensuel à payer",
   "Tax invoices": "Factures fiscales",
   "Invoices are available for confirmed subscription payments.":

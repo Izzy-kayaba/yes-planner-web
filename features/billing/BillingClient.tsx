@@ -60,27 +60,13 @@ export function BillingClient({
 }) {
   const { language, text } = useLanguage();
   const [summary, setSummary] = useState<BillingSummary | null>(null);
-  const [checkout, setCheckout] = useState<{
-    action: string;
-    fields: Record<string, string>;
-    quote: {
-      usdMonthlyPrice: string;
-      netZarAmount: string;
-      vatAmount: string;
-      vatRate: number;
-      zarMonthlyAmount: string;
-      billingCountryCode: string;
-      exchangeRate: number;
-      exchangeRateDate: string;
-      firstBillingDate: string;
-    };
-    checkoutExpiresAt?: string;
-  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [billingCountryCode, setBillingCountryCode] = useState("");
+  const [editingBillingCountry, setEditingBillingCountry] = useState(false);
+  const [loadingQuote, setLoadingQuote] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [invoices, setInvoices] = useState<BillingInvoice[]>([]);
   const [invoicesLoading, setInvoicesLoading] = useState(true);
@@ -93,6 +79,7 @@ export function BillingClient({
       .then((result) => {
         setSummary(result);
         setBillingCountryCode(result.billingCountryCode ?? "");
+        setEditingBillingCountry(false);
       })
       .catch((e: Error) => setError(e.message));
   }, [accountType]);
@@ -131,8 +118,6 @@ export function BillingClient({
         });
         if (controller.signal.aborted) return;
         setSummary(result);
-        if (!result.checkoutPending && result.subscriptionStatus !== "checkout_pending")
-          setCheckout(null);
       } catch {
         // A failed status check must not create a replacement checkout.
       } finally {
@@ -156,8 +141,6 @@ export function BillingClient({
         cache: "no-store",
       });
       setSummary(result);
-      if (!result.checkoutPending && result.subscriptionStatus !== "checkout_pending")
-        setCheckout(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : text("Could not check payment status."));
     } finally {
@@ -165,9 +148,27 @@ export function BillingClient({
     }
   }
 
+  const quotedCountry = summary?.billingCountryCode;
   useEffect(() => {
-    if (checkout) document.getElementById("billing-review-heading")?.focus();
-  }, [checkout]);
+    if (!billingCountryCode || billingCountryCode === quotedCountry || pending) return;
+    const controller = new AbortController();
+    setLoadingQuote(true);
+    setError("");
+    apiRequest<BillingSummary>(
+      "/api/v1/billing/checkout?" + new URLSearchParams({ billingCountryCode }),
+      { cache: "no-store", signal: controller.signal },
+    ).then((result) => {
+      if (!controller.signal.aborted) setSummary(result);
+    }).catch((cause: unknown) => {
+      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : text("Could not check payment status."));
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoadingQuote(false);
+    });
+    return () => {
+      controller.abort();
+      setLoadingQuote(false);
+    };
+  }, [billingCountryCode, quotedCountry, pending, text]);
 
   useEffect(() => {
     if (error) document.getElementById("billing-flow-error")?.focus();
@@ -185,26 +186,32 @@ export function BillingClient({
         setError(text("Please review and accept the subscription terms before continuing."));
         return;
       }
+      const expectedRecurringAmount = summary?.payFastZarAmount;
+      if (quotedCountry !== billingCountryCode || !expectedRecurringAmount || loadingQuote) return;
       const result = await apiRequest<{
         action: string;
         fields: Record<string, string>;
-        quote: {
-          usdMonthlyPrice: string;
-          netZarAmount: string;
-          vatAmount: string;
-          vatRate: number;
-          zarMonthlyAmount: string;
-          billingCountryCode: string;
-          exchangeRate: number;
-          exchangeRateDate: string;
-          firstBillingDate: string;
-        };
         checkoutExpiresAt: string;
       }>("/api/v1/billing/checkout", {
         method: "POST",
-        body: JSON.stringify({ billingCountryCode }),
+        body: JSON.stringify({
+          billingCountryCode,
+          expectedRecurringAmount,
+          expectedInitialAmount: onTrial ? "0.00" : expectedRecurringAmount,
+        }),
       });
-      setCheckout(result);
+      const form = document.createElement("form");
+      form.method = "post";
+      form.action = result.action;
+      form.hidden = true;
+      for (const [name, value] of Object.entries(result.fields)) {
+        const field = document.createElement("input");
+        field.type = "hidden";
+        field.name = name;
+        field.value = value;
+        form.append(field);
+      }
+      document.body.append(form);
       setSummary((current) =>
         current
           ? {
@@ -218,12 +225,14 @@ export function BillingClient({
             }
           : current,
       );
+      HTMLFormElement.prototype.submit.call(form);
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
+        setLegalAccepted(false);
         setError(e.message);
         try {
           setSummary(
-            await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" }),
+            await apiRequest<BillingSummary>("/api/v1/billing/checkout?" + new URLSearchParams({ billingCountryCode }), { cache: "no-store" }),
           );
         } catch {
           setError(text("Could not check payment status."));
@@ -352,7 +361,7 @@ export function BillingClient({
           </span>
         </header>
         <div className="grid gap-3 border-t border-yes-line pt-4 text-sm">
-          {monthlyAmount != null ? (
+          {!pending && !canSubscribe && monthlyAmount != null ? (
             <p className="font-semibold">
               {monthlyAmount} {currency} {text("per month, excluding VAT")}
             </p>
@@ -375,7 +384,7 @@ export function BillingClient({
               {text("This mandate predates the saved VAT breakdown. Its recurring amount remains as authorised. Contact support before changing the payment arrangement.")}
             </p>
           ) : null}
-          {!summary?.quoteAvailable && !summary?.subscriptionAmount && summary ? (
+          {!pending && !summary?.quoteAvailable && !summary?.subscriptionAmount && summary ? (
             <p role="alert" className="text-yes-muted">
               {text(
                 "The latest rand price is unavailable. Retry the billing status check before starting checkout.",
@@ -432,12 +441,12 @@ export function BillingClient({
               .
             </p>
           ) : null}
-          {pending && !checkout ? (
+          {pending ? (
             <div className="grid justify-items-start gap-2">
               <p className="text-yes-muted">
                 {text(
                   onTrial
-                    ? "Your trial is active. PayFast has not confirmed the subscription setup yet."
+                    ? "Your trial is still active. We haven't confirmed your subscription setup yet. Check payment status before trying again."
                     : "Payment is not confirmed yet. If you paid, check again shortly.",
                 )}
               </p>
@@ -462,15 +471,16 @@ export function BillingClient({
               ) : null}
             </div>
           ) : null}
-          {canSubscribe && !checkout ? (
+          {canSubscribe ? (
             <div className="grid gap-3 rounded-xl border border-yes-line p-4">
               <div className="grid gap-1">
                 <h3 className="font-semibold">{text("Set up your subscription")}</h3>
                 <p className="text-yes-muted">
-                  {text("Review your monthly total before continuing to PayFast.")}
+                  {text("Enter your card details securely on PayFast.")}
                 </p>
               </div>
               <div className="grid max-w-lg gap-3" data-billing-country-row>
+                {editingBillingCountry || !billingCountryCode ? (
                 <div className="grid max-w-lg gap-1.5">
                   <label className="grid max-w-sm gap-1 text-sm font-semibold" htmlFor="billing-country">
                     {text("Billing country")}
@@ -495,13 +505,33 @@ export function BillingClient({
                     {text("Your billing country determines whether South African VAT applies.")}
                   </p>
                 </div>
+                ) : (
+                  <p className="text-sm text-yes-muted">
+                    {text("Billing country")}: {billingCountries.find((country) => country.value === billingCountryCode)?.label ?? billingCountryCode}{" "}
+                    <button className="underline underline-offset-2" onClick={() => setEditingBillingCountry(true)} type="button">
+                      {text("Change billing country")}
+                    </button>
+                  </p>
+                )}
+                {quotedCountry === billingCountryCode && summary.payFastZarAmount && !loadingQuote ? (
+                  <div className="text-sm" aria-live="polite">
+                    <p className="font-semibold">
+                      R{summary.payFastZarAmount} {text("per month in ZAR, including applicable South African VAT")}.
+                    </p>
+                    {onTrial && summary.trialEndsAt ? (
+                      <p className="text-yes-muted">
+                        {text("R0 today. Your first payment is on")} {new Date(summary.trialEndsAt).toLocaleDateString(language)}.
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
                 <div className="min-w-0">
                   <label className="text-sm leading-snug" style={{ display: "inline-flex", flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
                     <input
                       checked={legalAccepted}
                       className="mt-[3px] shrink-0"
                         style={{ width: 16, height: 16, padding: 0 }}
-                      disabled={!billingCountryCode}
+                      disabled={!billingCountryCode || quotedCountry !== billingCountryCode || !summary.payFastZarAmount || loadingQuote}
                       onChange={(event) => setLegalAccepted(event.target.checked)}
                       type="checkbox"
                     />
@@ -518,7 +548,7 @@ export function BillingClient({
               </div>
               <button
                 className="button button-primary w-fit"
-                disabled={loading || !summary.configured || !summary.quoteAvailable || !billingCountryCode || !legalAccepted}
+                disabled={loading || loadingQuote || !summary.configured || !summary.quoteAvailable || !summary.payFastZarAmount || quotedCountry !== billingCountryCode || !billingCountryCode || !legalAccepted}
                 aria-describedby={
                   summary.configured && summary.quoteAvailable
                     ? undefined
@@ -528,7 +558,7 @@ export function BillingClient({
                 type="button"
               >
                 <CreditCard aria-hidden="true" size={16} />
-                {text(loading ? "Preparing checkout." : "Review subscription total")}
+                {text(loading ? "Preparing checkout." : "Pay by card")}
               </button>
               {!summary.configured || !summary.quoteAvailable ? (
                 <p id="billing-checkout-unavailable" className="text-yes-muted">
@@ -538,58 +568,6 @@ export function BillingClient({
                 </p>
               ) : null}
             </div>
-          ) : null}
-          {checkout ? (
-            <form
-              id="payfast-sandbox-form"
-              action={checkout.action}
-              method="post"
-              className="grid gap-3 rounded-xl border border-yes-line p-4"
-              aria-labelledby="billing-review-heading"
-            >
-              <h3 id="billing-review-heading" className="font-semibold" tabIndex={-1}>
-                {text("Review your monthly total")}
-              </h3>
-              <p className="font-semibold">
-                {text("You are authorising a recurring charge of")} R{checkout.quote.zarMonthlyAmount}{" "}
-                {text("per month in ZAR, including applicable South African VAT")}
-                {onTrial && summary?.trialEndsAt
-                  ? ` ${text("starting after your 30-day trial on")} ${new Date(summary.trialEndsAt).toLocaleDateString(language)}`
-                  : ""}
-                .
-              </p>
-              <dl className="grid gap-2 rounded-lg border border-yes-line p-3 text-sm">
-                <div className="flex flex-wrap justify-between gap-x-4">
-                  <dt>{text("Billing country")}</dt>
-                  <dd>{billingCountries.find((item) => item.value === checkout.quote.billingCountryCode)?.label ?? checkout.quote.billingCountryCode}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt>{text("Price before VAT")}</dt>
-                  <dd className="tabular-nums">R{checkout.quote.netZarAmount}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt>{text("South African VAT")} ({Math.round(checkout.quote.vatRate * 100)}%)</dt>
-                  <dd className="tabular-nums">R{checkout.quote.vatAmount}</dd>
-                </div>
-                <div className="flex justify-between gap-4 border-t border-yes-line pt-2 font-semibold">
-                  <dt>{text("Total monthly charge")}</dt>
-                  <dd className="tabular-nums">R{checkout.quote.zarMonthlyAmount}</dd>
-                </div>
-              </dl>
-              <p className="text-sm text-yes-muted">
-                {text("Your plan price is")} ${checkout.quote.usdMonthlyPrice} {text("per month, excluding VAT")}{" "}
-                {text(
-                  "The displayed USD price is a reference. This rand amount is fixed for this subscription mandate, based on the USD/ZAR reference rate dated",
-                )}{" "}
-                {checkout.quote.exchangeRateDate}.
-              </p>
-              <button className="button button-primary w-fit" type="submit">
-                {text(checkout.action.includes("sandbox") ? "Continue to PayFast sandbox" : "Continue to PayFast")}
-              </button>
-              {Object.entries(checkout.fields).map(([name, value]) => (
-                <input key={name} type="hidden" name={name} value={value} />
-              ))}
-            </form>
           ) : null}
           {error ? <p id="billing-flow-error" role="alert" tabIndex={-1} className="text-sm font-medium text-red-700 dark:text-red-300">{error}</p> : null}
           {!isCouple ? (

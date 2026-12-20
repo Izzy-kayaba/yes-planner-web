@@ -17,12 +17,12 @@ const features = [
   {
     title: "Plan with your people",
     body: "Couples and assigned planners work from the same live plan, with ownership safely protected.",
-    image: "/assets/home-card-2.jpg",
+    image: "/assets/home-card-2.jpeg",
   },
   {
     title: "Find exceptional vendors",
     body: "Discover trusted creative partners, compare packages and manage every booking in context.",
-    image: "/assets/home-card-3.jpg",
+    image: "/assets/home-card-3.jpeg",
   },
 ];
 

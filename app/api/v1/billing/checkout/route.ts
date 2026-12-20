@@ -69,8 +69,10 @@ export async function GET(request: Request) {
   const storedBillingCountry = typeof user?.billingCountryCode === "string"
     ? user.billingCountryCode.toUpperCase()
     : "";
-  const billingCountryCode = getCountries().includes(storedBillingCountry as ReturnType<typeof getCountries>[number])
-    ? storedBillingCountry
+  const requestedBillingCountry = new URL(request.url).searchParams.get("billingCountryCode")?.trim().toUpperCase();
+  const quoteCountry = requestedBillingCountry ?? storedBillingCountry;
+  const billingCountryCode = getCountries().includes(quoteCountry as ReturnType<typeof getCountries>[number])
+    ? quoteCountry
     : "";
   const quoteTax = quoteNetAmount && billingCountryCode
     ? subscriptionTaxForCountry(billingCountryCode, quoteNetAmount)
@@ -200,7 +202,7 @@ export async function POST(request: Request) {
       { status: 403 },
     );
   }
-  const requestBody = await request.json().catch(() => null) as { billingCountryCode?: unknown } | null;
+  const requestBody = await request.json().catch(() => null) as { billingCountryCode?: unknown; expectedRecurringAmount?: unknown; expectedInitialAmount?: unknown } | null;
   const billingCountryCode = typeof requestBody?.billingCountryCode === "string"
     ? requestBody.billingCountryCode.trim().toUpperCase()
     : "";
@@ -273,6 +275,15 @@ export async function POST(request: Request) {
   const trialIsOpen = accountType !== "Couple" && trialEndsAt.getTime() > now.getTime();
   const planId = accountType === "Couple" ? "couple-ai" : `${accountType.toLowerCase()}-monthly`;
   const initialAmount = trialIsOpen ? "0.00" : zarAmount;
+  if (
+    (requestBody?.expectedRecurringAmount !== undefined || requestBody?.expectedInitialAmount !== undefined) &&
+    (requestBody?.expectedRecurringAmount !== zarAmount || requestBody?.expectedInitialAmount !== initialAmount)
+  ) {
+    return NextResponse.json(
+      { message: "The payment total changed. Review the updated amount before continuing." },
+      { status: 409 },
+    );
+  }
   // PayFast mandates use one fixed ZAR amount; record the USD/ZAR reference rate used to set it.
   const firstBillingDate = trialIsOpen ? trialEndsAt : addOneMonth(now);
   const paymentId = createPaymentId();
