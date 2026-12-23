@@ -222,7 +222,10 @@ test("PayFast form actions are limited to the selected deployment mode", () => {
 test("hosted Vendor and Venue trial checkout uses posted field order and preserves zero initial amount", () => {
   for (const accountType of ["Vendor", "Venue"]) {
     const fields = { merchant_id: "10000100", merchant_key: "sandbox-test", amount: "0.00", item_name: `Yes Planner ${accountType} monthly plan`, subscription_type: "1", billing_date: "2027-01-22", recurring_amount: "306.84", frequency: "3", cycles: "0" };
-    const expected = `merchant_id=10000100&merchant_key=sandbox-test&amount=0.00&item_name=Yes+Planner+${accountType}+monthly+plan&subscription_type=1&billing_date=2027-01-22&recurring_amount=306.84&frequency=3&cycles=0&passphrase=Test+%21`;
-    assert.equal(payFastOrderedSignature(fields, "Test !"), createHash("md5").update(expected).digest("hex"));
+    // Independently calculated reference hashes for fictional test data, not merchant credentials.
+    const expected = accountType === "Vendor"
+      ? "0759dcdbe653ce49513b647d6270347b"
+      : "e5eeff51b17e93110d91f8e13ca53907";
+    assert.equal(payFastOrderedSignature(fields, "test fixture !"), expected);
   }
 });
