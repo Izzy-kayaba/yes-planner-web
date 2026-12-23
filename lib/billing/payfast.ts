@@ -7,7 +7,8 @@ import { createHash, randomUUID } from "node:crypto";
 export type BillableAccount = "Couple" | "Vendor" | "Venue";
 export type BillingCurrency = "USD" | "ZAR";
 export type PayFastMode = "sandbox" | "live";
-export const SOUTH_AFRICAN_VAT_RATE = 0.15;
+// Yes Planner is not currently VAT-registered. New mandates must not charge VAT.
+export const SOUTH_AFRICAN_VAT_RATE = 0;
 
 const USD_MONTHLY_PRICES: Record<BillableAccount, string> = {
   Couple: "5.00",
@@ -143,13 +144,14 @@ export function payFastOrderedSignature(fields: Record<string, string>, passphra
 export function payFastApiHeaders(passphrase: string, merchantId: string, now = new Date()) {
   const fields = {
     "merchant-id": merchantId,
-    timestamp: now.toISOString(),
+    // PayFast defaults an offset-free timestamp to SAST (UTC+2); fractional seconds/Z are rejected.
+    timestamp: new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString().slice(0, 19),
     version: "v1",
     passphrase,
   };
   const signatureInput = Object.entries(fields)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, value]) => `${key}=${encodeURIComponent(value.trim()).replace(/%20/g, "+")}`)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value.trim()).replace(/[!'()*~]/g, (char) => "%" + char.charCodeAt(0).toString(16).toUpperCase()).replace(/%20/g, "+")}`)
     .join("&");
   const signature = createHash("md5").update(signatureInput).digest("hex");
   return {

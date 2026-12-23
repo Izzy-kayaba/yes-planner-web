@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resolveBusinessPlanAccess, PAYMENT_GRACE_MS } from "../../lib/billing/access-rules.ts";
+import { resolveBusinessPlanAccess, businessTrialBlocksCheckout, PAYMENT_GRACE_MS } from "../../lib/billing/access-rules.ts";
 
 const now = Date.parse("2026-12-08T12:00:00.000Z");
 const day = 24 * 60 * 60 * 1000;
@@ -58,4 +58,15 @@ test("an account cannot use another business type's active subscription", () => 
   }, now);
   assert.equal(result.allowed, false);
   assert.equal(result.reason, "payment-required");
+});
+
+
+test("vendor and venue checkout are blocked throughout the trial, but permitted at expiry", () => {
+  for (const type of ["Vendor", "Venue"]) {
+    const expires = new Date(now + day);
+    assert.equal(businessTrialBlocksCheckout(type, expires, now), true);
+    assert.equal(businessTrialBlocksCheckout(type, expires, expires.getTime() - 1), true);
+    assert.equal(businessTrialBlocksCheckout(type, expires, expires.getTime()), false);
+  }
+  assert.equal(businessTrialBlocksCheckout("Couple", new Date(now + day), now), false);
 });

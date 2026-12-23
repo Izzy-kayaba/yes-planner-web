@@ -29,7 +29,7 @@ export default async function TermsOfServicePage() {
         </p>
         <h2 className="pt-4 text-2xl font-semibold">{text("Subscriptions, trials and price")}</h2>
         <p>
-          {text("Current monthly base prices are $5 for optional Couple AI, $15 for Vendor access and $20 for Venue access, excluding VAT. Vendor and Venue accounts receive a 30-day trial. Checkout shows the billing country, trial end date, first payment date, applicable South African VAT and total before recurring payments are authorised. The Couple workspace remains available without Couple AI.")}
+          {text("Current monthly prices are $5 for optional Couple AI, $15 for Vendor access and $20 for Venue access. Yes Planner is not VAT-registered and does not charge VAT. Vendor and Venue accounts receive a 30-day trial with no payment details required. Checkout shows the total before recurring payments are authorised after the trial. The Couple workspace remains available without Couple AI.")}
         </p>
         <p>
           {text("Prices are displayed in USD. PayFast charges subscriptions in ZAR. Checkout shows the rand amount and South African VAT calculated for the selected billing country before authorisation. The ZAR amount and exchange-rate basis are fixed for that mandate. PayFast may offer eligible cardholders a separate card-currency conversion, and your bank may apply its own charges.")}

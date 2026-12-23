@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     .toArray();
 
   const sellerConfigured = Boolean(invoiceSellerDetailsFromEnvironment());
-  const fullInvoiceDetailsRequired = events.some(
+  const fullInvoiceDetailsRequired = Boolean(invoiceSellerDetailsFromEnvironment()?.sellerVatNumber) && events.some(
     (event) => Number(event.grossAmountMinor) > 500_000,
   );
   const invoices = await Promise.all(

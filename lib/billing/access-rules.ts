@@ -13,6 +13,12 @@ function asDate(value: unknown): Date | null {
   return date && Number.isFinite(date.getTime()) ? date : null;
 }
 
+/** Card setup is not allowed until a business trial has fully elapsed. */
+export function businessTrialBlocksCheckout(accountType: string, trialEndsAt: unknown, now = Date.now()) {
+  const end = asDate(trialEndsAt);
+  return (accountType === "Vendor" || accountType === "Venue") && Boolean(end && end.getTime() > now);
+}
+
 export function resolveBusinessPlanAccess(
   input: {
     accountType: string;

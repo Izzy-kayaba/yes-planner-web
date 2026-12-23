@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, CreditCard, FileText, Sparkles } from "lucide-react";
+import { CreditCard, FileText, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { ApiError, apiRequest } from "@/lib/api/client";
+import { businessTrialBlocksCheckout } from "@/lib/billing/access-rules";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { countryOptions } from "@/lib/countries";
 
 type BillingSummary = {
   accountType: string;
@@ -60,15 +60,14 @@ export function BillingClient({
   embedded?: boolean;
 }) {
   const { language, text } = useLanguage();
-  const [summary, setSummary] = useState<BillingSummary | null>(null);
+  const [loadedSummary, setSummary] = useState<BillingSummary | null>(null);
+  // Never enable billing actions from another account or an incomplete response.
+  const summary = loadedSummary?.accountType === accountType && loadedSummary.subscriptionStatus ? loadedSummary : null;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState("");
-  const [billingCountryCode, setBillingCountryCode] = useState("");
-  const [editingBillingCountry, setEditingBillingCountry] = useState(false);
-  const [loadingQuote, setLoadingQuote] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [invoices, setInvoices] = useState<BillingInvoice[]>([]);
   const [invoicesLoading, setInvoicesLoading] = useState(true);
@@ -77,13 +76,18 @@ export function BillingClient({
   const [fullInvoiceDetailsRequired, setFullInvoiceDetailsRequired] = useState(false);
 
   useEffect(() => {
-    apiRequest<BillingSummary>("/api/v1/billing/checkout")
+    const controller = new AbortController();
+    setSummary(null);
+    setLegalAccepted(false);
+    setError("");
+    apiRequest<BillingSummary>("/api/v1/billing/checkout", { signal: controller.signal, cache: "no-store" })
       .then((result) => {
-        setSummary(result);
-        setBillingCountryCode(result.billingCountryCode ?? "");
-        setEditingBillingCountry(false);
+        if (!controller.signal.aborted) setSummary(result);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (!controller.signal.aborted) setError(e.message);
+      });
+    return () => controller.abort();
   }, [accountType]);
 
   useEffect(() => {
@@ -171,46 +175,21 @@ export function BillingClient({
     }
   }
 
-  const quotedCountry = summary?.billingCountryCode;
-  useEffect(() => {
-    if (!billingCountryCode || billingCountryCode === quotedCountry || pending) return;
-    const controller = new AbortController();
-    setLoadingQuote(true);
-    setError("");
-    apiRequest<BillingSummary>(
-      "/api/v1/billing/checkout?" + new URLSearchParams({ billingCountryCode }),
-      { cache: "no-store", signal: controller.signal },
-    ).then((result) => {
-      if (!controller.signal.aborted) setSummary(result);
-    }).catch((cause: unknown) => {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : text("Could not check payment status."));
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoadingQuote(false);
-    });
-    return () => {
-      controller.abort();
-      setLoadingQuote(false);
-    };
-  }, [billingCountryCode, quotedCountry, pending, text]);
-
   useEffect(() => {
     if (error) document.getElementById("billing-flow-error")?.focus();
   }, [error]);
 
   async function beginCheckout() {
+    if (!checkoutReady || loading) return;
     setLoading(true);
     setError("");
     try {
-      if (!billingCountryCode) {
-        setError(text("Choose your billing country before continuing."));
-        return;
-      }
       if (!legalAccepted) {
         setError(text("Please review and accept the subscription terms before continuing."));
         return;
       }
       const expectedRecurringAmount = summary?.payFastZarAmount;
-      if (quotedCountry !== billingCountryCode || !expectedRecurringAmount || loadingQuote) return;
+      if (!expectedRecurringAmount || (!isCouple && trialWindowOpen)) return;
       const result = await apiRequest<{
         action: string;
         fields: Record<string, string>;
@@ -218,9 +197,8 @@ export function BillingClient({
       }>("/api/v1/billing/checkout", {
         method: "POST",
         body: JSON.stringify({
-          billingCountryCode,
           expectedRecurringAmount,
-          expectedInitialAmount: onTrial ? "0.00" : expectedRecurringAmount,
+          expectedInitialAmount: expectedRecurringAmount,
         }),
       });
       const form = document.createElement("form");
@@ -255,7 +233,7 @@ export function BillingClient({
         setError(e.message);
         try {
           setSummary(
-            await apiRequest<BillingSummary>("/api/v1/billing/checkout?" + new URLSearchParams({ billingCountryCode }), { cache: "no-store" }),
+            await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" }),
           );
         } catch {
           setError(text("Could not check payment status."));
@@ -303,9 +281,7 @@ export function BillingClient({
 
   const isCouple = accountType === "Couple";
   const active = summary?.subscriptionStatus === "active";
-  const trialWindowOpen = Boolean(
-    summary?.trialEndsAt && Date.parse(summary.trialEndsAt) > Date.now(),
-  );
+  const trialWindowOpen = businessTrialBlocksCheckout(accountType, summary?.trialEndsAt);
   const onTrial =
     !isCouple && (summary?.subscriptionStatus === "trial" || (pending && trialWindowOpen));
   const cancelled = summary?.subscriptionStatus === "cancelled";
@@ -344,14 +320,17 @@ export function BillingClient({
   const currency = "$";
   const canSubscribe =
     summary &&
-    (isCouple || summary.eligible) &&
+    (isCouple || (summary.eligible && !trialWindowOpen)) &&
     !active &&
     !paidUntil &&
     !pending &&
     !paymentNeedsAttention;
+  // Preserve the card while status loads, but do not allow consent or payment.
+  const showCheckout = !summary || canSubscribe;
+  const checkoutReady = Boolean(canSubscribe && summary?.configured && summary.quoteAvailable && summary.payFastZarAmount && !checkingPayment);
+  const termsReady = Boolean(canSubscribe && summary?.quoteAvailable && summary.payFastZarAmount && !loading && !checkingPayment);
   const Wrapper = embedded ? "div" : "main";
   const Heading = embedded ? "h2" : "h1";
-  const billingCountries = countryOptions(language);
 
   return (
     <Wrapper className="dashboard-stack">
@@ -373,6 +352,7 @@ export function BillingClient({
             <p className="mt-2 text-sm text-yes-muted">{text(description)}</p>
           </div>
           <span
+            id="billing-subscription-status"
             role="status"
             className={
               active
@@ -386,20 +366,12 @@ export function BillingClient({
         <div className="grid gap-3 border-t border-yes-line pt-4 text-sm">
           {!pending && !canSubscribe && monthlyAmount != null ? (
             <p className="font-semibold">
-              {monthlyAmount} {currency} {text("per month, excluding VAT")}
+              {summary?.subscriptionAmount != null && active ? `R${summary.subscriptionAmount}` : `${currency}${monthlyAmount}`} {text("per month")}
             </p>
           ) : null}
-          {summary?.priceCurrency === "USD" && summary.payFastZarAmount && !canSubscribe ? (
+          {summary?.subscriptionVatRate != null && summary.subscriptionVatRate > 0 && summary.subscriptionVatAmount != null ? (
             <p className="text-yes-muted">
-              {text("PayFast charges")} R{summary.payFastZarAmount} {text("per month")}.
-            </p>
-          ) : null}
-          {summary?.subscriptionVatRate != null && summary.subscriptionVatAmount != null ? (
-            <p className="text-yes-muted">
-              {text("Current monthly charge")}: R{summary.subscriptionAmount}.{" "}
-              {summary.subscriptionVatRate > 0 ? (
-                <>{text("including")} {Math.round(summary.subscriptionVatRate * 100)}% {text("South African VAT")} (R{summary.subscriptionVatAmount}).</>
-              ) : text("No South African VAT was applied to this mandate.")}
+              {text("including")} {Math.round(summary.subscriptionVatRate * 100)}% {text("South African VAT")} (R{summary.subscriptionVatAmount}).
             </p>
           ) : null}
           {active && summary.subscriptionAmount != null && summary.subscriptionVatRate == null ? (
@@ -407,7 +379,7 @@ export function BillingClient({
               {text("This mandate predates the saved VAT breakdown. Its recurring amount remains as authorised. Contact support before changing the payment arrangement.")}
             </p>
           ) : null}
-          {!pending && !summary?.quoteAvailable && !summary?.subscriptionAmount && summary ? (
+          {!pending && !trialWindowOpen && !summary?.quoteAvailable && !summary?.subscriptionAmount && summary ? (
             <p role="alert" className="text-yes-muted">
               {text(
                 "The latest rand price is unavailable. Retry the billing status check before starting checkout.",
@@ -418,6 +390,9 @@ export function BillingClient({
             <p className="text-yes-muted">
               {text("Trial days remaining")}: {summary?.trialDaysRemaining}
             </p>
+          ) : null}
+          {!isCouple && trialWindowOpen && !active && !pending && summary?.trialEndsAt ? (
+            <p className="text-yes-muted">{text("No payment required until")} {new Date(summary.trialEndsAt).toLocaleDateString(language)}.</p>
           ) : null}
           {active && summary.nextBillingDate ? (
             <p>
@@ -505,7 +480,7 @@ export function BillingClient({
               ) : null}
             </div>
           ) : null}
-          {canSubscribe ? (
+          {showCheckout ? (
             <div className="grid gap-3 rounded-xl border border-yes-line p-4">
               <div className="grid gap-1">
                 <h3 className="font-semibold">{text("Set up your subscription")}</h3>
@@ -513,51 +488,11 @@ export function BillingClient({
                   {text("Enter your card details securely on PayFast.")}
                 </p>
               </div>
-              <div className="grid max-w-lg gap-3" data-billing-country-row>
-                {editingBillingCountry || !billingCountryCode ? (
-                <div className="grid max-w-lg gap-1.5">
-                  <label className="grid max-w-sm gap-1 text-sm font-semibold" htmlFor="billing-country">
-                    {text("Billing country")}
-                    <select
-                      className="input"
-                      id="billing-country"
-                      aria-describedby="billing-country-help"
-                      onChange={(event) => {
-                        setBillingCountryCode(event.target.value);
-                        setLegalAccepted(false);
-                        setError("");
-                      }}
-                      value={billingCountryCode}
-                    >
-                      <option value="">{text("Select country")}</option>
-                      {billingCountries.map((country) => (
-                        <option key={country.value} value={country.value}>{country.label}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <p id="billing-country-help" className="text-sm text-yes-muted">
-                    {text("Your billing country determines whether South African VAT applies.")}
-                  </p>
-                </div>
-                ) : (
-                  <p className="text-sm text-yes-muted">
-                    {text("Billing country")}: {billingCountries.find((country) => country.value === billingCountryCode)?.label ?? billingCountryCode}{" "}
-                    <button className="underline underline-offset-2" onClick={() => setEditingBillingCountry(true)} type="button">
-                      {text("Change billing country")}
-                    </button>
-                  </p>
-                )}
-                {quotedCountry === billingCountryCode && summary.payFastZarAmount && !loadingQuote ? (
-                  <div className="text-sm" aria-live="polite">
-                    <p className="font-semibold">
-                      R{summary.payFastZarAmount} {text("per month in ZAR, including applicable South African VAT")}.
-                    </p>
-                    {onTrial && summary.trialEndsAt ? (
-                      <p className="text-yes-muted">
-                        {text("R0 today. Your first payment is on")} {new Date(summary.trialEndsAt).toLocaleDateString(language)}.
-                      </p>
-                    ) : null}
-                  </div>
+              <div className="grid max-w-lg gap-3">
+                {summary?.payFastZarAmount ? (
+                  <p className="font-semibold" aria-live="polite">R{summary.payFastZarAmount} {text("per month in ZAR")}.</p>
+                ) : !summary && !error ? (
+                  <span aria-hidden="true" className="h-5 w-40 rounded bg-yes-line/40 motion-safe:animate-pulse" />
                 ) : null}
                 <div className="min-w-0">
                   <label className="text-sm leading-snug" style={{ display: "inline-flex", flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
@@ -565,14 +500,15 @@ export function BillingClient({
                       checked={legalAccepted}
                       className="mt-[3px] shrink-0"
                         style={{ width: 16, height: 16, padding: 0 }}
-                      disabled={!billingCountryCode || quotedCountry !== billingCountryCode || !summary.payFastZarAmount || loadingQuote}
+                      disabled={!termsReady}
+                      aria-describedby={!summary ? "billing-subscription-status" : undefined}
                       onChange={(event) => setLegalAccepted(event.target.checked)}
                       type="checkbox"
                     />
-                    <span>{text("I confirm my country and accept the recurring subscription terms.")}</span>
+                    <span>{text("I accept the recurring subscription terms.")}</span>
                   </label>
                 </div>
-                <ul className="grid gap-1 text-xs text-yes-muted" aria-label={text("Subscription policies")}>
+                <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-yes-muted" aria-label={text("Subscription policies")}>
                   <li><Link className="underline underline-offset-2" href="/terms-of-service" target="_blank">{text("Terms")}</Link></li>
                   <li><Link className="underline underline-offset-2" href="/cancellation-policy" target="_blank">{text("Cancellation Policy")}</Link></li>
                   <li><Link className="underline underline-offset-2" href="/refund-policy" target="_blank">{text("Refund Policy")}</Link></li>
@@ -582,11 +518,10 @@ export function BillingClient({
               </div>
               <button
                 className="button button-primary w-fit"
-                disabled={loading || loadingQuote || !summary.configured || !summary.quoteAvailable || !summary.payFastZarAmount || quotedCountry !== billingCountryCode || !billingCountryCode || !legalAccepted}
+                disabled={loading || !checkoutReady || !legalAccepted}
                 aria-describedby={
-                  summary.configured && summary.quoteAvailable
-                    ? undefined
-                    : "billing-checkout-unavailable"
+                  !summary ? "billing-subscription-status"
+                    : !summary.configured || !summary.quoteAvailable ? "billing-checkout-unavailable" : undefined
                 }
                 onClick={() => void beginCheckout()}
                 type="button"
@@ -594,7 +529,7 @@ export function BillingClient({
                 <CreditCard aria-hidden="true" size={16} />
                 {text(loading ? "Preparing checkout." : "Pay by card")}
               </button>
-              {!summary.configured || !summary.quoteAvailable ? (
+              {summary && (!summary.configured || !summary.quoteAvailable) ? (
                 <p id="billing-checkout-unavailable" className="text-yes-muted">
                   {!summary.configured
                     ? text("PayFast sandbox checkout is not configured yet.")
@@ -603,40 +538,12 @@ export function BillingClient({
               ) : null}
             </div>
           ) : null}
-          {error ? <p id="billing-flow-error" role="alert" tabIndex={-1} className="text-sm font-medium text-red-700 dark:text-red-300">{error}</p> : null}
-          {!isCouple ? (
-            <details className="border-t border-yes-line pt-3">
-              <summary className="cursor-pointer font-semibold">
-                {text("Why choose Yes Planner")}
-              </summary>
-              <div className="mt-3 grid gap-2">
-                <div>
-                  <h3 className="mt-1 font-serif text-xl">
-                    {text("Get discovered. Build lasting client relationships.")}
-                  </h3>
-                </div>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {[
-                    "Be discovered by couples looking for your services",
-                    "Showcase your services, location, pricing and portfolio in one polished profile",
-                    "Receive work requests directly from interested couples",
-                    "Move accepted requests into shared wedding workspaces",
-                    "Keep conversations moving with in-app messaging",
-                    "Work smarter with Sapphire, included in your plan",
-                  ].map((benefit) => (
-                    <li className="flex items-start gap-2" key={benefit}>
-                      <Check
-                        aria-hidden="true"
-                        className="mt-0.5 shrink-0 text-yes-primary"
-                        size={16}
-                      />
-                      <span>{text(benefit)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </details>
+          {!summary && error ? (
+            <button className="button button-secondary w-fit" type="button" disabled={checkingPayment} onClick={() => void checkPaymentStatus()}>
+              {text(checkingPayment ? "Checking payment status…" : "Check payment status")}
+            </button>
           ) : null}
+          {error ? <p id="billing-flow-error" role="alert" tabIndex={-1} className="text-sm font-medium text-red-700 dark:text-red-300">{error}</p> : null}
         </div>
       </section>
       <section
@@ -645,7 +552,7 @@ export function BillingClient({
       >
         <header>
           <h2 id="billing-invoices-heading" className="font-serif text-xl">
-            {text("Tax invoices")}
+            {text("Invoices")}
           </h2>
           <p className="mt-1 text-sm text-yes-muted">
             {text("Invoices are available for confirmed subscription payments.")}

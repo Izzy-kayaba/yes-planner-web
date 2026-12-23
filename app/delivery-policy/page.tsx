@@ -21,7 +21,7 @@ export default async function DeliveryPolicyPage() {
         </p>
         <h2 className="pt-4 text-2xl font-semibold">{text("Subscriptions and trial")}</h2>
         <p>
-          {text("Couple AI is an optional $5 monthly subscription. Vendor access is $15 and Venue access is $20 per month after a 30-day trial. Prices are displayed in USD excluding VAT. PayFast converts them to ZAR, adds South African VAT at 15% when the selected billing country is ZA, and shows the total before recurring-payment authorisation. The authorised rand amount is fixed for that mandate. Checkout shows trial dates and the first scheduled payment.")}
+          {text("Couple AI is an optional $5 monthly subscription. Vendor access is $15 and Venue access is $20 per month after a 30-day trial with no payment details required. Prices are displayed in USD and no VAT is charged. PayFast converts them to ZAR and shows the total before recurring-payment authorisation. The authorised rand amount is fixed for that mandate.")}
         </p>
         <h2 className="pt-4 text-2xl font-semibold">{text("Problems receiving access")}</h2>
         <p>

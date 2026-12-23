@@ -27,7 +27,9 @@ export async function ensureInvoiceForConfirmedPayment(providerTransactionId: st
   });
   if (!event) return null;
   // Full invoices above R5,000 need recipient details the account model does not collect yet.
-  if (Number(event.grossAmountMinor) > 500_000) return null;
+  if (seller.sellerVatNumber && Number(event.grossAmountMinor) > 500_000) return null;
+  // Never issue a regular invoice for a historical payment showing a VAT charge; it needs manual review.
+  if (Number(event.vatRate) > 0 && !seller.sellerVatNumber) return null;
 
   const grossAmount = moneyFromMinorUnits(event.grossAmountMinor);
   const netAmount = moneyFromMinorUnits(event.netAmountMinor);

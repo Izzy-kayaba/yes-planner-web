@@ -49,12 +49,12 @@ test("the reference USD/ZAR quote is validated and converted to a two-decimal ra
   assert.equal(zarMonthlyAmountFromUsd("5.01", 18.75), "93.94");
 });
 
-test("South African billing adds 15 percent VAT to the rounded rand base only", () => {
+test("unregistered seller charges no VAT for South African or international subscriptions", () => {
   assert.deepEqual(subscriptionTaxForCountry("ZA", "93.75"), {
-    vatRate: 0.15,
+    vatRate: 0,
     netAmount: "93.75",
-    vatAmount: "14.06",
-    grossAmount: "107.81",
+    vatAmount: "0.00",
+    grossAmount: "93.75",
   });
   assert.deepEqual(subscriptionTaxForCountry("US", "93.75"), {
     vatRate: 0,
@@ -82,7 +82,7 @@ test("invoice setup requires verified seller identity and generates stable seque
   }), {
     sellerName: "Yes Planner (Pty) Ltd",
     sellerAddress: "Registered address, Cape Town, South Africa",
-    sellerVatNumber: "VAT-TEST-123",
+    sellerVatNumber: "",
     sellerEmail: "billing@example.test",
   });
 
@@ -191,21 +191,13 @@ test("live PayFast is allowed only in the production deployment", () => {
 });
 
 test("PayFast recurring API signature covers the sorted request headers and passphrase", () => {
-  const passphrase = "captured-test-passphrase";
+  const passphrase = "reference phrase !~";
   const merchantId = "12345678";
-  const timestamp = new Date("2026-12-06T12:34:56.000Z");
+  const timestamp = new Date("2026-12-06T22:34:56.987Z");
   const headers = payFastApiHeaders(passphrase, merchantId, timestamp);
-  const signatureBase = [
-    "merchant-id=12345678",
-    "passphrase=captured-test-passphrase",
-    "timestamp=2026-12-06T12%3A34%3A56.000Z",
-    "version=v1",
-  ].join("&");
-
-  assert.equal(
-    headers.signature,
-    createHash("md5").update(signatureBase).digest("hex"),
-  );
+  assert.equal(headers.timestamp, "2026-12-07T00:34:56");
+  // Reference digest independently calculated from PHP-style URL encoded test values.
+  assert.equal(headers.signature, "9ffcced054fdba0f683408043bccfb45");
   assert.deepEqual(Object.keys(headers).sort(), ["merchant-id", "signature", "timestamp", "version"]);
   assert.equal(JSON.stringify(headers).includes(passphrase), false);
 });
@@ -219,7 +211,7 @@ test("PayFast form actions are limited to the selected deployment mode", () => {
 });
 
 
-test("hosted Vendor and Venue trial checkout uses posted field order and preserves zero initial amount", () => {
+test("hosted Vendor and Venue signature uses posted field order and preserves the fixture amount", () => {
   for (const accountType of ["Vendor", "Venue"]) {
     const fields = { merchant_id: "10000100", merchant_key: "sandbox-test", amount: "0.00", item_name: `Yes Planner ${accountType} monthly plan`, subscription_type: "1", billing_date: "2027-01-22", recurring_amount: "306.84", frequency: "3", cycles: "0" };
     // Independently calculated reference hashes for fictional test data, not merchant credentials.
@@ -228,4 +220,13 @@ test("hosted Vendor and Venue trial checkout uses posted field order and preserv
       : "e5eeff51b17e93110d91f8e13ca53907";
     assert.equal(payFastOrderedSignature(fields, "test fixture !"), expected);
   }
+});
+
+
+test("ordinary invoices omit VAT registration, tax invoice labels and the VAT line", () => {
+  const when = new Date("2026-12-23T12:00:00Z");
+  const html = renderTaxInvoiceHtml({ invoiceNumber: "YP-SUB-2026-0000001", issuedAt: when, paymentDate: when, sellerName: "Sample Seller", sellerAddress: "Example address", sellerVatNumber: "", sellerEmail: "", buyerName: "Test buyer", buyerEmail: "", description: "Vendor subscription", currency: "ZAR", netAmount: "266.82", vatRate: 0, vatAmount: "0.00", grossAmount: "266.82", paymentReference: "test-reference" });
+  assert.match(html, /<title>Invoice /);
+  assert.doesNotMatch(html, /VAT registration number|Subtotal excluding VAT|Tax invoice/);
+  assert.match(html, /ZAR 266\.82/);
 });

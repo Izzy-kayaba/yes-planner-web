@@ -31,7 +31,7 @@ export async function GET(request: Request, context: { params: Promise<{ invoice
 
   const invoice = await ensureInvoiceForConfirmedPayment(invoiceId);
   if (!invoice) {
-    if (Number(event.grossAmountMinor) > 500_000) {
+    if (Number(event.vatRate) > 0 && Number(event.grossAmountMinor) > 500_000) {
       return NextResponse.json(
         {
           message:
@@ -43,7 +43,7 @@ export async function GET(request: Request, context: { params: Promise<{ invoice
     return NextResponse.json(
       {
         message:
-          "Tax invoices are not available until the seller's registered business details are configured.",
+          "Invoices are not available until the seller's legal business details are configured, or the payment's tax treatment is reviewed.",
       },
       { status: 503 },
     );

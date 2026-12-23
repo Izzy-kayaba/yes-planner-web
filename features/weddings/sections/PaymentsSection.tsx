@@ -19,7 +19,7 @@ import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { getInitials } from "@/lib/initials";
 import { useConnectedVendors } from "@/hooks/useConnectedVendors";
 import { Pagination } from "@/components/ui/Pagination";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 import { useConfirmation } from "@/hooks/useConfirmation";
 
 type Payment = {
@@ -60,7 +60,7 @@ const seed: Payment[] = [
 export function PaymentsSection() {
   const { text } = useLanguage();
   const { currency, displayStoredMoney } = useCurrency();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<Payment>("payments", seed);
   const connectedVendors = useConnectedVendors();
   const confirmation = useConfirmation();
@@ -92,7 +92,10 @@ export function PaymentsSection() {
       required: true,
     },
   ];
+  const ready = !loading && !error;
+
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const input = {
       vendor: String(values.vendor),
       reference: String(values.reference),
@@ -156,35 +159,32 @@ export function PaymentsSection() {
             )
             .join(" · ")
         : displayStoredMoney(0, currency);
-  return loading ? (
+  return (
     <>
-      <WorkspaceSkeleton variant="payments" />
-    </>
-  ) : (
-    <>
+      <WorkspaceLoadNotice loading={loading} error={error} onRetry={retry} />
       <MetricGrid
         items={[
           {
             label: "Paid",
-            value: paidLabel,
+            value: ready ? paidLabel : "—",
             detail: totalsError ? "Totals unavailable" : "Recorded payments",
             tone: "sage",
           },
           {
             label: "Due soon",
-            value: String(items.filter((item) => item.status === "Due soon").length),
+            value: ready ? String(items.filter((item) => item.status === "Due soon").length) : "—",
             detail: "Invoices requiring action",
             tone: "gold",
           },
           {
             label: "Upcoming",
-            value: String(items.filter((item) => item.status === "Scheduled").length),
+            value: ready ? String(items.filter((item) => item.status === "Scheduled").length) : "—",
             detail: "Scheduled payments",
             tone: "blue",
           },
           {
             label: "Overdue",
-            value: String(items.filter((item) => item.status === "Overdue").length),
+            value: ready ? String(items.filter((item) => item.status === "Overdue").length) : "—",
             detail: "Needs attention",
             tone: "rose",
           },
@@ -197,11 +197,12 @@ export function PaymentsSection() {
             <h3>{text("Invoices and balances")}</h3>
           </div>
           <div className="flex gap-2">
-            <button className="button button-secondary" onClick={exportCsv}>
+            <button className="button button-secondary" disabled={!ready} onClick={exportCsv}>
               <Download size={14} /> {text("Export")}
             </button>
             <button
               className="button button-primary"
+              disabled={!ready}
               onClick={() => {
                 setEditing(null);
                 setOpen(true);
@@ -212,7 +213,7 @@ export function PaymentsSection() {
           </div>
         </div>
         <div className="invoice-list">
-          {items.map((payment) => (
+          {ready && items.map((payment) => (
             <div key={payment.id}>
               <span className="invoice-mark">{getInitials(payment.vendor)}</span>
               <p>
@@ -270,15 +271,15 @@ export function PaymentsSection() {
             </div>
           ))}
         </div>
-        <Pagination
+        {ready && <Pagination
           page={page}
           pageSize={pagination.pageSize}
           total={pagination.totalItems}
           onChange={setPage}
-        />
+        />}
       </section>
       <EntityDialog
-        open={open}
+        open={open && ready}
         title={editing ? "Edit payment" : "Add payment"}
         fields={fields}
         initialValues={

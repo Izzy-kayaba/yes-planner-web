@@ -207,14 +207,25 @@ input[type="number"]::-webkit-outer-spin-button {
 .button-primary {
   @apply bg-yes-wine text-white shadow-yes-soft;
 }
-.button-primary:hover {
+.button-primary:hover:not(:disabled) {
   @apply bg-yes-wine-deep;
 }
 .button-secondary {
   @apply border-yes-line bg-yes-surface text-yes-ink shadow-yes-soft;
 }
-.button-secondary:hover {
+.button-secondary:hover:not(:disabled) {
   @apply border-yes-wine;
+}
+.button:disabled {
+  cursor: default;
+  transition: none;
+}
+.smart-import-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+  border-color: var(--line);
+  box-shadow: none;
+  pointer-events: none;
 }
 .button-ghost {
   @apply border border-yes-soft bg-transparent text-yes-ink hover:bg-yes-soft;

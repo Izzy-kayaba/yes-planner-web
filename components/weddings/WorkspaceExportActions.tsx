@@ -25,9 +25,11 @@ function csvCell(value: string) {
 export function WorkspaceExportActions({
   section,
   mobileCollapsible = false,
+  disabled = false,
 }: {
   section: string;
   mobileCollapsible?: boolean;
+  disabled?: boolean;
 }) {
   const { text } = useLanguage();
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -36,6 +38,7 @@ export function WorkspaceExportActions({
   const pdfActionLabel = isChecklist ? text("Save checklist PDF") : text("Save as PDF");
 
   async function downloadPdf() {
+    if (disabled) return;
     setPdfLoading(true);
     try {
       await downloadWorkspacePdf(section, label);
@@ -45,6 +48,7 @@ export function WorkspaceExportActions({
   }
 
   function downloadCsv() {
+    if (disabled) return;
     const rows = Array.from(
       document.querySelectorAll<HTMLElement>(
         ".data-table .table-head, .data-table .table-row, .budget-row, .timeline-row, .table-card, .vendor-card, .booking-card, .file-list > div, .menu-card",
@@ -77,7 +81,7 @@ export function WorkspaceExportActions({
     <div className="flex flex-wrap gap-2 max-sm:flex-col">
       <button
         className="button button-secondary max-sm:w-full"
-        disabled={pdfLoading}
+        disabled={disabled || pdfLoading}
         onClick={downloadPdf}
         type="button"
       >
@@ -88,7 +92,7 @@ export function WorkspaceExportActions({
             : "Preparing PDF…"
           : pdfActionLabel}
       </button>
-      <button className="button button-secondary max-sm:w-full" onClick={downloadCsv} type="button">
+      <button className="button button-secondary max-sm:w-full" disabled={disabled} onClick={downloadCsv} type="button">
         <Download size={15} /> {text("Download CSV")}
       </button>
     </div>

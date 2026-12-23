@@ -15,7 +15,7 @@ import {
   type BillableAccount,
 } from "@/lib/billing/payfast";
 import { ensureMongoIndexes, mongoDb } from "@/lib/mongodb";
-import { resolveBusinessPlanAccess } from "@/lib/billing/access-rules";
+import { businessTrialBlocksCheckout, resolveBusinessPlanAccess } from "@/lib/billing/access-rules";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -73,7 +73,7 @@ export async function GET(request: Request) {
   const billingCountryCode = getCountries().includes(quoteCountry as ReturnType<typeof getCountries>[number])
     ? quoteCountry
     : "";
-  const quoteTax = quoteNetAmount && billingCountryCode
+  const quoteTax = quoteNetAmount
     ? subscriptionTaxForCountry(billingCountryCode, quoteNetAmount)
     : null;
   const quoteAmount = quoteTax?.grossAmount ?? null;
@@ -207,7 +207,7 @@ export async function POST(request: Request) {
   const billingCountryCode = typeof requestBody?.billingCountryCode === "string"
     ? requestBody.billingCountryCode.trim().toUpperCase()
     : "";
-  if (!getCountries().includes(billingCountryCode as ReturnType<typeof getCountries>[number])) {
+  if (billingCountryCode && !getCountries().includes(billingCountryCode as ReturnType<typeof getCountries>[number])) {
     return NextResponse.json({ message: "Choose a valid billing country before continuing." }, { status: 400 });
   }
   const plan = monthlyPlanFor(accountType as BillableAccount);
@@ -273,9 +273,13 @@ export async function POST(request: Request) {
   const trialEndsAt = new Date(
     (user.createdAt instanceof Date ? user.createdAt : now).getTime() + 30 * DAY_MS,
   );
-  const trialIsOpen = accountType !== "Couple" && trialEndsAt.getTime() > now.getTime();
+  const trialIsOpen = businessTrialBlocksCheckout(accountType, trialEndsAt, now.getTime());
   const planId = accountType === "Couple" ? "couple-ai" : `${accountType.toLowerCase()}-monthly`;
-  const initialAmount = trialIsOpen ? "0.00" : zarAmount;
+  // A business trial does not require a card or a mandate before its expiry.
+  if (trialIsOpen) {
+    return NextResponse.json({ message: "Your free trial is still active. No payment is required until it ends." }, { status: 409 });
+  }
+  const initialAmount = zarAmount;
   if (
     (requestBody?.expectedRecurringAmount !== undefined || requestBody?.expectedInitialAmount !== undefined) &&
     (requestBody?.expectedRecurringAmount !== zarAmount || requestBody?.expectedInitialAmount !== initialAmount)
@@ -286,7 +290,7 @@ export async function POST(request: Request) {
     );
   }
   // PayFast mandates use one fixed ZAR amount; record the USD/ZAR reference rate used to set it.
-  const firstBillingDate = trialIsOpen ? trialEndsAt : addOneMonth(now);
+  const firstBillingDate = addOneMonth(now);
   const paymentId = createPaymentId();
   const checkoutExpiresAt = new Date(now.getTime() + 20 * 60 * 1000);
   const subscriptions = mongoDb.collection("subscriptions");
@@ -308,7 +312,7 @@ export async function POST(request: Request) {
 
   await mongoDb.collection("user").updateOne(
     { _id: user._id },
-    { $set: { billingCountryCode, updatedAt: new Date() } },
+    { $set: { ...(billingCountryCode ? { billingCountryCode } : {}), updatedAt: new Date() } },
   );
 
   try {

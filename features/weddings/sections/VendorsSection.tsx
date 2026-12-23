@@ -14,7 +14,7 @@ import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { SearchField } from "@/components/forms/SearchField";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Pagination } from "@/components/ui/Pagination";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 import { MetricGrid } from "@/features/weddings/MetricGrid";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { vendors } from "@/lib/demo-data";
@@ -43,7 +43,7 @@ const seed: Vendor[] = vendors.map((vendor, index) => ({
 export function VendorsSection() {
   const { text } = useLanguage();
   const { currency, displayStoredMoney } = useCurrency();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<Vendor>("vendors", seed);
   const connectedVendors = useConnectedVendors();
   const confirmation = useConfirmation();
@@ -80,7 +80,10 @@ export function VendorsSection() {
     `${vendor.name} ${vendor.category}`.toLowerCase().includes(query.toLowerCase()),
   );
 
+  const ready = !loading && !error;
+
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const base = values as unknown as Pick<Vendor, "name" | "category" | "rating" | "status"> & {
       price: number;
     };
@@ -99,33 +102,32 @@ export function VendorsSection() {
     else await create(input);
   }
 
-  return loading ? (
-    <WorkspaceSkeleton variant="vendors" includeMetrics />
-  ) : (
+  return (
     <>
+      <WorkspaceLoadNotice loading={loading} error={error} onRetry={retry} />
       <MetricGrid
         items={[
           {
             label: "Confirmed",
-            value: String(items.filter((item) => item.status === "Confirmed").length),
+            value: ready ? String(items.filter((item) => item.status === "Confirmed").length) : "—",
             detail: "Core team secured",
             tone: "sage",
           },
           {
             label: "Quotes open",
-            value: String(items.filter((item) => item.status !== "Confirmed").length),
+            value: ready ? String(items.filter((item) => item.status !== "Confirmed").length) : "—",
             detail: "Awaiting decisions",
             tone: "gold",
           },
           {
             label: "Saved",
-            value: String(items.filter((item) => item.saved).length),
+            value: ready ? String(items.filter((item) => item.saved).length) : "—",
             detail: "Portfolio shortlist",
             tone: "rose",
           },
           {
             label: "Average rating",
-            value: items.length
+            value: !ready ? "—" : items.length
               ? (items.reduce((sum, item) => sum + Number(item.rating), 0) / items.length).toFixed(
                   1,
                 )
@@ -139,6 +141,7 @@ export function VendorsSection() {
         <SearchField value={query} onChange={setQuery} placeholder="Search vendors" />
         <button
           className="button button-primary"
+          disabled={!ready}
           onClick={() => {
             setEditing(null);
             setOpen(true);
@@ -148,7 +151,7 @@ export function VendorsSection() {
         </button>
       </div>
       <section className="vendor-grid">
-        {shown.map((vendor) => (
+        {ready && shown.map((vendor) => (
           <article className="vendor-card" key={vendor.id}>
             <div className={`vendor-cover tone-${vendor.tone}`}>
               <span>{vendor.initials}</span>
@@ -207,14 +210,14 @@ export function VendorsSection() {
           </article>
         ))}
       </section>
-      <Pagination
+      {ready && <Pagination
         page={page}
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={setPage}
-      />
+      />}
       <EntityDialog
-        open={open}
+        open={open && ready}
         title={editing ? "Edit vendor" : "Add vendor"}
         fields={fields}
         initialValues={

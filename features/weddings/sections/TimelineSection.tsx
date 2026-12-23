@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EntityDialog, type EntityFormValue } from "@/components/forms/EntityDialog";
 import { Pagination } from "@/components/ui/Pagination";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { useConfirmation } from "@/hooks/useConfirmation";
@@ -58,7 +58,7 @@ const fields = [
 
 export function TimelineSection() {
   const { language, text } = useLanguage();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<TimelineEvent>("timeline", seed);
   const [month, setMonth] = useState(() => moment().startOf("month").toDate());
   const [editing, setEditing] = useState<TimelineEvent | null>(null);
@@ -70,16 +70,18 @@ export function TimelineSection() {
   }, [month]);
   const padding = (moment(month).startOf("month").day() + 6) % 7;
 
+  const ready = !loading && !error;
+
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const input = values as unknown as Omit<TimelineEvent, "id">;
     if (editing) await update({ ...input, id: editing.id });
     else await create(input);
   }
 
-  return loading ? (
-    <WorkspaceSkeleton variant="timeline" />
-  ) : (
+  return (
     <section className="dashboard-grid timeline-grid">
+      <WorkspaceLoadNotice loading={loading} error={error} onRetry={retry} />
       <article className="panel">
         <div className="panel-header">
           <div>
@@ -117,7 +119,8 @@ export function TimelineSection() {
               const date = day.format("YYYY-MM-DD");
               return (
                 <button
-                  className={items.some((item) => item.date === date) ? "has-event" : ""}
+                  disabled={!ready}
+                  className={ready && items.some((item) => item.date === date) ? "has-event" : ""}
                   key={date}
                   onClick={() => {
                     setEditing(null);
@@ -139,6 +142,7 @@ export function TimelineSection() {
           </div>
           <button
             className="button button-primary"
+            disabled={!ready}
             onClick={() => {
               setEditing(null);
               setOpen(true);
@@ -147,7 +151,7 @@ export function TimelineSection() {
             <Plus size={15} /> {text("Add event")}
           </button>
         </div>
-        {[...items]
+        {ready && [...items]
           .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
           .map((event) => (
             <div className="timeline-row" key={event.id}>
@@ -191,14 +195,14 @@ export function TimelineSection() {
             </div>
           ))}
       </article>
-      <Pagination
+      {ready && <Pagination
         page={page}
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={setPage}
-      />
+      />}
       <EntityDialog
-        open={open}
+        open={open && ready}
         title={editing ? "Edit event" : "Add event"}
         fields={fields}
         initialValues={

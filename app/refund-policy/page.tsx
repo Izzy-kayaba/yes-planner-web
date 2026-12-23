@@ -17,7 +17,7 @@ export default async function RefundPolicyPage() {
         </p>
         <h2 className="pt-4 text-2xl font-semibold">{text("Prices and tax")}</h2>
         <p>
-          {text("Monthly base prices are $5 for optional Couple AI, $15 for Vendor access and $20 for Venue access, excluding VAT. PayFast checkout converts the base price to rand using the displayed USD/ZAR reference rate, adds South African VAT at 15% when the selected billing country is South Africa, and shows the total before you authorise recurring payment. The rand amount is fixed for that mandate. Banks may add their own charges.")}
+          {text("Monthly prices are $5 for optional Couple AI, $15 for Vendor access and $20 for Venue access. Yes Planner does not charge VAT. PayFast checkout converts the price to rand using the displayed USD/ZAR reference rate and shows the total before you authorise recurring payment. The rand amount is fixed for that mandate. Banks may add their own charges.")}
         </p>
         <h2 className="pt-4 text-2xl font-semibold">{text("Requesting a refund")}</h2>
         <p>

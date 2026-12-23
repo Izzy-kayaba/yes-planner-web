@@ -27,8 +27,9 @@ export function invoiceSellerDetailsFromEnvironment(
 ): InvoiceSellerDetails | null {
   const sellerName = environment.INVOICE_SELLER_LEGAL_NAME?.trim() ?? "";
   const sellerAddress = environment.INVOICE_SELLER_REGISTERED_ADDRESS?.trim() ?? "";
-  const sellerVatNumber = environment.INVOICE_SELLER_VAT_NUMBER?.trim() ?? "";
-  if (!sellerName || !sellerAddress || !sellerVatNumber) return null;
+  // The seller is not VAT-registered; do not issue a tax invoice or claim a VAT number.
+  const sellerVatNumber = "";
+  if (!sellerName || !sellerAddress) return null;
   return {
     sellerName,
     sellerAddress,
@@ -72,13 +73,15 @@ export function renderTaxInvoiceHtml(invoice: TaxInvoiceLine) {
     timeZone: "UTC",
   });
   const money = (amount: string) => `${e(invoice.currency)} ${e(amount)}`;
+  const taxInvoice = Boolean(invoice.sellerVatNumber);
+  const invoiceLabel = taxInvoice ? "Tax invoice" : "Invoice";
   const vatText = invoice.vatRate > 0 ? `${Math.round(invoice.vatRate * 100)}%` : "0%";
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tax invoice ${e(invoice.invoiceNumber)} · Yes Planner</title>
+<title>${invoiceLabel} ${e(invoice.invoiceNumber)} · Yes Planner</title>
 <style>
   :root{font-family:Verdana,Arial,sans-serif;color:#211a1b;background:#f8f2ef;font-synthesis:none}
   *{box-sizing:border-box}body{margin:0;padding:32px}.sheet{max-width:820px;margin:0 auto;background:#fffdfc;border:1px solid #e8d9d4;border-radius:18px;padding:44px;box-shadow:0 14px 40px #3c1e2512}
@@ -89,10 +92,10 @@ export function renderTaxInvoiceHtml(invoice: TaxInvoiceLine) {
 </head>
 <body><main class="sheet">
   <div class="actions"><button type="button" onclick="window.print()">Print or save as PDF</button></div>
-  <header class="top"><div><div class="brand"><strong>Yes</strong> <em>Planner</em></div><p class="muted">${e(invoice.sellerName)}<br>${e(invoice.sellerAddress)}${invoice.sellerEmail ? `<br>${e(invoice.sellerEmail)}` : ""}<br>VAT registration number: ${e(invoice.sellerVatNumber)}</p></div><div class="meta"><div class="label">Tax invoice</div><h1>${e(invoice.invoiceNumber)}</h1><p class="muted">Date issued<br><strong>${e(issuedDate)}</strong></p></div></header>
+  <header class="top"><div><div class="brand"><strong>Yes</strong> <em>Planner</em></div><p class="muted">${e(invoice.sellerName)}<br>${e(invoice.sellerAddress)}${invoice.sellerEmail ? `<br>${e(invoice.sellerEmail)}` : ""}${taxInvoice ? `<br>VAT registration number: ${e(invoice.sellerVatNumber)}` : ""}</p></div><div class="meta"><div class="label">${invoiceLabel}</div><h1>${e(invoice.invoiceNumber)}</h1><p class="muted">Date issued<br><strong>${e(issuedDate)}</strong></p></div></header>
   <section class="parties"><div><h2>Issued to</h2><p>${e(invoice.buyerName || "Account holder")}</p>${invoice.buyerEmail ? `<p class="muted">${e(invoice.buyerEmail)}</p>` : ""}</div><div><h2>Payment details</h2><p>Payment date: ${e(paymentDate)}</p><p>Payment reference</p><p class="muted">${e(invoice.paymentReference)}</p></div></section>
   <section><table class="table"><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody><tr><td>${e(invoice.description)}<br><span class="muted">One monthly subscription</span></td><td>${money(invoice.netAmount)}</td></tr></tbody></table>
-    <div class="totals"><div><span>Subtotal excluding VAT</span><strong>${money(invoice.netAmount)}</strong></div><div><span>VAT (${vatText})</span><strong>${money(invoice.vatAmount)}</strong></div><div class="total"><span>Total paid</span><strong>${money(invoice.grossAmount)}</strong></div></div>
+    <div class="totals">${taxInvoice ? `<div><span>Subtotal excluding VAT</span><strong>${money(invoice.netAmount)}</strong></div><div><span>VAT (${vatText})</span><strong>${money(invoice.vatAmount)}</strong></div>` : ""}<div class="total"><span>Total paid</span><strong>${money(invoice.grossAmount)}</strong></div></div>
   </section><footer class="foot"><p class="muted">This invoice records a confirmed subscription payment processed by PayFast. It was issued by Yes Planner.</p></footer>
 </main></body></html>`;
 }

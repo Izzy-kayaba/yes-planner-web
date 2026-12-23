@@ -7,7 +7,7 @@ import { EntityDialog, type EntityFormValue } from "@/components/forms/EntityDia
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { Pagination } from "@/components/ui/Pagination";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 
 type Menu = { id: string | number; name: string; starter: string; main: string; dessert: string };
 const fields = [
@@ -19,28 +19,31 @@ const fields = [
 
 export function FoodSection() {
   const { text } = useLanguage();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<Menu>("food-drinks", []);
-  const { items: guests } = useWorkspaceCollection<{ id: string | number; meal: string }>(
+  const { items: guests, loading: guestsLoading, error: guestsError } = useWorkspaceCollection<{ id: string | number; meal: string }>(
     "guests",
     [],
   );
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Menu | null>(null);
 
+  const ready = !loading && !error;
+
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const input = values as unknown as Omit<Menu, "id">;
     if (editing) await update({ ...input, id: editing.id });
     else await create(input);
   }
 
-  return loading ? (
-    <WorkspaceSkeleton variant="food" />
-  ) : (
+  return (
     <section className="section-stack">
+      <WorkspaceLoadNotice loading={loading} error={error} onRetry={retry} />
       <div className="flex justify-end">
         <button
           className="button button-primary"
+          disabled={!ready}
           onClick={() => {
             setEditing(null);
             setOpen(true);
@@ -49,7 +52,7 @@ export function FoodSection() {
           <Plus size={14} /> {text("Add meal option")}
         </button>
       </div>
-      {items.length ? (
+      {!ready ? null : items.length ? (
         items.map((menu) => (
           <article className="panel menu-card" key={menu.id}>
             <div className="panel-header">
@@ -57,7 +60,7 @@ export function FoodSection() {
                 <p className="eyebrow">{text("Meal option")}</p>
                 <h3>{text(menu.name)}</h3>
                 <small>
-                  {guests.filter((guest) => guest.meal === menu.name).length} {text("guests")}
+                  {guestsLoading || guestsError ? "—" : guests.filter((guest) => guest.meal === menu.name).length} {text("guests")}
                 </small>
               </div>
               <span className="flex gap-2">
@@ -99,14 +102,14 @@ export function FoodSection() {
           <p>{text("Add the meal choices guests can select from their invitation.")}</p>
         </article>
       )}
-      <Pagination
+      {ready && <Pagination
         page={page}
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={setPage}
-      />
+      />}
       <EntityDialog
-        open={open}
+        open={open && ready}
         title={editing ? "Edit meal option" : "Add meal option"}
         fields={fields}
         initialValues={editing ?? {}}

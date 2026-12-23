@@ -8,7 +8,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { SearchField } from "@/components/forms/SearchField";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Pagination } from "@/components/ui/Pagination";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { tasks as taskSeed } from "@/lib/demo-data";
 import type { WeddingTask } from "@/types";
@@ -31,7 +31,7 @@ const fields = [
 
 export function TasksSection() {
   const { language, text } = useLanguage();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<WeddingTask>("tasks", taskSeed);
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
@@ -44,7 +44,10 @@ export function TasksSection() {
       `${task.title} ${task.category} ${task.assignee}`.toLowerCase().includes(query.toLowerCase()),
   );
 
+  const ready = !loading && !error;
+
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const input = {
       ...(values as unknown as Omit<WeddingTask, "id" | "complete">),
       assignee: String(values.assignee ?? ""),
@@ -55,10 +58,9 @@ export function TasksSection() {
     else await create(input);
   }
 
-  return loading ? (
-    <WorkspaceSkeleton variant="tasks" />
-  ) : (
+  return (
     <section className="panel table-panel">
+      <WorkspaceLoadNotice loading={loading} error={error} onRetry={retry} />
       <div className="table-toolbar">
         <SearchField value={query} onChange={setQuery} placeholder="Search tasks" />
         <div>
@@ -74,6 +76,7 @@ export function TasksSection() {
           />
           <button
             className="button button-primary"
+            disabled={!ready}
             onClick={() => {
               setEditing(null);
               setOpen(true);
@@ -103,7 +106,7 @@ export function TasksSection() {
             <span>{text("Due date")}</span>
             <span className="sr-only">{text("Actions")}</span>
           </div>
-          {shown.map((task) => (
+          {ready && shown.map((task) => (
             <div
               className={`task-row workspace-table-row ${task.complete ? "complete" : ""}`}
               data-print-row
@@ -175,17 +178,17 @@ export function TasksSection() {
       </div>
       <div className="table-footer task-table-footer">
         <span>
-          {text("Showing")} {shown.length} {text("of")} {pagination.totalItems} {text("tasks")}
+          {ready ? <>{text("Showing")} {shown.length} {text("of")} {pagination.totalItems} {text("tasks")}</> : "—"}
         </span>
       </div>
-      <Pagination
+      {ready && <Pagination
         page={page}
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={setPage}
-      />
+      />}
       <EntityDialog
-        open={open}
+        open={open && ready}
         title={editing ? "Edit task" : "Add task"}
         fields={fields}
         initialValues={editing ?? { priority: "Medium" }}

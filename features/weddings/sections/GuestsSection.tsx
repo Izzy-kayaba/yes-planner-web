@@ -9,12 +9,13 @@ import {
   type EntityField,
   type EntityFormValue,
 } from "@/components/forms/EntityDialog";
+import { SmartImport } from "@/components/weddings/SmartImport";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { SearchField } from "@/components/forms/SearchField";
 import { YesSelect } from "@/components/ui/YesSelect";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Pagination } from "@/components/ui/Pagination";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 import { MetricGrid } from "@/features/weddings/MetricGrid";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { guests as guestSeed } from "@/lib/demo-data";
@@ -28,7 +29,7 @@ type MenuOption = { id: string | number; name: string };
 
 export function GuestsSection() {
   const { text } = useLanguage();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<Guest>("guests", guestSeed);
   const { items: menus } = useWorkspaceCollection<MenuOption>("food-drinks", []);
   const params = useParams<{ weddingId?: string }>();
@@ -76,7 +77,10 @@ export function GuestsSection() {
     [items, query, status],
   );
 
+  const ready = !loading && !error;
+
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     // Optional table and meal values stay empty until the couple creates and selects real workspace records.
     const guest = {
       ...(values as unknown as Omit<Guest, "id">),
@@ -89,6 +93,7 @@ export function GuestsSection() {
   }
 
   async function importGuests(file: File) {
+    if (!ready) return;
     if (!file.name.toLowerCase().endsWith(".csv")) {
       toast.error(
         "CSV bulk upload is available now. Excel upload will be enabled after the secure reader is installed.",
@@ -124,33 +129,32 @@ export function GuestsSection() {
     URL.revokeObjectURL(url);
   }
 
-  return loading ? (
-    <WorkspaceSkeleton variant="guests" />
-  ) : (
+  return (
     <>
+      <WorkspaceLoadNotice loading={loading} error={error} onRetry={retry} />
       <MetricGrid
         items={[
           {
             label: "Invited",
-            value: String(items.length),
+            value: ready ? String(items.length) : "—",
             detail: "Across all households",
             tone: "rose",
           },
           {
             label: "Attending",
-            value: String(items.filter((item) => item.status === "Attending").length),
+            value: ready ? String(items.filter((item) => item.status === "Attending").length) : "—",
             detail: "Confirmed responses",
             tone: "sage",
           },
           {
             label: "Awaiting reply",
-            value: String(items.filter((item) => item.status === "Pending").length),
+            value: ready ? String(items.filter((item) => item.status === "Pending").length) : "—",
             detail: "Reminder candidates",
             tone: "gold",
           },
           {
             label: "Dietary notes",
-            value: String(items.filter((item) => item.meal !== "Standard").length),
+            value: ready ? String(items.filter((item) => item.meal !== "Standard").length) : "—",
             detail: "Review with caterer",
             tone: "blue",
           },
@@ -172,10 +176,12 @@ export function GuestsSection() {
               value={status}
               onChange={setStatus}
             />
+          <SmartImport module="guests" disabled={!ready} onImported={retry} />
             <input
               accept=".csv,text/csv"
               className="sr-only"
               ref={importInput}
+              disabled={!ready}
               type="file"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -185,7 +191,7 @@ export function GuestsSection() {
             <div className="guest-import-help">
               <button
                 className="button button-secondary guest-import-button"
-                disabled={importing}
+                disabled={!ready || importing}
                 onClick={() => importInput.current?.click()}
                 title="Import a CSV using the supported guest columns"
                 type="button"
@@ -215,6 +221,7 @@ export function GuestsSection() {
             </div>
             <button
               className="button button-primary"
+              disabled={!ready}
               onClick={() => {
                 setEditing(null);
                 setDialogOpen(true);
@@ -245,7 +252,7 @@ export function GuestsSection() {
               <span>{text("Table")}</span>
               <span>{text("Actions")}</span>
             </div>
-            {filtered.map((guest) => (
+            {ready && filtered.map((guest) => (
               <div
                 className="table-row workspace-table-row"
                 data-print-row
@@ -316,19 +323,19 @@ export function GuestsSection() {
         </div>
         <div className="table-footer">
           <span>
-            {text("Showing")} {filtered.length} {text("of")} {pagination.totalItems}{" "}
-            {text("guests")}
+            {ready ? <>{text("Showing")} {filtered.length} {text("of")} {pagination.totalItems}{" "}
+            {text("guests")}</> : "—"}
           </span>
         </div>
-        <Pagination
+        {ready && <Pagination
           page={page}
           pageSize={pagination.pageSize}
           total={pagination.totalItems}
           onChange={setPage}
-        />
+        />}
       </section>
       <EntityDialog
-        open={dialogOpen}
+        open={dialogOpen && ready}
         title={editing ? "Edit guest" : "Add guest"}
         fields={fields}
         description="Guests start with a pending RSVP. Meal preference can be added later; seating is assigned separately."

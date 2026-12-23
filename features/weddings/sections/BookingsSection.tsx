@@ -13,7 +13,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { SearchField } from "@/components/forms/SearchField";
 import { Pagination } from "@/components/ui/Pagination";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { useConnectedVendors } from "@/hooks/useConnectedVendors";
 import { useConfirmation } from "@/hooks/useConfirmation";
@@ -56,7 +56,7 @@ const seed: Booking[] = [
 export function BookingsSection() {
   const { text } = useLanguage();
   const { currency, displayStoredMoney } = useCurrency();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<Booking>("bookings", seed);
   const connectedVendors = useConnectedVendors();
   const confirmation = useConfirmation();
@@ -89,7 +89,10 @@ export function BookingsSection() {
     },
     { name: "next", label: "Next action", required: true },
   ];
+  const ready = !loading && !error;
+
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const input = {
       vendor: String(values.vendor),
       service: String(values.service),
@@ -104,14 +107,14 @@ export function BookingsSection() {
   const shown = items.filter((booking) =>
     `${booking.vendor} ${booking.service}`.toLowerCase().includes(query.toLowerCase()),
   );
-  return loading ? (
-    <WorkspaceSkeleton variant="bookings" />
-  ) : (
+  return (
     <>
+      <WorkspaceLoadNotice loading={loading} error={error} onRetry={retry} />
       <div className="table-toolbar">
         <SearchField value={query} onChange={setQuery} placeholder="Search bookings" />
         <button
           className="button button-primary"
+          disabled={!ready}
           onClick={() => {
             setEditing(null);
             setOpen(true);
@@ -125,9 +128,9 @@ export function BookingsSection() {
           <div className="booking-column" key={column}>
             <div className="booking-column-title">
               <h3>{text(column)}</h3>
-              <span>{shown.filter((item) => item.status === column).length}</span>
+              <span>{ready ? shown.filter((item) => item.status === column).length : "—"}</span>
             </div>
-            {shown
+            {ready && shown
               .filter((item) => item.status === column)
               .map((booking) => (
                 <article className="booking-card" key={booking.id}>
@@ -166,14 +169,14 @@ export function BookingsSection() {
           </div>
         ))}
       </section>
-      <Pagination
+      {ready && <Pagination
         page={page}
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={setPage}
-      />
+      />}
       <EntityDialog
-        open={open}
+        open={open && ready}
         title={editing ? "Edit booking" : "Add booking request"}
         fields={fields}
         initialValues={

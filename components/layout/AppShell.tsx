@@ -41,6 +41,7 @@ import { formatDate } from "@/lib/date-time";
 import { platformAdminNavigation, visiblePlatformAdminNavigation } from "@/lib/admin-navigation";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { WorkspacePageBoundary } from "@/components/layout/WorkspacePageBoundary";
+import { AssistantAccessContext } from "@/components/providers/AssistantAccessContext";
 import { FloatingAssistant } from "@/features/assistant/FloatingAssistant";
 import type { SapphireAccessView } from "@/lib/assistant/access";
 
@@ -358,7 +359,7 @@ export function AppShell({
           </div>
         </header>
         <main className="main-content">
-          <WorkspacePageBoundary>{children}</WorkspacePageBoundary>
+          <AssistantAccessContext.Provider value={{ access: assistantAccess, configured: assistantConfigured }}><WorkspacePageBoundary>{children}</WorkspacePageBoundary></AssistantAccessContext.Provider>
         </main>
       </div>
       {assistantVisible && (role === "Couple" || role === "Vendor" || role === "Venue") ? (

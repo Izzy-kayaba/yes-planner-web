@@ -59,11 +59,7 @@ export function WeddingToolHeader({
       }
       action={
         exportSections.has(section) ? (
-          loading ? (
-            <span aria-hidden="true" className="skeleton-block h-10 w-32" />
-          ) : (
-            <WorkspaceExportActions section={section} />
-          )
+          <WorkspaceExportActions section={section} disabled={loading} />
         ) : undefined
       }
     />

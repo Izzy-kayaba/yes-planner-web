@@ -11,7 +11,7 @@ import { SearchField } from "@/components/forms/SearchField";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Pagination } from "@/components/ui/Pagination";
 import { Modal } from "@/components/ui/Modal";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { formatDate } from "@/lib/date-time";
 import { useConfirmation } from "@/hooks/useConfirmation";
@@ -66,7 +66,7 @@ const fields = [
 
 export function DocumentsSection() {
   const { language, text } = useLanguage();
-  const { items, create, update, remove, page, setPage, pagination, loading } =
+  const { items, create, update, remove, page, setPage, pagination, loading, error, retry } =
     useWorkspaceCollection<DocumentItem>("documents", seed);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<DocumentItem | null>(null);
@@ -75,13 +75,16 @@ export function DocumentsSection() {
   const [open, setOpen] = useState(false);
   const confirmation = useConfirmation();
   const fileInput = useRef<HTMLInputElement>(null);
+  const ready = !loading && !error;
+
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const input = values as unknown as Omit<DocumentItem, "id">;
     if (editing) await update({ ...input, id: editing.id });
     else await create(input);
   }
   async function receiveFile(file?: File) {
-    if (!file) return;
+    if (!file || !ready) return;
     if (!params.weddingId) return toast.error("The wedding could not be identified.");
     try {
       const form = new FormData();
@@ -113,10 +116,9 @@ export function DocumentsSection() {
   const shown = items.filter((item) =>
     `${item.name} ${item.type}`.toLowerCase().includes(query.toLowerCase()),
   );
-  return loading ? (
-    <WorkspaceSkeleton variant="table" columns={6} />
-  ) : (
+  return (
     <section className="panel table-panel">
+      <WorkspaceLoadNotice loading={loading} error={error} onRetry={retry} />
       <div className="table-toolbar">
         <SearchField value={query} onChange={setQuery} placeholder="Search documents" />
         <div>
@@ -126,14 +128,16 @@ export function DocumentsSection() {
             id="document-upload"
             name="documentUpload"
             ref={fileInput}
+            disabled={!ready}
             type="file"
             onChange={(event) => void receiveFile(event.target.files?.[0])}
           />
-          <button className="button button-secondary" onClick={() => fileInput.current?.click()}>
+          <button className="button button-secondary" disabled={!ready} onClick={() => fileInput.current?.click()}>
             <Upload size={14} /> {text("Upload file")}
           </button>
           <button
             className="button button-primary"
+            disabled={!ready}
             onClick={() => {
               setEditing(null);
               setOpen(true);
@@ -151,7 +155,7 @@ export function DocumentsSection() {
             <span className="access-column-heading">{text("Access")}</span>
             <span className="actions-column-heading">{text("Actions")}</span>
           </div>
-          {shown.map((doc) => (
+          {ready && shown.map((doc) => (
             <div
               className="workspace-table-row document-preview-row"
               key={doc.id}
@@ -225,17 +229,17 @@ export function DocumentsSection() {
       </div>
       <div className="table-footer document-table-footer">
         <span>
-          {text("Showing")} {shown.length} {text("of")} {pagination.totalItems} {text("documents")}
+          {ready ? <>{text("Showing")} {shown.length} {text("of")} {pagination.totalItems} {text("documents")}</> : "—"}
         </span>
       </div>
-      <Pagination
+      {ready && <Pagination
         page={page}
         pageSize={pagination.pageSize}
         total={pagination.totalItems}
         onChange={setPage}
-      />
+      />}
       <EntityDialog
-        open={open}
+        open={open && ready}
         title={editing ? "Edit document" : "Add document"}
         fields={fields}
         initialValues={editing ?? { owner: text("Me"), date: "Today", access: "Team" }}
@@ -243,7 +247,7 @@ export function DocumentsSection() {
         onSave={save}
       />
       <Modal
-        open={Boolean(previewing)}
+        open={ready && Boolean(previewing)}
         title={previewing?.name ?? "Document preview"}
         onClose={() => setPreviewing(null)}
       >

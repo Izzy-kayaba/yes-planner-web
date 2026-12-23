@@ -29,6 +29,9 @@ test("provider query must confirm the exact prior payment and not return a manda
   response.data.response.status = "CANCELLED";
   response.data.response.token = "existing-mandate";
   assert.equal(confirmedTerminalProviderResponse(response, "attempt-1", "123"), false);
+  delete response.data.response.token;
+  response.data.response.transaction_token = "sandbox-reference";
+  assert.equal(confirmedTerminalProviderResponse(response, "attempt-1", "123"), false);
 });
 
 test("release restores only remaining vendor trial or payment-required; no paid entitlement is granted", () => {

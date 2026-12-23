@@ -19,12 +19,12 @@ export function confirmedTerminalProviderResponse(
   paymentId: string,
   providerTransactionId: string,
 ) {
-  const parsed = result as { status?: unknown; data?: { response?: { status?: unknown; pf_payment_id?: unknown; m_payment_id?: unknown; token?: unknown } } } | null;
+  const parsed = result as { status?: unknown; data?: { response?: { status?: unknown; pf_payment_id?: unknown; m_payment_id?: unknown; token?: unknown; transaction_token?: unknown } } } | null;
   const response = parsed?.data?.response;
   return parsed?.status === "success" && Boolean(response) &&
     String(response?.pf_payment_id ?? "") === providerTransactionId &&
     String(response?.m_payment_id ?? "") === paymentId &&
-    !response?.token &&
+    !response?.token && !response?.transaction_token &&
     confirmedTerminalCheckout(response?.status);
 }
 
