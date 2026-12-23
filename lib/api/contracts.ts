@@ -34,8 +34,8 @@ export type LoginInput = {
 
 export type RegisterInput = LoginInput & {
   phoneNumber: string;
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   accountType: "Couple" | "Venue" | "Vendor";
   businessProfileId?: string;
   publicBusinessName?: string;
@@ -43,6 +43,9 @@ export type RegisterInput = LoginInput & {
 
 export type AuthSession = {
   userId?: string;
+  email?: string;
+  accountType?: "Couple" | "Venue" | "Vendor";
+  verificationRequired?: true;
 };
 
 export interface BackendAdapter {

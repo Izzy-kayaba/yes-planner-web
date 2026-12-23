@@ -7,7 +7,7 @@ import { paginatedResult, parsePagination } from "@/lib/api/pagination";
 import { supportRequestSchema } from "@/lib/support/contracts";
 
 export async function GET(request: Request) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, { allowUnpaidPlan: true });
   if (authentication.error) return authentication.error;
   const pagination = parsePagination(new URL(request.url).searchParams, 10, 50);
   if (!pagination) {
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, { allowUnpaidPlan: true });
   if (authentication.error) return authentication.error;
   const body = await request.json().catch(() => null);
   const parsed = supportRequestSchema.safeParse(body);

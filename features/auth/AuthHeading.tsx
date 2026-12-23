@@ -2,26 +2,15 @@
 // Purpose: implements features/auth/AuthHeading.tsx for the Yes Planner web application.
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 
 export function AuthHeading({ mode }: { mode: "login" | "register" }) {
-  const { t, text } = useLanguage();
+  const { t } = useLanguage();
   const register = mode === "register";
 
   return (
     <>
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4 hidden items-center justify-between gap-4 min-[915px]:flex">
         <div>
-          <span className="min-[915px]:hidden">
-            <Link
-              className="auth-home-button auth-home-mobile-static"
-              href="/"
-              aria-label={text("Back to home")}
-            >
-              <ArrowLeft size={19} />
-            </Link>
-          </span>
           <span className="hidden min-[915px]:block">
             <p className="eyebrow mb-0">{t(register ? "auth.registerEyebrow" : "auth.welcome")}</p>
           </span>

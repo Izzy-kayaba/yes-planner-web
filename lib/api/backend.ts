@@ -102,7 +102,11 @@ const httpBackend: BackendAdapter = {
   async login(input) {
     const result = await authClient.signIn.email(input);
     // Better Auth reports expected sign-in failures in `error`, not as thrown exceptions.
-    if (result.error) throw new Error(result.error.message ?? "Authentication failed.");
+    if (result.error) {
+      // Preserve the semantic verification failure even if the provider changes its message.
+      if (result.error.code === "EMAIL_NOT_VERIFIED") throw new Error("EMAIL_NOT_VERIFIED");
+      throw new Error(result.error.message ?? "Authentication failed.");
+    }
     return { userId: result.data?.user.id };
   },
   async register(input) {
@@ -110,9 +114,7 @@ const httpBackend: BackendAdapter = {
       method: "POST",
       body: JSON.stringify(input),
     });
-    // Registration creates the account first; read the new session to return its identity.
-    const session = await authClient.getSession();
-    return { userId: session.data?.user.id };
+    return { email: input.email, accountType: input.accountType, verificationRequired: true };
   },
   list(weddingId, module, _seed, page, pageSize) {
     // The server owns persisted records; only pagination settings are needed for this request.

@@ -19,6 +19,9 @@ import { countryOptions, resolveBusinessCountry } from "@/lib/countries";
 import { validateVendorPriceRange } from "@/lib/vendors/pricing";
 
 export type VendorOnboardingValue = {
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
   businessName: string;
   contactName: string;
   bio: string;
@@ -39,6 +42,9 @@ export type VendorOnboardingValue = {
 };
 
 const emptyValue: VendorOnboardingValue = {
+  firstName: "",
+  lastName: "",
+  phoneNumber: "",
   businessName: "",
   contactName: "",
   bio: "",
@@ -206,6 +212,14 @@ export function VendorOnboardingForm({
     event.preventDefault();
     if (mediaInFlight.current || saving) return;
     const claimingExisting = Boolean(selectedBusinessProfileId);
+    if (value.firstName.trim().length < 2 || value.lastName.trim().length < 2) {
+      toast.error(text("Enter your first and last name."));
+      return;
+    }
+    if (!value.phoneNumber.trim()) {
+      toast.error(text("Enter a phone number with its country code."));
+      return;
+    }
     if (!claimingExisting && !value.services.length) {
       toast.error(text("Select at least one service."));
       return;
@@ -234,7 +248,12 @@ export function VendorOnboardingForm({
       if (claimingExisting) {
         await apiRequest("/api/v1/vendor-profile/claim", {
           method: "POST",
-          body: JSON.stringify({ profileId: selectedBusinessProfileId }),
+          body: JSON.stringify({
+            profileId: selectedBusinessProfileId,
+            firstName: value.firstName,
+            lastName: value.lastName,
+            phoneNumber: value.phoneNumber,
+          }),
         });
       } else {
         await apiRequest("/api/v1/vendor-profile", {
@@ -276,6 +295,52 @@ export function VendorOnboardingForm({
     <form className="panel onboarding-form grid gap-6" onSubmit={save}>
       <div className="onboarding-section-heading">
         <span>1</span>
+        <div>
+          <h2>{text("About you")}</h2>
+          <p>{text("These details belong to your account and are not part of your public business listing.")}</p>
+        </div>
+      </div>
+      <div className="form-row">
+        <label>
+          <FieldLabel required>{text("First name")}</FieldLabel>
+          <input
+            autoComplete="given-name"
+            id="vendor-first-name"
+            name="firstName"
+            onChange={(event) => update("firstName", event.target.value)}
+            required
+            value={value.firstName}
+          />
+        </label>
+        <label>
+          <FieldLabel required>{text("Last name")}</FieldLabel>
+          <input
+            autoComplete="family-name"
+            id="vendor-last-name"
+            name="lastName"
+            onChange={(event) => update("lastName", event.target.value)}
+            required
+            value={value.lastName}
+          />
+        </label>
+        <label>
+          <FieldLabel required>{text("Phone number")}</FieldLabel>
+          <input
+            autoComplete="tel"
+            id="vendor-phone-number"
+            inputMode="tel"
+            name="phoneNumber"
+            onChange={(event) => update("phoneNumber", event.target.value)}
+            placeholder="+1 555 123 4567"
+            required
+            type="tel"
+            value={value.phoneNumber}
+          />
+          <small className="form-hint">{text("Include your country code.")}</small>
+        </label>
+      </div>
+      <div className="onboarding-section-heading">
+        <span>2</span>
         <div>
           <h2>{text("Business profile")}</h2>
           <p>{text("This information appears in marketplace searches and your public profile.")}</p>
@@ -330,7 +395,7 @@ export function VendorOnboardingForm({
       </label>
 
       <div className="onboarding-section-heading">
-        <span>2</span>
+        <span>3</span>
         <div>
           <h2>
             <FieldLabel required={!selectedBusinessProfileId}>

@@ -17,12 +17,12 @@ const features = [
   {
     title: "Plan with your people",
     body: "Couples and assigned planners work from the same live plan, with ownership safely protected.",
-    image: "/assets/home-card-2.jpg",
+    image: "/assets/home-card-2.jpeg",
   },
   {
     title: "Find exceptional vendors",
     body: "Discover trusted creative partners, compare packages and manage every booking in context.",
-    image: "/assets/home-card-3.jpg",
+    image: "/assets/home-card-3.jpeg",
   },
 ];
 
@@ -79,12 +79,12 @@ export default async function HomePage() {
       <nav className="landing-nav page-width">
         <Brand />
         <div className="landing-links">
-          <a href="#experience">{text("Experience")}</a>
-          <a href="#professionals">{text("For professionals")}</a>
-          <a href="#stories">{text("Stories")}</a>
+          <Link href="#experience">{text("Experience")}</Link>
+          <Link href="#professionals">{text("For professionals")}</Link>
+          <Link href="#stories">{text("Stories")}</Link>
         </div>
         <div className="landing-actions">
-          <Link className="button button-ghost button-medium" href="/register">
+          <Link className="button button-ghost-white button-medium" href="/register">
             {text("Start planning")}
           </Link>
           <Link className="button button-primary text-center" href="/login">
@@ -108,7 +108,7 @@ export default async function HomePage() {
             <Link className="button button-primary button-large" href="/login">
               {text("Plan your wedding")} <span>→</span>
             </Link>
-            <Link className="button button-ghost button-large" href="/register">
+            <Link className="button button-ghost-white button-large" href="/register">
               <span className="play">▶</span> {text("Explore the workspace")}
             </Link>
           </div>
@@ -264,6 +264,13 @@ export default async function HomePage() {
       <footer className="landing-footer page-width">
         <Brand />
         <p>{text("Planning made personal, from yes to I do.")}</p>
+        <nav aria-label="Legal and service policies" className="flex flex-wrap gap-4">
+          <Link href="/terms-of-service">{text("Terms")}</Link>
+          <Link href="/privacy-policy">{text("Privacy")}</Link>
+          <Link href="/refund-policy">{text("Refunds")}</Link>
+          <Link href="/cancellation-policy">{text("Cancellation")}</Link>
+          <Link href="/delivery-policy">{text("Digital service delivery")}</Link>
+        </nav>
         <span>{text("© 2026 Yes Planner")}</span>
       </footer>
     </main>

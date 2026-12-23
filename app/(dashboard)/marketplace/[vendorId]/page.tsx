@@ -73,6 +73,7 @@ export default async function VendorProfilePage({
         bio: String(profile.bio ?? ""),
         services: Array.isArray(profile.services) ? profile.services.map(String) : [],
         serviceArea: String(profile.serviceArea ?? ""),
+        countryCode: String(profile.countryCode ?? ""),
         priceCurrency: supportedCurrency(profile.priceCurrency),
         startingPriceMinor: Number(profile.startingPriceMinor ?? 0),
         startingPriceMinMinor: Number(

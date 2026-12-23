@@ -185,18 +185,19 @@ export function WorkspaceSkeleton({
               <span className="task-column-heading">
                 <span className="skeleton-block h-3 w-20" />
               </span>
+              <span className="skeleton-block h-3 w-8 justify-self-center" />
               <span className="skeleton-block h-3 w-16" />
               <span className="skeleton-block h-3 w-16" />
               <span className="skeleton-block h-3 w-16" />
             </div>
             {Array.from({ length: 4 }, (_, row) => (
               <div className="task-row workspace-table-row" key={row}>
-                <span className="skeleton-block size-6 rounded-md" />
                 <span className="task-copy">
                   <span className="skeleton-block h-4 w-40 max-w-full" />
                   <span className="skeleton-block h-3 w-24 max-w-full" />
                 </span>
-                <span className="skeleton-block h-6 w-16 rounded-full" />
+                <span className="skeleton-block size-6 rounded-md justify-self-center" />
+                <span className="skeleton-block h-6 w-16 rounded-full justify-self-center" />
                 <span className="task-due">
                   <span className="skeleton-block h-4 w-20" />
                 </span>

@@ -23,12 +23,14 @@ const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const region = /^\/([a-z]{2})(?:\/|$)/i.exec(pathname)?.[1];
-  const [detected, setDetected] = useState<SupportedCurrency>(defaultCurrency);
-  const currency = region ? currencyForCountry(region) : detected;
+  const [detected, setDetected] = useState<SupportedCurrency>(
+    region ? currencyForCountry(region) : defaultCurrency,
+  );
+  const currency = detected;
 
   useEffect(() => {
     let active = true;
-    if (region) return;
+    setDetected(region ? currencyForCountry(region) : defaultCurrency);
     fetch("/api/v1/currency")
       .then(async (response) => {
         if (!response.ok) return null;
@@ -36,7 +38,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
       })
       .then((profile) => {
         if (!active) return;
-        setDetected(supportedCurrency(profile?.currency) ?? defaultCurrency);
+        setDetected(supportedCurrency(profile?.currency) ?? (region ? currencyForCountry(region) : defaultCurrency));
       })
       .catch(() => undefined);
     return () => {

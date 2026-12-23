@@ -97,7 +97,7 @@ export async function GET(request: Request, context: RouteContext) {
         { status: 400 },
       );
     }
-    const [groups, wedding] = await Promise.all([
+    const [groups, wedding, user] = await Promise.all([
       mongoDb
         .collection("workspaceItems")
         .aggregate([
@@ -120,6 +120,10 @@ export async function GET(request: Request, context: RouteContext) {
               { projection: { budgetMinor: 1, budgetCurrency: 1 } },
             )
         : null,
+      mongoDb.collection("user").findOne(
+        { email: authorization.session.user.email },
+        { projection: { currency: 1 } },
+      ),
     ]);
     // The aggregate covers the entire authorised wedding, not just the current table page.
     return NextResponse.json({
@@ -132,7 +136,7 @@ export async function GET(request: Request, context: RouteContext) {
         typeof wedding?.budgetMinor === "number"
           ? {
               amountMinor: wedding.budgetMinor,
-              currency: supportedCurrency(wedding.budgetCurrency) ?? "USD",
+              currency: supportedCurrency(wedding.budgetCurrency) ?? supportedCurrency(user?.currency) ?? "USD",
             }
           : undefined,
     });

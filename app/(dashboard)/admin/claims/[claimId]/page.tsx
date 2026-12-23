@@ -8,6 +8,7 @@ import { requirePlatformPagePermission } from "@/lib/auth/platform-admin";
 import { mongoDb } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 import { getTextTranslator } from "@/lib/i18n-server";
+import Link from "next/link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const text = await getTextTranslator();
@@ -78,7 +79,7 @@ export default async function AdminClaimDetailPage({
             <dt className="text-sm text-yes-muted">{text("Email")}</dt>
             <dd>
               {detailClaim.claimantEmail ? (
-                <a href={`mailto:${detailClaim.claimantEmail}`}>{detailClaim.claimantEmail}</a>
+                <Link href={`mailto:${detailClaim.claimantEmail}`}>{detailClaim.claimantEmail}</Link>
               ) : (
                 text("Not provided")
               )}
@@ -88,7 +89,7 @@ export default async function AdminClaimDetailPage({
             <dt className="text-sm text-yes-muted">{text("Phone")}</dt>
             <dd>
               {detailClaim.claimantPhone ? (
-                <a href={`tel:${detailClaim.claimantPhone}`}>{detailClaim.claimantPhone}</a>
+                <Link href={`tel:${detailClaim.claimantPhone}`}>{detailClaim.claimantPhone}</Link>
               ) : (
                 text("Not provided")
               )}

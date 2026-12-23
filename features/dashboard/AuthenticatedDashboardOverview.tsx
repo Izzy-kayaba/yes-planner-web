@@ -60,9 +60,6 @@ export function AuthenticatedDashboardOverview({
             description={text("Here is what is happening across your wedding workspace.")}
             action={
               <div className="dashboard-overview-actions">
-                <Link className="button button-primary" href={`/weddings/${wedding.weddingKey}`}>
-                  {text("Open wedding")} <span>→</span>
-                </Link>
                 <Link
                   className="button button-secondary"
                   href={`/weddings/${wedding.weddingKey}/tasks`}
@@ -88,15 +85,19 @@ export function AuthenticatedDashboardOverview({
                 <span> · </span>
                 {wedding.venue}, {wedding.location}
               </p>
-              <p className="banner-budget">
-                {text("Planned budget")} : <span>{budgetLabel}</span> · <span>{guestLabel}</span>{" "}
-                {text("estimated guests")}
-              </p>
-              {data.user.role === "Couple" && (
-                <Link className="button button-secondary" href="/onboarding">
-                  {text("Edit wedding details")} <span>→</span>
-                </Link>
-              )}
+              <dl className="banner-metrics">
+                <div>
+                  <dt>{text("Planned budget")}</dt>
+                  <dd>{budgetLabel}</dd>
+                </div>
+                <div>
+                  <dt>{text("Estimated guests")}</dt>
+                  <dd>{guestLabel}</dd>
+                </div>
+              </dl>
+              <Link className="button button-secondary" href={`/weddings/${wedding.weddingKey}`}>
+                {text("Open wedding")} <span>→</span>
+              </Link>
             </div>
             <div className="countdown-block">
               <span>{text("Only")}</span>

@@ -8,7 +8,14 @@ import { downloadLogo, normalizeLogoSourceUrl } from "./vendor-logo.mjs";
 import { chooseSeedTarget, seedKey } from "./vendor-seed-identity.mjs";
 
 const projectRoot = process.cwd();
-const { environment, positional } = parseScriptArguments(process.argv.slice(2));
+const arguments_ = process.argv.slice(2);
+const dryRun = arguments_.includes("--dry-run");
+if (arguments_.filter((argument) => argument === "--dry-run").length > 1) {
+  throw new Error("Pass --dry-run at most once.");
+}
+const { environment, positional } = parseScriptArguments(
+  arguments_.filter((argument) => argument !== "--dry-run"),
+);
 if (positional.length > 1) throw new Error("Pass at most one vendor data-file path.");
 const dataFile = positional[0] ?? "data/data.json";
 const countryFileCode = path
@@ -109,36 +116,38 @@ try {
   await client.connect();
   const database = client.db(databaseName);
   const collection = database.collection("vendorProfiles");
-  const collectionExists = await database
-    .listCollections({ name: "vendorProfiles" }, { nameOnly: true })
-    .hasNext();
-  const ownerIndex = collectionExists
-    ? (await collection.indexes()).find((index) => index.name === "vendor_profile_owner")
-    : undefined;
+  if (!dryRun) {
+    const collectionExists = await database
+      .listCollections({ name: "vendorProfiles" }, { nameOnly: true })
+      .hasNext();
+    const ownerIndex = collectionExists
+      ? (await collection.indexes()).find((index) => index.name === "vendor_profile_owner")
+      : undefined;
 
-  if (ownerIndex && !ownerIndex.partialFilterExpression) {
-    await collection.dropIndex("vendor_profile_owner");
-  }
+    if (ownerIndex && !ownerIndex.partialFilterExpression) {
+      await collection.dropIndex("vendor_profile_owner");
+    }
 
-  if (!ownerIndex?.partialFilterExpression) {
+    if (!ownerIndex?.partialFilterExpression) {
+      await collection.createIndex(
+        { ownerUserId: 1 },
+        {
+          name: "vendor_profile_owner",
+          unique: true,
+          partialFilterExpression: { ownerUserId: { $type: "string" } },
+        },
+      );
+    }
+
     await collection.createIndex(
-      { ownerUserId: 1 },
+      { seedKey: 1 },
       {
-        name: "vendor_profile_owner",
+        name: "vendor_profile_seed_key",
         unique: true,
-        partialFilterExpression: { ownerUserId: { $type: "string" } },
+        partialFilterExpression: { seedKey: { $type: "string" } },
       },
     );
   }
-
-  await collection.createIndex(
-    { seedKey: 1 },
-    {
-      name: "vendor_profile_seed_key",
-      unique: true,
-      partialFilterExpression: { seedKey: { $type: "string" } },
-    },
-  );
   const current = await collection.find({}).toArray();
   const protectedIds = new Set(
     (
@@ -151,12 +160,16 @@ try {
   const seededOperations = [];
   let matchedWithoutChanges = 0;
   let plannedUpdates = 0;
+  let plannedInserts = 0;
+  let skipped = 0;
+  let deferredLogoDownloads = 0;
   for (const vendor of vendors) {
     const key = seedKey(vendor);
     const target = chooseSeedTarget(vendor, key, current);
     const existing = target.profile;
     if (target.action === "hold" || protectedIds.has(String(existing?._id))) {
-      console.log("Skipped ambiguous or protected vendor: " + vendor.businessName);
+      skipped += 1;
+      if (!dryRun) console.log("Skipped ambiguous or protected vendor: " + vendor.businessName);
       continue;
     }
     const {
@@ -176,6 +189,19 @@ try {
     } = vendor;
     const seededVendor = { ...input, seedKey: key, seeded: true };
     const sourceUrl = normalizeLogoSourceUrl(logoSourceUrl);
+    if (dryRun) {
+      if (!existing) {
+        plannedInserts += 1;
+        if (sourceUrl) deferredLogoDownloads += 1;
+        continue;
+      }
+      const updates = changedFields(existing, seededVendor);
+      const logoNeedsDownload = Boolean(sourceUrl && !existing.profileImage);
+      if (logoNeedsDownload) deferredLogoDownloads += 1;
+      if (Object.keys(updates).length || logoNeedsDownload) plannedUpdates += 1;
+      else matchedWithoutChanges += 1;
+      continue;
+    }
     if (sourceUrl && !existing?.profileImage) {
       const logo = await storeSeededLogo(database, vendor, sourceUrl);
       if (logo) {
@@ -221,17 +247,31 @@ try {
       },
     });
   }
-  const result = seededOperations.length
-    ? await collection.bulkWrite(seededOperations, { ordered: false })
-    : { upsertedCount: 0, modifiedCount: 0 };
-  const seededCount = await collection.countDocuments({ seeded: true });
+  if (dryRun) {
+    console.log(`Database: ${databaseName}`);
+    console.log(`Input profiles: ${vendors.length}`);
+    console.log(`Planned inserts: ${plannedInserts}`);
+    console.log(`Planned updates: ${plannedUpdates}`);
+    console.log(`Matched without changes: ${matchedWithoutChanges}`);
+    console.log(`Skipped (ambiguous or protected): ${skipped}`);
+    if (deferredLogoDownloads) {
+      console.log(`Logo downloads deferred until apply: ${deferredLogoDownloads}`);
+    }
+    console.log("Dry run only: no database writes, index changes, or media downloads were performed.");
+  } else {
+    const result = seededOperations.length
+      ? await collection.bulkWrite(seededOperations, { ordered: false })
+      : { upsertedCount: 0, modifiedCount: 0 };
+    const seededCount = await collection.countDocuments({ seeded: true });
 
-  console.log(`Database: ${databaseName}`);
-  console.log(`Input profiles: ${vendors.length}`);
-  console.log(`Inserted: ${result.upsertedCount}`);
-  console.log(`Updated: ${Math.min(result.modifiedCount, plannedUpdates)}`);
-  console.log(`Matched without changes: ${matchedWithoutChanges}`);
-  console.log(`Total seeded profiles: ${seededCount}`);
+    console.log(`Database: ${databaseName}`);
+    console.log(`Input profiles: ${vendors.length}`);
+    console.log(`Inserted: ${result.upsertedCount}`);
+    console.log(`Updated: ${Math.min(result.modifiedCount, plannedUpdates)}`);
+    console.log(`Matched without changes: ${matchedWithoutChanges}`);
+    console.log(`Skipped (ambiguous or protected): ${skipped}`);
+    console.log(`Total seeded profiles: ${seededCount}`);
+  }
 } finally {
   await client.close();
 }

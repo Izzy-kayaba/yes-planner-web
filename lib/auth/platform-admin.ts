@@ -33,6 +33,7 @@ export async function getPlatformAccess(session: AuthorizedSession): Promise<Pla
 export async function requirePlatformPagePermission(permission: PlatformPermission) {
   const session = await getAuthorizedSession();
   if (!session) redirect("/login");
+  if (session.user.emailVerified !== true) redirect("/verify-email");
   const access = await getPlatformAccess(session);
   if (!hasPlatformPermission(access.permissions, permission)) redirect("/dashboard");
   return { session, ...access };
@@ -50,6 +51,17 @@ export async function requirePlatformApiPermission(
   if (!session) {
     return {
       error: NextResponse.json({ message: "Authentication required." }, { status: 401 }),
+    };
+  }
+  if (session.user.emailVerified !== true) {
+    return {
+      error: NextResponse.json(
+        {
+          code: "EMAIL_VERIFICATION_REQUIRED",
+          message: "Verify your email address before using this feature.",
+        },
+        { status: 403 },
+      ),
     };
   }
   const access = await getPlatformAccess(session);

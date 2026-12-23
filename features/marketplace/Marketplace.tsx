@@ -2,8 +2,9 @@
 // Purpose: implements features/marketplace/Marketplace.tsx for the Yes Planner web application.
 
 import { useEffect, useMemo, useState } from "react";
-import { Heart, Search } from "lucide-react";
+import { Heart } from "lucide-react";
 import { toast } from "sonner";
+import { SearchField } from "@/components/forms/SearchField";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -45,16 +46,13 @@ export function Marketplace() {
         description="Explore trusted wedding professionals whose work fits your date, place and style."
       />
       <section className="marketplace-search">
-        <label>
-          <Search size={16} />
-          <input
-            id="demo-marketplace-search"
-            name="marketplaceSearch"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={text("Search photographers, florists, venues…")}
-          />
-        </label>
+        <SearchField
+          id="demo-marketplace-search"
+          name="marketplaceSearch"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search photographers, florists, venues…"
+        />
         <button
           className="button button-primary"
           onClick={() => toast.success(`${results.length} ${text("matching vendors found.")}`)}

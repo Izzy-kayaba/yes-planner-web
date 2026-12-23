@@ -2,6 +2,7 @@
 // Purpose: implements features/onboarding/WeddingOnboardingForm.tsx for the Yes Planner web application.
 
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -10,9 +11,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { apiRequest } from "@/lib/api/client";
 import moment from "moment";
 import { YesSelect } from "@/components/ui/YesSelect";
-import { CharacterCount } from "@/components/forms/CharacterCount";
 import { FieldLabel } from "@/components/forms/FieldLabel";
-import { CurrencyChoice } from "@/components/currency/CurrencyChoice";
 import type { SupportedCurrency } from "@/lib/currency";
 import { countryOptions } from "@/lib/countries";
 import { budgetRanges, guestRanges, inferGuestRange, inferMoneyRange } from "@/lib/estimate-ranges";
@@ -34,7 +33,6 @@ export type WeddingOnboardingValue = {
   estimatedGuests: number;
   guestRangeKey?: string;
   weddingStyle: string;
-  planningNotes: string;
   phoneNumber?: string;
 };
 
@@ -49,7 +47,6 @@ const emptyValue: WeddingOnboardingValue = {
   budgetMinor: 0,
   estimatedGuests: 0,
   weddingStyle: "",
-  planningNotes: "",
   currency: "USD",
 };
 
@@ -64,9 +61,12 @@ export function WeddingOnboardingForm({
   const { language, text } = useLanguage();
   const [value, setValue] = useState(initialValue ?? emptyValue);
   const { currency: regionalCurrency } = useCurrency();
-  const currency = value.budgetCurrency ?? regionalCurrency;
+  const currency = value.budgetCurrency ?? value.currency ?? regionalCurrency;
+  const accountCurrency = value.currencyPreferenceSet ? (value.currency ?? currency) : currency;
   const [budgetInput, setBudgetInput] = useState(
-    initialValue?.budgetMinor ? String(initialValue.budgetMinor / 100) : "",
+    (initialValue?.budgetEnteredMinor ?? initialValue?.budgetMinor)
+      ? String((initialValue.budgetEnteredMinor ?? initialValue.budgetMinor) / 100)
+      : "",
   );
   const [saving, setSaving] = useState(false);
   const [displayNameEdited, setDisplayNameEdited] = useState(Boolean(initialValue?.displayName));
@@ -104,6 +104,7 @@ export function WeddingOnboardingForm({
           budgetMinor,
           budgetEnteredMinor: budgetMinor,
           budgetCurrency: currency,
+          currency: accountCurrency,
           budgetRangeKey,
           estimatedGuests: value.estimatedGuests,
           guestRangeKey,
@@ -188,21 +189,39 @@ export function WeddingOnboardingForm({
         </label>
       </div>
       <div className="form-row">
-        <label>
-          <FieldLabel required>
-            {text("Estimated wedding budget")} ({currency})
-          </FieldLabel>
-          <input
-            aria-label={text("Estimated wedding budget")}
-            id="wedding-budget"
-            min="1"
-            name="budgetMinor"
-            onChange={(event) => setBudgetInput(event.target.value)}
-            required
-            type="number"
-            value={budgetInput}
-          />
-        </label>
+        <div className="budget-currency-field">
+          <label htmlFor="wedding-budget">
+            <FieldLabel required>{text("Estimated wedding budget")}</FieldLabel>
+          </label>
+          <div className="budget-currency-control">
+            <input
+              aria-label={text("Estimated wedding budget amount")}
+              id="wedding-budget"
+              inputMode="decimal"
+              min="0.01"
+              name="budgetAmount"
+              onChange={(event) => setBudgetInput(event.target.value)}
+              required
+              step="0.01"
+              type="number"
+              value={budgetInput}
+            />
+            <div className="budget-currency-picker">
+              <select
+                aria-label={text("Budget currency")}
+                disabled={value.currencyPreferenceSet === true}
+                id="wedding-budget-currency"
+                name="budgetCurrency"
+                value={currency}
+                onChange={(event) => update("budgetCurrency", event.target.value as "USD" | "ZAR")}
+              >
+                <option value="USD">USD</option>
+                <option value="ZAR">ZAR</option>
+              </select>
+              <ChevronDown aria-hidden="true" className="budget-currency-chevron" size={16} />
+            </div>
+          </div>
+        </div>
         <label>
           <FieldLabel required>{text("Estimated guests")}</FieldLabel>
           <input
@@ -216,12 +235,6 @@ export function WeddingOnboardingForm({
             value={value.estimatedGuests || ""}
           />
         </label>
-        <CurrencyChoice
-          field="budget"
-          value={currency}
-          onChange={(next) => update("budgetCurrency", next)}
-          text={text}
-        />
       </div>
       <div className="form-row">
         <label>
@@ -257,22 +270,6 @@ export function WeddingOnboardingForm({
           />
         </label>
       </div>
-
-      <label>
-        {text("Planning notes")}
-        <textarea
-          id="wedding-planning-notes"
-          maxLength={2000}
-          name="planningNotes"
-          onChange={(event) => update("planningNotes", event.target.value)}
-          placeholder={text(
-            "Accessibility, cultural traditions, priorities or anything your team should know",
-          )}
-          rows={4}
-          value={value.planningNotes}
-        />
-        <CharacterCount value={value.planningNotes} max={2000} />
-      </label>
 
       <div className="form-row">
         <label>

@@ -181,7 +181,7 @@ test("keeps the saved vendor name for automatic recovery if provisioning fails",
   assert.equal(calls.errors, 1);
 });
 
-test("only vendor registration requests the vendor verification callback", async () => {
+test("all email and account types return through the verification completion route", async () => {
   for (const accountType of ["Vendor", "Couple", "Venue"]) {
     let callbackURL;
     const { handler } = setup({
@@ -194,6 +194,27 @@ test("only vendor registration requests the vendor verification callback", async
       request({ ...validBody, accountType, publicBusinessName: "Example Studio" }),
     );
     assert.equal(response.status, 200);
-    assert.equal(callbackURL, accountType === "Vendor" ? "/check-vendor-email" : undefined);
+    assert.equal(callbackURL, "/api/v1/auth/complete");
+  }
+});
+
+
+test("vendor registration accepts blank or omitted hidden personal names", async () => {
+  for (const names of [{ firstName: "", lastName: "  " }, { firstName: undefined, lastName: undefined }]) {
+    const { handler, calls } = setup();
+    const response = await handler(request({ ...validBody, ...names, accountType: "Vendor", publicBusinessName: "Test Studio" }));
+    assert.equal(response.status, 200);
+    assert.equal(calls.signUps, 1);
+    assert.equal(calls.updates[0][1].firstName, undefined);
+    assert.equal(calls.updates[0][1].lastName, undefined);
+  }
+});
+
+test("couple and venue registration still require personal names", async () => {
+  for (const accountType of ["Couple", "Venue"]) {
+    const { handler, calls } = setup();
+    const response = await handler(request({ ...validBody, accountType, firstName: "", lastName: " " }));
+    assert.equal(response.status, 400);
+    assert.equal(calls.signUps, 0);
   }
 });

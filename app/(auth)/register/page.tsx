@@ -18,7 +18,10 @@ export default async function RegisterPage({
   return (
     <div className="auth-card register-card">
       <AuthHeading mode="register" />
-      <AuthForm mode="register" initialNotice={notice === "account-exists" ? notice : undefined} />
+      <AuthForm
+        mode="register"
+        initialNotice={notice === "account-exists" || notice === "verify-email" ? notice : undefined}
+      />
     </div>
   );
 }

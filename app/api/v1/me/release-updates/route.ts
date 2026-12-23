@@ -5,7 +5,7 @@ import { mongoDb } from "@/lib/mongodb";
 const preference = z.object({ enabled: z.boolean(), language: z.enum(["en", "fr"]) }).strict();
 
 export async function GET(request: Request) {
-  const auth = await requireApiSession(request.headers);
+  const auth = await requireApiSession(request.headers, { allowUnpaidPlan: true });
   if ("error" in auth) return auth.error;
   const account = await mongoDb.collection("user").findOne(
     { email: auth.session.user.email },
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireApiSession(request.headers);
+  const auth = await requireApiSession(request.headers, { allowUnpaidPlan: true });
   if ("error" in auth) return auth.error;
   const parsed = preference.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return new Response(null, { status: 400 });

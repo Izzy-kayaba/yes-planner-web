@@ -28,7 +28,6 @@ const weddingProfileSchema = z.object({
   estimatedGuests: z.coerce.number().int().positive().max(100_000),
   guestRangeKey: z.string().refine((value) => guestRanges.some((range) => range.id === value)),
   weddingStyle: z.string().trim().max(120).default(""),
-  planningNotes: z.string().trim().max(2_000).default(""),
   phoneNumber: z.string().trim().optional(),
 });
 
@@ -45,18 +44,25 @@ function publicProfile(document: Record<string, unknown>, user: Record<string, u
     location: document.location,
     budgetMinor: document.budgetMinor,
     budgetEnteredMinor: document.budgetEnteredMinor ?? document.budgetMinor,
-    budgetCurrency: document.budgetCurrency === "ZAR" ? "ZAR" : "USD",
+    budgetCurrency:
+      document.budgetCurrency === "ZAR" || document.budgetCurrency === "USD"
+        ? document.budgetCurrency
+        : user.currency === "ZAR"
+          ? "ZAR"
+          : "USD",
     budgetRangeKey: document.budgetRangeKey ?? "",
     estimatedGuests: document.estimatedGuests,
     guestRangeKey: document.guestRangeKey ?? "",
     weddingStyle: document.weddingStyle ?? "",
-    planningNotes: document.planningNotes ?? "",
   };
 }
 
 // Wedding profile reads are scoped to the authenticated user, not a browser-supplied owner ID.
 export async function GET(request: Request) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, {
+    allowIncompleteProfile: true,
+    allowUnverified: true,
+  });
   if (authentication.error) return authentication.error;
   const [user, wedding] = await Promise.all([
     mongoDb.collection("user").findOne({ email: authentication.session.user.email }),
@@ -67,7 +73,10 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const authentication = await requireApiSession(request.headers);
+  const authentication = await requireApiSession(request.headers, {
+    allowIncompleteProfile: true,
+    allowUnverified: true,
+  });
   if (authentication.error) return authentication.error;
   if (authentication.session.user.role !== "Couple") {
     return NextResponse.json(
@@ -109,9 +118,6 @@ export async function PUT(request: Request) {
   if (phone) userUpdate.phoneNumber = phone.number;
 
   try {
-    if (parsed.data.currency) {
-      await lockCurrencyPreference(authentication.session.user.email, parsed.data.currency);
-    }
     await mongoDb
       .collection("user")
       .updateOne({ email: authentication.session.user.email }, { $set: userUpdate });
@@ -131,7 +137,6 @@ export async function PUT(request: Request) {
           estimatedGuests: parsed.data.estimatedGuests,
           guestRangeKey: parsed.data.guestRangeKey,
           weddingStyle: parsed.data.weddingStyle,
-          planningNotes: parsed.data.planningNotes,
           updatedAt: now,
         },
         $setOnInsert: {
@@ -142,6 +147,11 @@ export async function PUT(request: Request) {
       },
       { upsert: true, returnDocument: "after" },
     );
+
+    // Lock the display preference only after the wedding details have been persisted.
+    if (parsed.data.currency) {
+      await lockCurrencyPreference(authentication.session.user.email, parsed.data.currency);
+    }
 
     return NextResponse.json(
       publicProfile(wedding!, { ...userUpdate, phoneNumber: phone?.number }),

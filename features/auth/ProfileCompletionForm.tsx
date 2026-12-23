@@ -116,9 +116,6 @@ export function ProfileCompletionForm({
             onChange={(event) => setPublicBusinessName(event.target.value)}
             required
           />
-          <small className="form-hint">
-            {text("Couples will see this name in the marketplace.")}
-          </small>
         </label>
       )}
       <p className="form-hint">

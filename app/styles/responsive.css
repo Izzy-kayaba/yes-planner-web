@@ -14,9 +14,6 @@
     margin-bottom: 14px;
   }
 
-  .dashboard-overview .banner-copy .banner-budget {
-    margin-bottom: 14px;
-  }
 
   .dashboard-overview .countdown-block {
     display: flex;
@@ -148,9 +145,6 @@
   }
 
   .dashboard-overview .banner-copy .banner-meta,
-  .dashboard-overview .banner-copy .banner-budget {
-    font-size: 12px;
-  }
 
   .dashboard-overview .countdown-block {
     display: flex;
@@ -209,6 +203,13 @@
   }
   .hero-visual {
     min-height: 520px;
+  }
+  /* Keep the floating cards inside the homepage content gutters on stacked layouts. */
+  .floating-budget {
+    left: 0;
+  }
+  .floating-guests {
+    right: 0;
   }
   .feature-grid {
     grid-template-columns: 1fr;
@@ -369,13 +370,6 @@
     min-width: 0;
     max-width: 100%;
   }
-  .banner-copy .banner-budget {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-  .banner-copy .banner-budget span {
-    font-weight: 900;
-  }
   .dashboard-vendor-actions {
     flex-direction: column;
     align-items: stretch;
@@ -412,7 +406,7 @@
     min-width: 0;
     padding-inline: 8px;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: 14px;
   }
   .hero {
     padding-block: 35px 60px;
@@ -425,6 +419,10 @@
   }
   .hero-actions {
     flex-direction: column;
+    align-items: center;
+  }
+  .hero-actions > .button {
+    width: min(100%, 397px);
   }
   .hero-visual {
     min-height: 420px;
@@ -670,42 +668,6 @@
   .task-row {
     grid-template-columns: 25px minmax(0, 1fr) auto auto;
   }
-  .task-list {
-    width: 100%;
-    margin-inline: 0;
-  }
-  .task-list .task-table-head,
-  .task-list .task-row {
-    grid-template-columns: 30px minmax(0, 1fr) auto 120px;
-    padding-inline: 12px;
-  }
-  .task-table-head {
-    grid-template-columns: 25px minmax(0, 1fr) auto auto;
-  }
-  .task-table-head span:nth-child(3) {
-    display: none;
-  }
-  .task-due {
-    display: none;
-  }
-  .file-list > div {
-    grid-template-columns: 38px minmax(0, 1fr) 120px;
-    min-width: 0;
-    padding: 8px 15px;
-  }
-  .task-list .task-table-head,
-  .task-list .task-row,
-  .file-list .file-table-head,
-  .file-list > div {
-    min-width: 790px;
-  }
-  .file-list > div > span:nth-child(3) {
-    display: none;
-  }
-  .file-list > div > .status-pill,
-  .file-list > div > span:last-child {
-    display: flex;
-  }
   .messages-panel {
     min-height: 650px;
     grid-template-columns: 1fr;
@@ -732,16 +694,6 @@
     grid-template-columns: 1fr;
     gap: 8px;
     padding: 8px;
-  }
-  .marketplace-search label {
-    min-width: 0;
-    padding-inline: 7px;
-  }
-  .marketplace-search label > svg {
-    flex: 0 0 auto;
-  }
-  .marketplace-search input {
-    min-width: 0;
   }
   .marketplace-search .button {
     width: 100%;
@@ -879,36 +831,6 @@
     grid-auto-flow: initial;
     grid-auto-columns: initial;
   }
-  .task-list .task-table-head,
-  .task-list .task-row {
-    grid-template-columns: 40px minmax(0, 1fr) minmax(100px, 0.75fr) minmax(110px, 0.8fr) 120px;
-    padding-inline: 20px;
-  }
-  .task-list .task-table-head {
-    display: grid;
-  }
-  .task-list .task-table-head span:nth-child(3) {
-    display: block;
-  }
-  .task-due {
-    display: block;
-  }
-  .file-list > div {
-    grid-template-columns: 38px minmax(150px, 1.2fr) 120px;
-    min-width: 0;
-    padding-inline: 20px;
-  }
-  .task-list .task-table-head,
-  .task-list .task-row,
-  .file-list .file-table-head,
-  .file-list > div {
-    min-width: 790px;
-  }
-  .file-list > div > span:nth-child(3),
-  .file-list > div > .status-pill,
-  .file-list > div > span:last-child {
-    display: flex;
-  }
 }
 
 @media (max-width: 325px) {
@@ -943,119 +865,7 @@
 }
 
 @media (max-width: 768px) {
-  .file-list .file-table-head {
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) 90px;
-    min-width: 0;
-    padding-inline: 12px;
-  }
-  .file-list .file-table-head .added-column-heading {
-    display: none;
-  }
-  .file-list .file-table-head .access-column-heading {
-    display: none;
-  }
-  .file-list .file-table-head .actions-column-heading {
-    grid-column: 3;
-  }
-  .file-list > div {
-    min-width: 0;
-    grid-template-columns: 38px minmax(0, 1fr) 90px;
-    padding: 8px 12px;
-  }
-  .file-list > div > span:nth-child(3) {
-    display: none;
-  }
-  .file-list > div > .status-pill {
-    display: none;
-  }
-  .file-list > div > span:last-child {
-    display: flex;
-  }
-}
-
-@media (max-width: 570px) {
-  .file-list .file-table-head .added-column-heading,
-  .file-list > div > span:nth-child(3) {
-    display: none;
-  }
-}
-
-@media (min-width: 621px) and (max-width: 768px) {
-  .file-list .file-table-head {
-    grid-template-columns: 38px minmax(0, 1fr) 80px 120px;
-  }
-  .file-list .file-table-head .added-column-heading,
-  .file-list > div > span:nth-child(3) {
-    display: block;
-  }
-  .file-list .file-table-head .actions-column-heading {
-    grid-column: 4;
-  }
-  .file-list > div {
-    grid-template-columns: 38px minmax(0, 1fr) 80px 120px;
-  }
-}
-
-@media (max-width: 768px) {
-  .task-list .task-table-head,
-  .task-list .task-row {
-    grid-template-columns:
-      40px minmax(220px, 1.5fr) minmax(100px, 0.75fr) minmax(110px, 0.8fr)
-      120px;
-    min-width: 790px;
-  }
-  .task-list .task-table-head {
-    display: grid;
-  }
   .task-due {
-    display: block;
-  }
-  .file-list .file-table-head,
-  .file-list > div {
-    grid-template-columns: 42px minmax(220px, 1.3fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(
-        120px,
-        1.1fr
-      );
-    min-width: 790px;
-  }
-  .file-list .file-table-head {
-    display: grid;
-  }
-  .file-list .file-table-head .added-column-heading,
-  .file-list .file-table-head .access-column-heading,
-  .file-list > div > span:nth-child(3),
-  .file-list > div > .status-pill {
-    display: block;
-  }
-  .file-list > div > span:last-child {
-    display: flex;
-  }
-}
-
-/* Keep the document header in the same five-column track as its rows. */
-@media (max-width: 768px) {
-  .file-list .file-table-head,
-  .file-list > div {
-    display: grid;
-    grid-template-columns: 42px 220px 110px 110px 120px;
-    min-width: 790px;
-    grid-auto-flow: row;
-    padding-inline: 20px;
-  }
-  .file-list .file-table-head .document-column-heading {
-    grid-column: 1 / span 2;
-  }
-  .file-list .file-table-head .added-column-heading {
-    grid-column: 3;
-    display: block;
-  }
-  .file-list .file-table-head .access-column-heading {
-    grid-column: 4;
-    display: block;
-  }
-  .file-list .file-table-head .actions-column-heading {
-    grid-column: 5;
     display: block;
   }
 }
@@ -1172,5 +982,25 @@
 
   .overview-quick-links {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 915px) {
+  .feature-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .feature-grid > .feature-card {
+    grid-column: span 2;
+  }
+  .feature-grid > .feature-card:last-child:nth-child(odd) {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (min-width: 381px) and (max-width: 768px) {
+  .landing-nav > .landing-actions .button {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: clamp(8px, 2vw, 16px);
   }
 }

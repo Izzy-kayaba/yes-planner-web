@@ -42,7 +42,6 @@ export function AdminSearch({
   return (
     <div className="admin-table-controls mb-5">
       <form className="admin-search" onSubmit={submit} role="search">
-        <Search aria-hidden="true" className="admin-search-icon" size={17} />
         <input
           aria-label={text("Search records")}
           maxLength={100}

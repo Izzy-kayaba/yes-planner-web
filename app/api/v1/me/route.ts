@@ -60,7 +60,11 @@ function isDuplicateKeyError(error: unknown) {
 }
 
 export async function GET(request: Request) {
-  const authentication = await requireApiSession(request.headers, { allowIncompleteProfile: true });
+  const authentication = await requireApiSession(request.headers, {
+    allowIncompleteProfile: true,
+    allowUnverified: true,
+    allowUnpaidPlan: true,
+  });
   if ("error" in authentication) return authentication.error;
   const user = await mongoDb
     .collection("user")
@@ -73,7 +77,11 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const authentication = await requireApiSession(request.headers, { allowIncompleteProfile: true });
+  const authentication = await requireApiSession(request.headers, {
+    allowIncompleteProfile: true,
+    allowUnverified: true,
+    allowUnpaidPlan: true,
+  });
   if ("error" in authentication) return authentication.error;
   const parsed = profileSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

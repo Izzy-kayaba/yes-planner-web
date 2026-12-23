@@ -2,7 +2,9 @@
 // Purpose: implements features/weddings/WeddingSection.tsx for the Yes Planner web application.
 
 import { Heart } from "lucide-react";
-import type { ComponentType } from "react";
+import { useState, type ComponentType } from "react";
+import { useParams } from "next/navigation";
+import { WorkspaceReadyContext } from "@/components/ui/WorkspaceLoadNotice";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { WeddingToolHeader } from "@/features/weddings/WeddingToolHeader";
 import { BookingsSection } from "@/features/weddings/sections/BookingsSection";
@@ -34,12 +36,19 @@ const sections: Record<string, ComponentType> = {
 };
 
 export function WeddingSection({ section }: { section: string }) {
+  const { weddingId } = useParams<{ weddingId?: string }>();
+  return <WeddingSectionContent key={`${weddingId ?? ""}:${section}`} section={section} />;
+}
+
+function WeddingSectionContent({ section }: { section: string }) {
   const { text } = useLanguage();
+  const [ready, setReady] = useState(false);
   const Section = Object.hasOwn(sections, section) ? sections[section] : undefined;
 
   return (
+    <WorkspaceReadyContext.Provider value={setReady}>
     <div className="section-stack">
-      <WeddingToolHeader section={section} />
+      <WeddingToolHeader section={section} loading={!ready} />
       {Section ? (
         <Section />
       ) : (
@@ -50,5 +59,6 @@ export function WeddingSection({ section }: { section: string }) {
         </div>
       )}
     </div>
+    </WorkspaceReadyContext.Provider>
   );
 }

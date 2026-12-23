@@ -2,12 +2,13 @@
 // Purpose: implements features/marketplace/LiveMarketplace.tsx for the Yes Planner web application.
 
 import { formatMoneyNumber, type SupportedCurrency } from "@/lib/currency";
-import { BadgeCheck, Search } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { SearchField } from "@/components/forms/SearchField";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getInitials } from "@/lib/initials";
 import { YesSelect } from "@/components/ui/YesSelect";
@@ -15,6 +16,7 @@ import { inferMoneyRange, moneyRangeLabel, vendorPriceRanges } from "@/lib/estim
 import { LIST_PAGE_SIZE, Pagination } from "@/components/ui/Pagination";
 import { countryOptions } from "@/lib/countries";
 import { formatVendorPriceRange } from "@/lib/vendors/pricing";
+import { MarketplaceCountryFlag } from "@/features/marketplace/MarketplaceCountryFlag";
 
 export type MarketplaceVendor = {
   id: string;
@@ -81,16 +83,13 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
         )}
       />
       <section className="marketplace-search">
-        <label>
-          <Search size={16} />
-          <input
-            id="marketplace-search"
-            name="marketplaceSearch"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={text("Search vendors")}
-            value={query}
-          />
-        </label>
+        <SearchField
+          id="marketplace-search"
+          name="marketplaceSearch"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search vendors"
+        />
         <YesSelect
           ariaLabel={text("Price range")}
           id="marketplace-price-range"
@@ -133,7 +132,7 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
       {results.length ? (
         <section className="vendor-grid marketplace-grid">
           {visibleResults.map((vendor) => (
-            <article className="vendor-card" key={vendor.id}>
+            <article className="vendor-card marketplace-country-card" key={vendor.id}>
               <Link
                 aria-label={`${text("View profile")}: ${vendor.businessName}`}
                 className="marketplace-vendor-card-link"
@@ -149,13 +148,10 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       src={vendor.profileImage || vendor.illustrativeCover!}
-                      unoptimized
+                      unoptimized={Boolean(vendor.profileImage)}
                     />
                   ) : (
                     <span>{getInitials(vendor.businessName)}</span>
-                  )}
-                  {!vendor.profileImage && vendor.illustrativeCover && (
-                    <span className="vendor-illustrative-label">{text("Illustrative image")}</span>
                   )}
                 </div>
                 <div className="vendor-card-copy">
@@ -174,6 +170,7 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
                   <strong>{priceLabel(vendor)}</strong>
                 </div>
               </Link>
+              <MarketplaceCountryFlag countryCode={vendor.countryCode} locale={language} />
             </article>
           ))}
         </section>

@@ -6,10 +6,10 @@ import { currencyLabel, supportedCurrency } from "@/lib/currency";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { EntityDialog, type EntityFormValue } from "@/components/forms/EntityDialog";
+import { SmartImport } from "@/components/weddings/SmartImport";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { Pagination } from "@/components/ui/Pagination";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 import { WorkspaceExportActions } from "@/components/weddings/WorkspaceExportActions";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { useConfirmation } from "@/hooks/useConfirmation";
@@ -54,6 +54,9 @@ export function BudgetSection() {
   const matchingGoal = totals.find((total) => goal && total.currency === goal.currency);
   const committedForGoal = matchingGoal?.committed ?? 0;
   const allocated = goal?.amountMinor ? Math.round((committedForGoal / goal.amountMinor) * 100) : 0;
+  const busy = loading || profileLoading;
+  const failed = Boolean(error || profileError);
+  const ready = !busy && !failed;
   const retryBudget = () => {
     retry();
     setSummaryAttempt((value) => value + 1);
@@ -97,6 +100,7 @@ export function BudgetSection() {
   ];
 
   async function save(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const input = {
       name: String(values.name),
       amountMinor: Math.round(Number(values.amount) * 100),
@@ -109,8 +113,9 @@ export function BudgetSection() {
     else await create(input);
   }
 
-  if (error || profileError) {
-    return (
+  return (
+    <>
+      {failed && (
       <section className="panel budget-retry-state" role="alert">
         <p className="eyebrow">{text("Budget unavailable")}</p>
         <h3>{text("We could not load your budget yet.")}</h3>
@@ -119,36 +124,30 @@ export function BudgetSection() {
           {text("Try again")}
         </button>
       </section>
-    );
-  }
-
-  return loading || profileLoading ? (
-    <WorkspaceSkeleton variant="budget" />
-  ) : (
-    <>
-      {goal && (
+      )}
+      {(!ready || goal) && (
         <section className="budget-summary-card">
           <div>
             <p className="eyebrow light">{text("Total wedding budget")}</p>
-            <strong>{displayStoredMoney(goal.amountMinor, goal.currency)}</strong>
+            <strong>{ready && goal ? displayStoredMoney(goal.amountMinor, goal.currency) : "—"}</strong>
             <span className="budget-summary-breakdown">
-              {text("committed")}: {displayStoredMoney(committedForGoal, goal.currency)} ·{" "}
-              {text("remaining")}:{" "}
-              {displayStoredMoney(goal.amountMinor - committedForGoal, goal.currency)}
+              {text("Committed")}: {ready && goal ? displayStoredMoney(committedForGoal, goal.currency) : "—"} ·{" "}
+              {text("Remaining")}:{" "}
+              {ready && goal ? displayStoredMoney(goal.amountMinor - committedForGoal, goal.currency) : "—"}
             </span>
           </div>
           <div className="budget-donut">
             <span>
-              <b>{allocated}%</b>
-              {text("committed")}
+              <b>{ready ? `${allocated}%` : "—"}</b>
+              {text("Committed")}
             </span>
           </div>
           <p className="budget-commitment-text">
-            <b>{allocated}%</b> {text("committed")}
+            <b>{ready ? `${allocated}%` : "—"}</b> {text("Committed")}
           </p>
         </section>
       )}
-      {totals.length > 0 && (
+      {ready && totals.length > 0 && (
         <section className="panel">
           <h3>{text("Budget totals by currency")}</h3>
           <ul className="mt-3 grid gap-2">
@@ -156,10 +155,10 @@ export function BudgetSection() {
               <li key={total.currency ?? "unlabelled"} className="flex flex-wrap gap-x-4 gap-y-1">
                 <strong>{total.currency ?? text("Unspecified currency")}</strong>
                 <span>
-                  {text("committed")}: {displayStoredMoney(total.committed, total.currency)}
+                  {text("Committed")}: {displayStoredMoney(total.committed, total.currency)}
                 </span>
                 <span>
-                  {text("planned")}: {displayStoredMoney(total.planned, total.currency)}
+                  {text("Planned")}: {displayStoredMoney(total.planned, total.currency)}
                 </span>
               </li>
             ))}
@@ -175,6 +174,7 @@ export function BudgetSection() {
           <div className="budget-panel-actions">
             <button
               className="button button-primary"
+              disabled={!ready}
               onClick={() => {
                 setEditing(null);
                 setOpen(true);
@@ -182,23 +182,25 @@ export function BudgetSection() {
             >
               <Plus size={15} /> {text("Add budget item")}
             </button>
-            <WorkspaceExportActions section="budget" mobileCollapsible />
+          <SmartImport module="budget" disabled={!ready} onImported={retryBudget} />
+            <WorkspaceExportActions section="budget" mobileCollapsible disabled={!ready} />
           </div>
         </div>
-        <div className="budget-bars">
-          {items.map((item) => (
+        <div className="budget-bars" aria-busy={busy}>
+          {busy && <p role="status" className="text-yes-muted">{text("Loading workspace")}</p>}
+          {ready && items.map((item) => (
             <div className="budget-row" key={item.id}>
               <b>{text(item.name)}</b>
               <small className="budget-row-values">
                 <span>
-                  {text("committed")}:{" "}
+                  {text("Committed")}:{" "}
                   {displayStoredMoney(
                     item.amountMinor,
                     item.currency ?? (demo ? currency : undefined),
                   )}
                 </span>
                 <span>
-                  {text("planned")}:{" "}
+                  {text("Planned")}:{" "}
                   {item.budgetMinor
                     ? displayStoredMoney(
                         item.budgetMinor,
@@ -250,15 +252,15 @@ export function BudgetSection() {
             </div>
           ))}
         </div>
-        <Pagination
+        {ready && <Pagination
           page={page}
           pageSize={pagination.pageSize}
           total={pagination.totalItems}
           onChange={setPage}
-        />
+        />}
       </section>
       <EntityDialog
-        open={open}
+        open={open && ready}
         title={editing ? "Edit budget item" : "Add budget item"}
         fields={fields}
         initialValues={

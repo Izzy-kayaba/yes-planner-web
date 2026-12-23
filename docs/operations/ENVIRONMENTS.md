@@ -8,7 +8,11 @@ npm.cmd run admin:role -- grant Support support@example.com --env development
 npm.cmd run media:cleanup -- --env development
 npm.cmd run seed:vendors -- --env development
 npm.cmd run seed:vendors -- --env staging
+npm.cmd run seed:vendors -- --env development --dry-run data/us-data.json
+npm.cmd run seed:vendors -- --env development data/us-data.json
 ```
+
+The dry run reads the chosen database to preview seed actions but does not write records, change indexes or download media. It requires read access to the selected database.
 
 Choose `--env production` only after verifying the target and taking a backup. The selected target is printed before the script runs. Development scripts read `.env.local`; staging scripts read `.env.staging`; production scripts read `.env.production`. Shell-provided variables take precedence. Each environment requires its matching `MONGODB_<ENVIRONMENT>_URI` and `MONGODB_<ENVIRONMENT>_DATABASE` variables and never falls back to another environment.
 

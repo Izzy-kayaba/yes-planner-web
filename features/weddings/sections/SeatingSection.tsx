@@ -5,9 +5,10 @@ import { Check, FileUp, Pencil, Plus, Trash2, UserRound, X } from "lucide-react"
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { EntityDialog, type EntityFormValue } from "@/components/forms/EntityDialog";
+import { SmartImport } from "@/components/weddings/SmartImport";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { WorkspaceLoadNotice } from "@/components/ui/WorkspaceLoadNotice";
 import { MetricGrid } from "@/features/weddings/MetricGrid";
-import { WorkspaceSkeleton } from "@/components/ui/WorkspaceSkeleton";
 import { useWorkspaceCollection } from "@/hooks/useWorkspaceCollection";
 import { useConfirmation } from "@/hooks/useConfirmation";
 import { parseGuestCsv } from "@/lib/guests/csv";
@@ -76,12 +77,16 @@ export function SeatingSection() {
     remove,
     pagination,
     loading: tablesLoading,
+    error: tablesError,
+    retry: retryTables,
   } = useWorkspaceCollection<SeatingTable>("seating", []);
   const {
     items: guests,
     create: createGuest,
     update: updateGuest,
     loading: guestsLoading,
+    error: guestsError,
+    retry: retryGuests,
   } = useWorkspaceCollection<GuestAssignment>("guests", []);
   const [editing, setEditing] = useState<SeatingTable | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -92,6 +97,9 @@ export function SeatingSection() {
   const planRef = useRef<HTMLDivElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
   const confirmation = useConfirmation();
+  const busy = tablesLoading || guestsLoading;
+  const failed = Boolean(tablesError || guestsError);
+  const ready = !busy && !failed;
   const seated = guests.filter((guest) => Boolean(guest.table)).length;
   const capacity = items.reduce((sum, table) => sum + Math.max(0, Number(table.capacity) || 0), 0);
   const unassignedGuests = guests.filter((guest) => !guest.table);
@@ -101,6 +109,7 @@ export function SeatingSection() {
   );
 
   async function importGuests(file: File) {
+    if (!ready) return;
     if (!file.name.toLowerCase().endsWith(".csv")) {
       toast.error("Please choose a CSV file using the supported guest columns.");
       return;
@@ -135,6 +144,7 @@ export function SeatingSection() {
   }
 
   async function saveTable(values: Record<string, EntityFormValue>) {
+    if (!ready) throw new Error(text("Try again"));
     const input = {
       name: String(values.name ?? "").trim(),
       label: String(values.label ?? "Mixed"),
@@ -151,6 +161,7 @@ export function SeatingSection() {
   }
 
   async function assignGuest(guest: GuestAssignment, table: SeatingTable, seatIndex: number) {
+    if (!ready) return;
     const occupied = tableGuests(table.name).find(
       (candidate) => candidate.id !== guest.id && candidate.seatIndex === seatIndex,
     );
@@ -172,11 +183,13 @@ export function SeatingSection() {
   }
 
   async function unseatGuest(guest: GuestAssignment) {
+    if (!ready) return;
     await updateGuest({ ...guest, table: "", seatIndex: undefined });
     setSelectedGuestId(null);
   }
 
   async function deleteTable(table: SeatingTable) {
+    if (!ready) return;
     for (const guest of tableGuests(table.name)) await unseatGuest(guest);
     await remove(table.id);
   }
@@ -186,7 +199,7 @@ export function SeatingSection() {
     table: SeatingTable,
     index: number,
   ) {
-    if (!planRef.current) return;
+    if (!ready || !planRef.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     setPositions((current) => ({ ...current, [String(table.id)]: getPosition(table, index) }));
     setDragging({ id: table.id, pointerId: event.pointerId });
@@ -205,7 +218,7 @@ export function SeatingSection() {
   }
 
   async function finishTableMove(table: SeatingTable, event: PointerEvent<HTMLButtonElement>) {
-    if (!dragging || dragging.id !== table.id) return;
+    if (!ready || !dragging || dragging.id !== table.id) return;
     event.currentTarget.releasePointerCapture(dragging.pointerId);
     const next = positions[String(table.id)];
     setDragging(null);
@@ -229,21 +242,20 @@ export function SeatingSection() {
     if (guest) void assignGuest(guest, table, seatIndex);
   }
 
-  return tablesLoading || guestsLoading ? (
+  return (
     <>
-      <WorkspaceSkeleton variant="seating" />
-    </>
-  ) : (
-    <>
+      <WorkspaceLoadNotice loading={busy} error={tablesError || guestsError} onRetry={() => { retryTables(); retryGuests(); }} />
       <div className="seating-actions">
         <p className="text-sm text-yes-muted">
           Drag guests to chairs, or select a guest and tap a chair.
         </p>
         <div className="seating-action-buttons">
+          <SmartImport module="seating" disabled={!ready} onImported={() => { retryTables(); retryGuests(); }} />
           <input
             accept=".csv,text/csv"
             className="sr-only"
             ref={importInput}
+            disabled={!ready}
             type="file"
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -253,7 +265,7 @@ export function SeatingSection() {
           <div className="guest-import-help seating-import-button">
             <button
               className="button button-secondary guest-import-button"
-              disabled={importing}
+              disabled={!ready || importing}
               onClick={() => importInput.current?.click()}
               title="Import a CSV using the supported guest columns"
               type="button"
@@ -283,6 +295,7 @@ export function SeatingSection() {
           </div>
           <button
             className="button button-primary"
+            disabled={!ready}
             onClick={() => {
               setEditing(null);
               setDialogOpen(true);
@@ -297,26 +310,26 @@ export function SeatingSection() {
         items={[
           {
             label: "Guests seated",
-            value: String(seated),
+            value: ready ? String(seated) : "—",
             detail: "Assigned to chairs",
             tone: "sage",
           },
           {
             label: "Tables",
-            value: String(items.length),
+            value: ready ? String(items.length) : "—",
             detail: "Current floor plan",
             tone: "rose",
           },
           {
             label: "Unassigned",
-            value: String(unassignedGuests.length),
+            value: ready ? String(unassignedGuests.length) : "—",
             detail: "Need a seat",
             tone: "gold",
           },
           {
             label: "Capacity",
-            value: String(capacity),
-            detail: `${Math.max(0, capacity - seated)} seats available`,
+            value: ready ? String(capacity) : "—",
+            detail: ready ? `${Math.max(0, capacity - seated)} seats available` : "—",
             tone: "blue",
           },
         ]}
@@ -328,13 +341,13 @@ export function SeatingSection() {
               <p className="eyebrow">Guest seating</p>
               <h2>All guests</h2>
             </div>
-            <strong>{unassignedGuests.length} left</strong>
+            <strong>{ready ? `${unassignedGuests.length} left` : "—"}</strong>
           </div>
           <p className="text-sm text-yes-muted">
             Choose a guest, then tap an empty chair. Desktop users can drag.
           </p>
           <div className="seating-guest-items">
-            {guests.map((guest) => (
+            {ready && guests.map((guest) => (
               <button
                 className={`seating-guest ${selectedGuestId === guest.id ? "selected" : ""} ${guest.table ? "seated" : ""}`}
                 draggable
@@ -353,7 +366,7 @@ export function SeatingSection() {
                 <span>{guest.name}</span>
               </button>
             ))}
-            {!guests.length && <p className="empty-state-text">No guests have been added yet.</p>}
+            {ready && !guests.length && <p className="empty-state-text">No guests have been added yet.</p>}
           </div>
         </aside>
         <section className="seating-plan-panel panel">
@@ -363,19 +376,19 @@ export function SeatingSection() {
               <h2>Arrange your tables</h2>
             </div>
             <span className="text-sm text-yes-muted">
-              {items.length} tables · {seated}/{guests.length} seated
+              {ready ? `${items.length} tables · ${seated}/${guests.length} seated` : "—"}
             </span>
           </div>
           <div className="seating-plan" ref={planRef}>
             <div className="seating-grid-lines" />
-            {!items.length && (
+            {ready && !items.length && (
               <div className="seating-plan-empty">
                 <Plus size={20} />
                 <strong>Start with a table</strong>
                 <span>Add a table to begin your layout.</span>
               </div>
             )}
-            {items.map((table, tableIndex) => {
+            {ready && items.map((table, tableIndex) => {
               const position = getPosition(table, tableIndex);
               const assigned = tableGuests(table.name);
               const shape = table.shape === "head" ? "rectangle" : (table.shape ?? "round");
@@ -471,10 +484,10 @@ export function SeatingSection() {
             <p className="eyebrow">Table list</p>
             <h2>Every seat in one view</h2>
           </div>
-          <span className="text-sm text-yes-muted">{pagination.totalItems} tables</span>
+          <span className="text-sm text-yes-muted">{ready ? `${pagination.totalItems} tables` : "—"}</span>
         </div>
         <div className="seating-list-rows">
-          {items.map((table) => (
+          {ready && items.map((table) => (
             <div className="seating-list-row" key={table.id}>
               <div>
                 <strong>{table.name}</strong>
@@ -504,7 +517,7 @@ export function SeatingSection() {
         </div>
       </section>
       <EntityDialog
-        open={dialogOpen}
+        open={dialogOpen && ready}
         title={editing ? "Edit table" : "Add table"}
         fields={tableFields}
         initialValues={editing ?? { capacity: 10, label: "Mixed", shape: "round" }}

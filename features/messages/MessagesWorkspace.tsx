@@ -1,15 +1,16 @@
 "use client";
 // Purpose: implements features/messages/MessagesWorkspace.tsx for the Yes Planner web application.
 
-import { ImageIcon, Search, Send } from "lucide-react";
+import { LoaderCircle, MessageCircle, Send } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { apiRequest } from "@/lib/api/client";
 import type { PaginatedResult, Pagination as PaginationMetadata } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/date-time";
 import { getInitials } from "@/lib/initials";
+import { SearchField } from "@/components/forms/SearchField";
 import { CharacterCount } from "@/components/forms/CharacterCount";
 import { Pagination } from "@/components/ui/Pagination";
 
@@ -51,25 +52,39 @@ export function MessagesWorkspace() {
   const [body, setBody] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadedThreadId, setLoadedThreadId] = useState("");
+  const threadRequest = useRef(0);
 
   const loadThread = useCallback(async (conversation: Conversation, page = 1) => {
+    const requestId = ++threadRequest.current;
     const params = new URLSearchParams({
       participantUserId: conversation.participantUserId,
       weddingKey: conversation.weddingKey,
       page: String(page),
       pageSize: "50",
     });
-    const result = await apiRequest<PaginatedResult<Message>>(`/api/v1/messages?${params}`, {
-      cache: "no-store",
-    });
-    setMessages(result.items);
-    setMessagePagination(result.pagination);
-    setMessagePage(result.pagination.page);
+    try {
+      const result = await apiRequest<PaginatedResult<Message>>(`/api/v1/messages?${params}`, {
+        cache: "no-store",
+      });
+      if (requestId !== threadRequest.current) return;
+      setMessages(result.items);
+      setLoadedThreadId(conversation.id);
+      setMessagePagination(result.pagination);
+      setMessagePage(result.pagination.page);
+    } catch (cause) {
+      if (requestId === threadRequest.current) {
+        setLoadedThreadId("");
+        setLoadFailed(true);
+      }
+      throw cause;
+    }
   }, []);
 
   const load = useCallback(
     async (quiet = false) => {
-      if (!quiet) setLoading(true);
+      if (!quiet) { setLoading(true); setLoadFailed(false); }
       try {
         const params = new URLSearchParams({
           page: String(conversationPage),
@@ -84,8 +99,9 @@ export function MessagesWorkspace() {
         const target = result.items.find((item) => item.id === activeId) ?? result.items[0];
         setActiveId(target?.id ?? "");
         if (target) await loadThread(target, messagePage);
-        else setMessages([]);
+        else { setMessages([]); setLoadedThreadId(""); }
       } catch (error) {
+        if (!quiet) setLoadFailed(true);
         if (!quiet)
           toast.error(
             text(error instanceof Error ? error.message : "Messages could not be loaded."),
@@ -104,6 +120,7 @@ export function MessagesWorkspace() {
   }, [load]);
 
   const active = conversations.find((item) => item.id === activeId);
+  const threadReady = Boolean(active && !loading && !loadFailed && loadedThreadId === active.id);
   const filtered = useMemo(
     () =>
       conversations.filter((item) =>
@@ -114,6 +131,7 @@ export function MessagesWorkspace() {
 
   async function selectConversation(conversation: Conversation) {
     setActiveId(conversation.id);
+    setLoadedThreadId("");
     setMessagePage(1);
     try {
       await loadThread(conversation, 1);
@@ -134,7 +152,7 @@ export function MessagesWorkspace() {
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!active || !body.trim()) return;
+    if (!active || !threadReady || sending || !body.trim()) return;
     setSending(true);
     try {
       await apiRequest("/api/v1/messages", {
@@ -154,37 +172,24 @@ export function MessagesWorkspace() {
     }
   }
 
-  if (loading) return <div className="panel messages-loading">{text("Loading messages…")}</div>;
-  if (!conversations.length) {
-    return (
-      <div className="panel messages-empty">
-        <ImageIcon size={28} />
-        <h2>{text("No conversations yet")}</h2>
-        <p>{text("An accepted vendor request will open a private conversation here.")}</p>
-      </div>
-    );
-  }
-
   return (
     <section className="messages-panel">
       <aside>
-        <label className="table-search">
-          <Search size={15} />
-          <input
-            id="conversation-search"
-            name="conversationSearch"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={text("Search conversations")}
-          />
-          <button aria-label={text("Search")} className="table-search-button" type="button">
-            <Search aria-hidden="true" size={15} />
-          </button>
-        </label>
-        {filtered.map((conversation) => (
+        <SearchField
+          id="conversation-search"
+          name="conversationSearch"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search conversations"
+        />
+        {loading && <p className="p-3 text-yes-muted" role="status"><LoaderCircle aria-hidden="true" className="inline motion-safe:animate-spin" size={16} /> {text("Loading messages…")}</p>}
+        {loadFailed && <button className="button button-secondary" type="button" onClick={() => void load()}>{text("Try again")}</button>}
+        {!loading && !loadFailed && !conversations.length && <div className="empty-state messages-empty"><MessageCircle size={22} aria-hidden="true" /><h2>{text("No conversations yet")}</h2><p>{text("An accepted vendor request will open a private conversation here.")}</p></div>}
+        {!loadFailed && filtered.map((conversation) => (
           <button
             className={conversation.id === activeId ? "active" : ""}
             key={conversation.id}
+            disabled={loading}
             onClick={() => void selectConversation(conversation)}
             type="button"
           >
@@ -204,24 +209,21 @@ export function MessagesWorkspace() {
             )}
           </button>
         ))}
-        <Pagination
+        {!loading && !loadFailed && <Pagination
           page={conversationPagination.page}
           pageSize={conversationPagination.pageSize}
           total={conversationPagination.totalItems}
           onChange={setConversationPage}
-        />
+        />}
       </aside>
-      {active && (
-        <article>
+      <article>
           <header className="chat-header">
-            <span className="avatar">{getInitials(active.name)}</span>
-            <p>
-              <strong>{active.name}</strong>
-              <small>{text(active.service)}</small>
-            </p>
+            {active && !loadFailed ? <><span className="avatar">{getInitials(active.name)}</span><p><strong>{active.name}</strong><small>{text(active.service)}</small></p></> : <p className="text-yes-muted">{text("Messages")}</p>}
           </header>
           <div className="chat-body">
-            {messages.length ? (
+            {!threadReady ? (
+              <p className="messages-conversation-empty" role="status">{loading || (active && !loadFailed) ? text("Loading messages…") : loadFailed ? text("Check your connection and try again.") : text("No conversations yet")}</p>
+            ) : messages.length ? (
               messages.map((message) => (
                 <div
                   className={`message ${message.sentByMe ? "sent" : "received"}`}
@@ -234,11 +236,12 @@ export function MessagesWorkspace() {
             ) : (
               <p className="messages-conversation-empty">{text("Start the conversation.")}</p>
             )}
-            <Pagination
+            {threadReady && active && <Pagination
               page={messagePage}
               pageSize={messagePagination.pageSize}
               total={messagePagination.totalItems}
               onChange={(page) => {
+                setLoadedThreadId("");
                 setMessagePage(page);
                 void loadThread(active, page).catch((error: unknown) =>
                   toast.error(
@@ -246,13 +249,14 @@ export function MessagesWorkspace() {
                   ),
                 );
               }}
-            />
+            />}
           </div>
           <form className="message-compose" onSubmit={send}>
             <input
               aria-label={text("Message")}
               id="message-body"
               maxLength={2000}
+              disabled={!threadReady || sending}
               name="messageBody"
               onChange={(event) => setBody(event.target.value)}
               placeholder={text("Write a message…")}
@@ -260,7 +264,7 @@ export function MessagesWorkspace() {
             />
             <button
               className="send-button"
-              disabled={sending || !body.trim()}
+              disabled={!threadReady || sending || !body.trim()}
               type="submit"
               aria-label={text("Send message")}
             >
@@ -269,7 +273,6 @@ export function MessagesWorkspace() {
             <CharacterCount value={body} max={2000} />
           </form>
         </article>
-      )}
     </section>
   );
 }

@@ -40,11 +40,13 @@ export function WeddingNav({
   const { t, text } = useLanguage();
   const base = `/weddings/${weddingId}`;
   const activeLink = useRef<HTMLAnchorElement>(null);
+  const toolsMenu = useRef<HTMLDetailsElement>(null);
   // The browser may show a country-prefixed URL while the navigation links use internal paths.
   const navigationPathname = normalizeWeddingPath(pathname);
 
   useEffect(() => {
     activeLink.current?.scrollIntoView({ block: "nearest", inline: "center" });
+    if (toolsMenu.current) toolsMenu.current.open = false;
   }, [navigationPathname]);
 
   const visibleSections = sections.filter(([, slug]) => {
@@ -89,7 +91,7 @@ export function WeddingNav({
           );
         })}
       </nav>
-      <details className="wedding-tools-menu">
+      <details className="wedding-tools-menu" key={pathname} ref={toolsMenu}>
         <summary>
           <span>{text("All wedding tools")}</span>
           <strong>
@@ -106,6 +108,10 @@ export function WeddingNav({
                 aria-current={active ? "page" : undefined}
                 className={cn(active && "active")}
                 href={href}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  if (toolsMenu.current) toolsMenu.current.open = false;
+                }}
                 key={label}
               >
                 {labelFor(label)}

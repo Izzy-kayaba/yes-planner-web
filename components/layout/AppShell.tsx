@@ -41,6 +41,9 @@ import { formatDate } from "@/lib/date-time";
 import { platformAdminNavigation, visiblePlatformAdminNavigation } from "@/lib/admin-navigation";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { WorkspacePageBoundary } from "@/components/layout/WorkspacePageBoundary";
+import { AssistantAccessContext } from "@/components/providers/AssistantAccessContext";
+import { FloatingAssistant } from "@/features/assistant/FloatingAssistant";
+import type { SapphireAccessView } from "@/lib/assistant/access";
 
 type NavigationItem = {
   labelKey: TranslationKey;
@@ -139,11 +142,17 @@ export function AppShell({
   shellData,
   plannerEligible = false,
   platformPermissions = [],
+  assistantAccess = null,
+  assistantConfigured = false,
+  assistantVisible = true,
 }: {
   children: ReactNode;
   shellData?: DashboardData;
   plannerEligible?: boolean;
   platformPermissions?: readonly PlatformPermission[];
+  assistantAccess?: SapphireAccessView;
+  assistantConfigured?: boolean;
+  assistantVisible?: boolean;
 }) {
   const pathname = usePathname();
   const navigationPathname = normalizeNavigationPath(pathname);
@@ -350,9 +359,12 @@ export function AppShell({
           </div>
         </header>
         <main className="main-content">
-          <WorkspacePageBoundary>{children}</WorkspacePageBoundary>
+          <AssistantAccessContext.Provider value={{ access: assistantAccess, configured: assistantConfigured }}><WorkspacePageBoundary>{children}</WorkspacePageBoundary></AssistantAccessContext.Provider>
         </main>
       </div>
+      {assistantVisible && (role === "Couple" || role === "Vendor" || role === "Venue") ? (
+        <FloatingAssistant access={assistantAccess} configured={assistantConfigured} />
+      ) : null}
       <Modal
         description="Are you sure you want to log out?"
         onClose={() => setLogoutOpen(false)}

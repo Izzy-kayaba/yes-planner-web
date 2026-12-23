@@ -1,7 +1,7 @@
 "use client";
 // Purpose: implements features/admin/AdminUsersPanel.tsx for the Yes Planner web application.
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Pagination } from "@/components/ui/Pagination";
@@ -85,6 +85,8 @@ export function AdminUsersPanel({
   const [details, setDetails] = useState<UserAdministrationDetails | null>(null);
   const [settingUp, setSettingUp] = useState(false);
   const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState(false);
+  const detailRequest = useRef(0);
 
   async function loadPage(
     page: number,
@@ -114,9 +116,11 @@ export function AdminUsersPanel({
   }
 
   async function openEditor(user: AdminUser) {
+    const requestId = ++detailRequest.current;
     setEditing(user);
     setDetails(null);
     setDetailsLoading(true);
+    setDetailsError(false);
     try {
       const result = await apiRequest<UserAdministrationDetails>(
         `/api/v1/admin/users?userId=${user.id}`,
@@ -124,19 +128,20 @@ export function AdminUsersPanel({
           cache: "no-store",
         },
       );
-      setDetails(result);
+      if (requestId === detailRequest.current) setDetails(result);
     } catch (error) {
-      setEditing(null);
+      if (requestId !== detailRequest.current) return;
+      setDetailsError(true);
       toast.error(
         text(error instanceof Error ? error.message : "User details could not be loaded."),
       );
     } finally {
-      setDetailsLoading(false);
+      if (requestId === detailRequest.current) setDetailsLoading(false);
     }
   }
 
   async function saveUser(values: Record<string, string | boolean>) {
-    if (!editing) return;
+    if (!editing || detailsLoading || detailsError || details?.id !== editing.id) return;
     try {
       await apiRequest("/api/v1/admin/users", {
         method: "PATCH",
@@ -344,8 +349,10 @@ export function AdminUsersPanel({
       )}
       <UserManagementDialog
         open={editing !== null && !settingUp}
-        details={details}
+        details={details?.id === editing?.id ? details : null}
         loading={detailsLoading}
+        failed={detailsError}
+        onRetry={() => { if (editing) void openEditor(editing); }}
         onClose={() => setEditing(null)}
         onSave={saveUser}
         onSetUpBusiness={canSetUpBusiness ? () => setSettingUp(true) : undefined}
@@ -370,6 +377,8 @@ function UserManagementDialog({
   open,
   details,
   loading,
+  failed,
+  onRetry,
   onClose,
   onSave,
   onSetUpBusiness,
@@ -377,12 +386,15 @@ function UserManagementDialog({
   open: boolean;
   details: UserAdministrationDetails | null;
   loading: boolean;
+  failed: boolean;
+  onRetry: () => void;
   onClose: () => void;
   onSave: (values: Record<string, string | boolean>) => Promise<void>;
   onSetUpBusiness?: () => void;
 }) {
   const { text } = useLanguage();
   const [form, setForm] = useState<Record<string, string | boolean>>({});
+  const ready = Boolean(details && !loading && !failed);
 
   useEffect(() => {
     setForm({});
@@ -394,6 +406,7 @@ function UserManagementDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready) return;
     await onSave({
       name: String(form.name ?? current.name),
       firstName: String(form.firstName ?? current.firstName),
@@ -432,11 +445,10 @@ function UserManagementDialog({
       description="Review and update this account without exposing credentials."
       onClose={onClose}
     >
-      {loading ? (
-        <p className="text-sm text-yes-muted">{text("Loading user details…")}</p>
-      ) : (
-        <form className="grid gap-5" onSubmit={submit}>
-          <fieldset className="grid gap-3 rounded-xl border border-yes-line p-4">
+      <form className="grid gap-5" onSubmit={submit} aria-busy={loading}>
+          {loading && <p className="text-sm text-yes-muted" role="status">{text("Loading user details…")}</p>}
+          {failed && <div role="alert"><p>{text("User details could not be loaded.")}</p><Button type="button" variant="secondary" onClick={onRetry}>{text("Try again")}</Button></div>}
+          <fieldset disabled={!ready} className="grid gap-3 rounded-xl border border-yes-line p-4">
             <legend className="px-1 text-sm font-bold">{text("Profile")}</legend>
             <ReadOnlyField label="Email" value={current.email} />
             <EditableField
@@ -464,15 +476,16 @@ function UserManagementDialog({
             />
           </fieldset>
 
-          <fieldset className="grid gap-3 rounded-xl border border-yes-line p-4">
+          <fieldset disabled={!ready} className="grid gap-3 rounded-xl border border-yes-line p-4">
             <legend className="px-1 text-sm font-bold">{text("Account status")}</legend>
             <label className="grid gap-1.5 text-sm font-bold">
               {text("Status")}
               <select
                 className="h-11 px-3 text-sm"
-                value={String(form.status ?? current.status)}
+                value={ready ? String(form.status ?? current.status) : ""}
                 onChange={(event) => update("status", event.target.value)}
               >
+                {!ready && <option value="">—</option>}
                 <option value="Active">{text("Active")}</option>
                 <option value="Suspended">{text("Suspended")}</option>
               </select>
@@ -484,11 +497,11 @@ function UserManagementDialog({
             />
           </fieldset>
 
-          <fieldset className="grid gap-3 rounded-xl border border-yes-line p-4">
+          <fieldset disabled={!ready} className="grid gap-3 rounded-xl border border-yes-line p-4">
             <legend className="px-1 text-sm font-bold">{text("Authentication")}</legend>
             <div className="flex flex-wrap gap-2 text-sm">
               <strong>{text("Sign-in providers")}</strong>
-              {current.linkedProviders.length || current.hasPassword ? (
+              {!ready ? <span>—</span> : current.linkedProviders.length || current.hasPassword ? (
                 [
                   ...current.linkedProviders,
                   ...(current.hasPassword ? ["Email and password"] : []),
@@ -518,19 +531,20 @@ function UserManagementDialog({
               {text("Revoke all active sessions on save")}
             </label>
             <p className="text-xs text-yes-muted">
-              {text("Active sessions")}: {current.activeSessionCount}
+              {text("Active sessions")}: {ready ? current.activeSessionCount : "—"}
             </p>
           </fieldset>
 
-          <fieldset className="grid gap-3 rounded-xl border border-yes-line p-4">
+          <fieldset disabled={!ready} className="grid gap-3 rounded-xl border border-yes-line p-4">
             <legend className="px-1 text-sm font-bold">{text("Roles")}</legend>
             <label className="grid gap-1.5 text-sm font-bold">
               {text("Customer account type")}
               <select
                 className="h-11 px-3 text-sm"
-                value={String(form.accountType ?? current.accountType)}
+                value={ready ? String(form.accountType ?? current.accountType) : ""}
                 onChange={(event) => update("accountType", event.target.value)}
               >
+                {!ready && <option value="">—</option>}
                 {["Couple", "Vendor", "Venue", "Guest"].map((role) => (
                   <option key={role} value={role}>
                     {text(role)}
@@ -540,7 +554,7 @@ function UserManagementDialog({
             </label>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <strong>{text("Platform staff roles")}</strong>
-              {current.platformRoles.length ? (
+              {!ready ? <span>—</span> : current.platformRoles.length ? (
                 current.platformRoles.map((role) => (
                   <StatusPill key={role} tone="rose">
                     {role}
@@ -555,15 +569,15 @@ function UserManagementDialog({
             </p>
           </fieldset>
 
-          <fieldset className="grid gap-3 rounded-xl border border-yes-line p-4">
+          <fieldset disabled={!ready} className="grid gap-3 rounded-xl border border-yes-line p-4">
             <legend className="px-1 text-sm font-bold">{text("Ownership relationships")}</legend>
             <OwnershipList
               title="Weddings"
-              items={current.ownership.weddings.map(
+              items={!ready ? ["—"] : current.ownership.weddings.map(
                 (item) => `${item.name}${item.weddingDate ? ` · ${item.weddingDate}` : ""}`,
               )}
             />
-            {isBusinessAccount(current.accountType) && (
+            {ready && isBusinessAccount(current.accountType) && (
               <>
                 <OwnershipList
                   title="Businesses"
@@ -592,10 +606,9 @@ function UserManagementDialog({
             <Button type="button" variant="secondary" onClick={onClose}>
               {text("Cancel")}
             </Button>
-            <Button type="submit">{text("Save changes")}</Button>
+            <Button type="submit" disabled={!ready}>{text("Save changes")}</Button>
           </div>
         </form>
-      )}
     </Modal>
   );
 }

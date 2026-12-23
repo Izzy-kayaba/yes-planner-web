@@ -10,14 +10,19 @@ import { mongoDb } from "@/lib/mongodb";
 import { vendorPriceRanges } from "@/lib/estimate-ranges";
 
 export default async function VendorAccountPage() {
-  const session = await requirePageRole(["Vendor", "Venue"]);
+  const session = await requirePageRole(["Vendor", "Venue"], { allowUnpaidPlan: true });
   const [user, vendor] = await Promise.all([
     mongoDb.collection("user").findOne({ email: session.user.email }),
     mongoDb.collection("vendorProfiles").findOne({ ownerUserId: session.user.id }),
   ]);
   const initialValue: VendorOnboardingValue = {
+    firstName: String(user?.firstName ?? ""),
+    lastName: String(user?.lastName ?? ""),
+    phoneNumber: String(user?.phoneNumber ?? ""),
     businessName: String(vendor?.businessName ?? ""),
-    contactName: String(vendor?.contactName ?? user?.name ?? ""),
+    contactName: String(
+      vendor?.contactName ?? [user?.firstName, user?.lastName].filter(Boolean).join(" "),
+    ),
     bio: String(vendor?.bio ?? ""),
     services: Array.isArray(vendor?.services) ? vendor.services.map(String) : [],
     serviceArea: String(vendor?.serviceArea ?? ""),
