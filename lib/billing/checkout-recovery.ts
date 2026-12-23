@@ -32,3 +32,19 @@ export function recoveredCheckoutStatus(accountType: string, trialEndsAt: unknow
   return accountType !== "Couple" && trialEndsAt instanceof Date && trialEndsAt > now
     ? "trial" : "payment_required";
 }
+/** Test-only escape hatch: never infer live cancellation from missing payment evidence. */
+export function canReleaseAbandonedSandboxCheckout(input: {
+  mode: string;
+  deploymentEnvironment?: string;
+  paymentStatus: unknown;
+  providerTransactionId: unknown;
+  hasPaymentEvidence: boolean;
+  checkoutExpiresAt: unknown;
+}, now = new Date()) {
+  return input.mode === "sandbox" &&
+    input.deploymentEnvironment === "preview" &&
+    input.paymentStatus === "checkout-created" &&
+    !input.providerTransactionId && !input.hasPaymentEvidence &&
+    input.checkoutExpiresAt instanceof Date &&
+    now.getTime() - input.checkoutExpiresAt.getTime() >= 24 * 60 * 60 * 1000;
+}

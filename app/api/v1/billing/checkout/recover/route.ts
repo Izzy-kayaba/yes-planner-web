@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthorizedSession } from "@/lib/auth/session";
 import {
+  canReleaseAbandonedSandboxCheckout,
   confirmedTerminalCheckout,
   confirmedTerminalProviderResponse,
   expiredCheckout,
@@ -45,23 +46,31 @@ export async function POST(request: Request) {
   const payment = await mongoDb.collection("billingPayments").findOne({
     paymentId, userId, accountType, planId: expectedPlanId, provider: config.provider,
   });
-  if (!payment || typeof payment.providerTransactionId !== "string" || !payment.providerTransactionId ||
-      ["complete", "amount-mismatch"].includes(String(payment.status))) return unresolved();
+  if (!payment || ["complete", "amount-mismatch"].includes(String(payment.status))) return unresolved();
 
   const events = mongoDb.collection("billingEvents");
   // A successful notification, even one awaiting reconciliation, must never be discarded.
   if (await events.findOne({ paymentId, userId, provider: config.provider, paymentStatus: "COMPLETE" })) {
     return unresolved();
   }
-  const providerTransactionId = payment.providerTransactionId;
-  const terminalEvent = await events.findOne({
+  const providerTransactionId = typeof payment.providerTransactionId === "string" ? payment.providerTransactionId : "";
+  const anyEvent = await events.findOne({ paymentId, userId, provider: config.provider });
+  // Only isolated Vercel previews can release a day-old, unstarted sandbox attempt.
+  // This is a test reset, not evidence of provider cancellation, and never grants access.
+  const sandboxRelease = canReleaseAbandonedSandboxCheckout({
+    mode: config.mode, deploymentEnvironment: process.env.VERCEL_ENV,
+    paymentStatus: payment.status, providerTransactionId,
+    hasPaymentEvidence: Boolean(anyEvent), checkoutExpiresAt: subscription.checkoutExpiresAt,
+  });
+  if (!providerTransactionId && !sandboxRelease) return unresolved();
+  const terminalEvent = providerTransactionId ? await events.findOne({
     paymentId, userId, provider: config.provider, providerTransactionId,
     state: "applied", paymentStatus: { $in: ["FAILED", "CANCELLED"] },
-  });
+  }) : null;
   let confirmed = Boolean(terminalEvent && confirmedTerminalCheckout(payment.status));
 
   // A read-only provider check is possible only with PayFast's own transaction reference.
-  if (!confirmed && payFastModeAllowed(config.mode) && config.merchantId && config.passphrase) {
+  if (!confirmed && providerTransactionId && payFastModeAllowed(config.mode) && config.merchantId && config.passphrase) {
     try {
       const url = new URL("/process/query/" + encodeURIComponent(providerTransactionId), config.apiBaseUrl);
       if (config.mode === "sandbox") url.searchParams.set("testing", "true");
@@ -75,11 +84,14 @@ export async function POST(request: Request) {
       // No response or an unknown status cannot authorize a retry.
     }
   }
-  if (!confirmed) return unresolved();
+  if (!confirmed && !sandboxRelease) return unresolved();
 
   // Recheck for a completed notification and compare-and-set the exact pending attempt.
   // If any newer checkout or subscription has replaced it, leave that state untouched.
   if (await events.findOne({ paymentId, userId, provider: config.provider, paymentStatus: "COMPLETE" })) return unresolved();
+  if (sandboxRelease && (await events.findOne({ paymentId, userId, provider: config.provider }) ||
+      !await mongoDb.collection("billingPayments").findOne({ paymentId, userId, provider: config.provider, status: "checkout-created",
+        $or: [{ providerTransactionId: { $exists: false } }, { providerTransactionId: null }, { providerTransactionId: "" }] }))) return unresolved();
   const now = new Date();
   const result = await subscriptions.updateOne({
     _id: subscription._id,
@@ -90,9 +102,11 @@ export async function POST(request: Request) {
     $set: {
       status: recoveredCheckoutStatus(String(accountType), payment.trialEndsAt, now),
       updatedAt: now,
-      lastCheckoutRecovery: { paymentId, providerTransactionId, confirmedAt: now, source: terminalEvent ? "verified-notification" : "provider-query" },
+      lastCheckoutRecovery: { paymentId, providerTransactionId, ...(sandboxRelease
+        ? { releasedAt: now, source: "sandbox-preview-test-reset" }
+        : { confirmedAt: now, source: terminalEvent ? "verified-notification" : "provider-query" }) },
     },
     $unset: { checkoutPaymentId: "", checkoutExpiresAt: "" },
   });
-  return NextResponse.json({ status: result.modifiedCount === 1 ? "released" : "not_pending" });
+  return NextResponse.json({ status: result.modifiedCount === 1 ? (sandboxRelease ? "sandbox_released" : "released") : "not_pending" });
 }

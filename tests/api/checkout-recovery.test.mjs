@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { expiredCheckout, confirmedTerminalCheckout, confirmedTerminalProviderResponse, recoveredCheckoutStatus } from "../../lib/billing/checkout-recovery.ts";
+import { canReleaseAbandonedSandboxCheckout, expiredCheckout, confirmedTerminalCheckout, confirmedTerminalProviderResponse, recoveredCheckoutStatus } from "../../lib/billing/checkout-recovery.ts";
 
 const now = new Date("2026-12-23T11:00:00Z");
 const expired = new Date("2026-12-23T10:00:00Z");
@@ -39,4 +39,15 @@ test("release restores only remaining vendor trial or payment-required; no paid 
   assert.equal(recoveredCheckoutStatus("Vendor", future, now), "trial");
   assert.equal(recoveredCheckoutStatus("Venue", expired, now), "payment_required");
   assert.equal(recoveredCheckoutStatus("Couple", future, now), "payment_required");
+});
+test("only a day-old abandoned sandbox checkout in a preview with no evidence can be reset", () => {
+  const input = { mode: "sandbox", deploymentEnvironment: "preview", paymentStatus: "checkout-created",
+    providerTransactionId: undefined, hasPaymentEvidence: false, checkoutExpiresAt: new Date(now.getTime() - 86400000) };
+  assert.equal(canReleaseAbandonedSandboxCheckout(input, now), true);
+  for (const patch of [
+    { mode: "live" }, { deploymentEnvironment: "production" }, { deploymentEnvironment: undefined },
+    { paymentStatus: "complete" }, { paymentStatus: "amount-mismatch" },
+    { providerTransactionId: "provider-ref" }, { hasPaymentEvidence: true },
+    { checkoutExpiresAt: expired }, { checkoutExpiresAt: undefined },
+  ]) assert.equal(canReleaseAbandonedSandboxCheckout({ ...input, ...patch }, now), false);
 });

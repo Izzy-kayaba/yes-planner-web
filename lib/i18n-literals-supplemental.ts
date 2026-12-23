@@ -155,6 +155,13 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "Still unresolved? Contact support before retrying to avoid a duplicate payment.":
     "Le problème persiste ? Contactez l’assistance avant de réessayer afin d’éviter un double paiement.",
   "Checking payment status…": "Vérification du paiement…",
+  "Checkout expired": "Paiement expir\u00e9",
+  "Check payment and try again": "V\u00e9rifier le paiement et r\u00e9essayer",
+  "Your previous checkout expired. Check it before starting another payment.": "Votre paiement pr\u00e9c\u00e9dent a expir\u00e9. V\u00e9rifiez-le avant de recommencer.",
+  "Payment confirmed. Your subscription is active.": "Paiement confirm\u00e9. Votre abonnement est actif.",
+  "Previous checkout confirmed closed. Review the price and try again.": "La cl\u00f4ture du paiement pr\u00e9c\u00e9dent est confirm\u00e9e. V\u00e9rifiez le prix et r\u00e9essayez.",
+  "Abandoned sandbox checkout cleared for testing. Review the price and try again.": "Paiement de test abandonn\u00e9 r\u00e9initialis\u00e9. V\u00e9rifiez le prix et r\u00e9essayez.",
+  "We are still checking your previous payment. No new payment has been started. Try checking again shortly.": "Nous v\u00e9rifions toujours votre paiement pr\u00e9c\u00e9dent. Aucun nouveau paiement n'a \u00e9t\u00e9 lanc\u00e9. R\u00e9essayez dans quelques instants.",
   "Check payment status": "Vérifier le statut du paiement",
   "Why choose Yes Planner": "Pourquoi choisir Yes Planner",
   "Get discovered. Build lasting client relationships.":

@@ -111,7 +111,7 @@ export function BillingClient({
   const paymentGrace = summary?.subscriptionStatus === "payment_grace";
   const paymentNeedsAttention = paymentGrace || summary?.subscriptionStatus === "past_due";
   useEffect(() => {
-    if (!pending) return;
+    if (!pending || checkingPayment) return;
     const controller = new AbortController();
     let checking = false;
     async function refreshPendingPayment() {
@@ -137,10 +137,13 @@ export function BillingClient({
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refreshPendingPayment);
     };
-  }, [pending]);
+  }, [pending, checkingPayment]);
 
   async function recoverExpiredCheckout() {
+    if (checkingPayment) return;
     setCheckingPayment(true);
+    setLegalAccepted(false);
+    setError("");
     setRecoveryMessage("");
     try {
       const result = await apiRequest<{ status: string }>("/api/v1/billing/checkout/recover", {
@@ -148,11 +151,15 @@ export function BillingClient({
       });
       const latest = await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" });
       setSummary(latest);
-      setRecoveryMessage(result.status === "released"
-        ? "Previous checkout confirmed closed. You may start a new checkout."
-        : latest.checkoutPending
-          ? "PayFast has not confirmed that the previous checkout is closed. Please contact support using the checkout reference below."
-          : "");
+      setRecoveryMessage(latest.subscriptionStatus === "active"
+        ? "Payment confirmed. Your subscription is active."
+        : result.status === "sandbox_released"
+          ? "Abandoned sandbox checkout cleared for testing. Review the price and try again."
+          : result.status === "released"
+            ? "Previous checkout confirmed closed. Review the price and try again."
+            : latest.checkoutPending
+              ? "We are still checking your previous payment. No new payment has been started. Try checking again shortly."
+              : "");
     } catch {
       setRecoveryMessage("Could not reconcile the checkout. Your payment status has not been reset.");
     } finally {
@@ -301,7 +308,7 @@ export function BillingClient({
         : onTrial
           ? "Trial"
           : pending
-            ? pendingExpired ? "Checkout expired - confirmation required" : "Awaiting PayFast confirmation"
+            ? pendingExpired ? "Checkout expired" : "Awaiting PayFast confirmation"
             : cancelled
               ? "Cancelled"
               : summary?.subscriptionStatus === "payment_required"
@@ -441,43 +448,20 @@ export function BillingClient({
           ) : null}
           {recoveryMessage && <p role="status" className="text-yes-muted">{text(recoveryMessage)}</p>}
           {pending ? (
-            <div className="grid justify-items-start gap-2">
+            <div className="grid justify-items-start gap-3" aria-busy={checkingPayment}>
               <p className="text-yes-muted">
-                {text(
-                  onTrial
-                    ? "Your trial is still active. We haven't confirmed your subscription setup yet. Check payment status before trying again."
-                    : "Payment is not confirmed yet. If you paid, check again shortly.",
-                )}
+                {text(pendingExpired
+                  ? "Your previous checkout expired. Check it before starting another payment."
+                  : "Payment is not confirmed yet. If you paid, check again shortly.")}
               </p>
               <button
-                className="button button-secondary"
+                className="button button-primary w-fit"
                 disabled={checkingPayment}
-                onClick={() => void checkPaymentStatus()}
+                onClick={() => void recoverExpiredCheckout()}
                 type="button"
               >
-                {text(checkingPayment ? "Checking payment status…" : "Check payment status")}
+                {text(checkingPayment ? "Checking payment status." : "Check payment and try again")}
               </button>
-              {pendingExpired ? (
-                <div className="grid gap-2 rounded-xl border border-yes-line p-3">
-                  <p className="font-semibold">{text("Checkout expired - confirmation required")}</p>
-                  <p className="text-yes-muted">{text("We need to confirm the previous checkout was closed before allowing another payment.")}</p>
-                  {summary?.checkoutReference && (
-                    <p className="text-yes-muted">{text("Checkout reference:")} <code className="break-all">{summary.checkoutReference}</code></p>
-                  )}
-                  <button className="button button-secondary w-fit" type="button" disabled={checkingPayment} onClick={() => void recoverExpiredCheckout()}>
-                    {text(checkingPayment ? "Checking payment status." : "Resolve expired checkout")}
-                  </button>
-                  <p className="text-yes-muted">
-                  {text(
-                    "Still unresolved? Contact support before retrying to avoid a duplicate payment.",
-                  )}{" "}
-                  <Link className="underline underline-offset-4" href="/support">
-                    {text("Contact support")}
-                  </Link>
-                  .
-                  </p>
-                </div>
-              ) : null}
             </div>
           ) : null}
           {showCheckout ? (
