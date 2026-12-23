@@ -6,6 +6,9 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/Modal";
+import { FieldLabel } from "@/components/forms/FieldLabel";
+import { YesSelect } from "@/components/ui/YesSelect";
+import PhoneInput from "react-phone-number-input";
 import { apiRequest } from "@/lib/api/client";
 import { useAssistantAccess } from "@/components/providers/AssistantAccessContext";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -82,8 +85,9 @@ export function SmartImport({ module, disabled = false, onImported }: { module: 
       <button type="button" className="button button-secondary smart-import-trigger" disabled={blocked || !weddingId} aria-describedby={!accessReady ? accessHintId : undefined} onClick={() => { reset(); setOpen(true); }}>{accessReady ? <Sparkles size={15} aria-hidden="true" /> : <LockKeyhole size={15} aria-hidden="true" />}{text("Smart Import")}</button>
       {!accessReady && <span className="sr-only" id={accessHintId}>{text(lockedMessage)}</span>}
     </span>
-    <Modal open={open} onClose={close} title="Smart Import" description="Upload a file, review the extracted rows, then confirm what to add.">
-      <div className="grid gap-4" aria-busy={Boolean(busy)}>
+    <Modal open={open} onClose={close} title="Smart Import" description="Upload a file, review the extracted rows, then confirm what to add." managesBodyScroll>
+      <div className="entity-dialog-form" aria-busy={Boolean(busy)}>
+      <div className="entity-dialog-body grid gap-4">
         <p className="text-sm text-yes-muted">{text("Your selected file is sent to AI for extraction. Nothing is saved until you confirm the reviewed rows.")}</p>
         <input ref={fileInput} className="sr-only" tabIndex={-1} type="file" accept={SMART_IMPORT_ACCEPT} aria-label={text("Upload file")} disabled={Boolean(busy) || blocked} onChange={(event) => { choose(event.target.files?.[0] ?? null); event.currentTarget.value = ""; }} />
         <input ref={cameraInput} className="sr-only" tabIndex={-1} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label={text("Take photo")} disabled={Boolean(busy) || blocked} onChange={(event) => { choose(event.target.files?.[0] ?? null); event.currentTarget.value = ""; }} />
@@ -97,15 +101,44 @@ export function SmartImport({ module, disabled = false, onImported }: { module: 
         {module === "budget" && <p className="text-sm text-yes-muted">{text("Confirm both amounts and currency. Enter zero only when an amount is genuinely zero.")}</p>}
         {rows.map((row, index) => <fieldset className="grid gap-3 rounded-xl border border-yes-line p-3" key={index} disabled={Boolean(busy)}>
           <legend className="px-1 font-semibold">{text("Row")} {index + 1}</legend>
-          <div className="grid gap-3 sm:grid-cols-2">{smartImportFields[module].map((field) => <label className="grid gap-1 text-sm" key={field}>
-            <span>{text(field === "name" ? module === "guests" ? "Guest name" : module === "seating" ? "Table name" : "Budget item" : fieldLabels[field])}</span>
-            {field === "guests" ? <textarea value={row[field]} rows={3} onChange={(event) => edit(index, field, event.target.value)} /> : options[field] ? <select value={row[field]} onChange={(event) => edit(index, field, event.target.value)}><option value="">—</option>{row[field] && !options[field].includes(row[field]) && <option value={row[field]}>{row[field]}</option>}{options[field].filter((value) => module !== "guests" || value !== "Mixed").map((value) => <option key={value} value={value}>{text(value)}</option>)}</select> : <input value={row[field]} onChange={(event) => edit(index, field, event.target.value)} maxLength={150} />}
-          </label>)}</div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {smartImportFields[module].map((field) => {
+              const label = text(field === "name" ? module === "guests" ? "Guest name" : module === "seating" ? "Table name" : "Budget item" : fieldLabels[field]);
+              const required = field === "name" || module === "budget" || (module === "guests" && field !== "email");
+              const value = row[field] ?? "";
+              const disabled = Boolean(busy) || blocked;
+              const fieldOptions = options[field]?.filter((item) => module !== "guests" || item !== "Mixed") ?? [];
+              // Retain unrecognized extraction values so the reviewer can correct them explicitly.
+              if (options[field] && value && !fieldOptions.includes(value)) fieldOptions.unshift(value);
+              return (
+                <label className={"grid min-w-0 gap-1.5 text-sm font-bold" + (field === "guests" ? " sm:col-span-2" : "")} key={field}>
+                  <FieldLabel required={required}>{label}</FieldLabel>
+                  {field === "guests" ? (
+                    <textarea className="min-h-28 w-full p-3 text-sm font-normal" value={value} rows={3} disabled={disabled} onChange={(event) => edit(index, field, event.target.value)} />
+                  ) : options[field] ? (
+                    <YesSelect ariaLabel={label} value={value} disabled={disabled} required={required}
+                      placeholder={text("Select an option")} options={fieldOptions.map((item) => ({ value: item, label: text(item) }))}
+                      onChange={(next) => edit(index, field, next)} />
+                  ) : field === "phoneNumber" && (!value || /^\+\d+$/.test(value)) ? (
+                    <PhoneInput className="phone-input min-w-0 font-normal" aria-label={label} defaultCountry="ZA" international countryCallingCodeEditable={false}
+                      disabled={disabled} required={required} value={value || undefined} onChange={(next) => edit(index, field, next ?? "")} />
+                  ) : (
+                    <input className="h-11 w-full min-w-0 px-3 text-sm font-normal"
+                      value={value} disabled={disabled} required={required}
+                      type={field === "email" ? "email" : field === "phoneNumber" ? "tel" : "text"}
+                      inputMode={field === "committed" || field === "planned" ? "decimal" : field === "capacity" ? "numeric" : undefined}
+                      onChange={(event) => edit(index, field, event.target.value)} maxLength={150} />
+                  )}
+                </label>
+              );
+            })}
+          </div>
           <button type="button" className="button button-secondary w-fit" onClick={() => { setRows((current) => current.filter((_, i) => i !== index)); setReview(null); }}>{text("Remove row")}</button>
         </fieldset>)}
         {review && <div className="grid gap-2 text-sm" role="status">{review.errors.length ? <ul className="list-disc pl-5 text-red-700 dark:text-red-300">{review.errors.map((issue, index) => <li key={index}>{text(issue)}</li>)}</ul> : <p>{text("Ready to import")}: {review.inserts} {text("new records")}{module === "seating" ? ` · ${review.assignments} ${text("guest assignments")}` : ""}</p>}</div>}
         {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
-        <div className="flex flex-wrap gap-2 justify-end">
+        </div>
+        <div className="entity-dialog-footer mt-2 flex flex-wrap justify-end gap-2">
           <button className="button button-secondary" type="button" disabled={Boolean(busy)} onClick={close}>{text("Cancel")}</button>
           <button className="button button-secondary" type="button" disabled={!rows.length || Boolean(busy) || blocked} onClick={() => void validate()}>{text(busy === "review" ? "Checking rows…" : "Validate rows")}</button>
           <button className="button button-primary" type="button" disabled={!rows.length || !review || Boolean(review.errors.length) || !(review.inserts || review.assignments) || Boolean(busy) || blocked} onClick={() => void confirm()}>{text(busy === "confirm" ? "Importing…" : "Confirm import")}</button>
