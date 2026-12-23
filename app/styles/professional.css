@@ -54,19 +54,9 @@
 .marketplace-search > .yes-select {
   width: min(768px, 100%);
 }
-.marketplace-search label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-left: 10px;
-  color: var(--muted);
-}
-.marketplace-search input {
+.marketplace-search > .table-search {
   width: 100%;
-  height: 44px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  min-width: 0;
 }
 .category-scroll {
   width: 100%;
@@ -628,7 +618,7 @@
   width: min(100%, 420px);
   min-height: 48px;
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) 38px;
+  grid-template-columns: minmax(0, 1fr) 38px;
   align-items: center;
   gap: 9px;
   margin: 0;
@@ -645,9 +635,6 @@
   border-color: var(--wine);
   background: color-mix(in srgb, var(--wine) 4%, var(--surface));
   box-shadow: none;
-}
-.admin-search-icon {
-  color: var(--muted);
 }
 .admin-search input {
   width: 100%;

@@ -2,12 +2,13 @@
 // Purpose: implements features/marketplace/LiveMarketplace.tsx for the Yes Planner web application.
 
 import { formatMoneyNumber, type SupportedCurrency } from "@/lib/currency";
-import { BadgeCheck, Search } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { SearchField } from "@/components/forms/SearchField";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getInitials } from "@/lib/initials";
 import { YesSelect } from "@/components/ui/YesSelect";
@@ -82,16 +83,13 @@ export function LiveMarketplace({ vendors }: { vendors: MarketplaceVendor[] }) {
         )}
       />
       <section className="marketplace-search">
-        <label>
-          <Search size={16} />
-          <input
-            id="marketplace-search"
-            name="marketplaceSearch"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={text("Search vendors")}
-            value={query}
-          />
-        </label>
+        <SearchField
+          id="marketplace-search"
+          name="marketplaceSearch"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search vendors"
+        />
         <YesSelect
           ariaLabel={text("Price range")}
           id="marketplace-price-range"

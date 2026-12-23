@@ -1125,3 +1125,49 @@
     transition: none;
   }
 }
+
+.auth-login-brand {
+  display: none;
+}
+@media (max-width: 914px) {
+  .auth-login-brand {
+    position: absolute;
+    top: 22px;
+    left: 30px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    z-index: 3;
+  }
+}
+
+@media (max-width: 914px) {
+  .auth-panel:has(.auth-register-brand) {
+    padding-top: 92px;
+  }
+}
+
+.auth-panel .required-mark {
+  font-size: 10px;
+}
+
+/* Dedicated email confirmation page, sharing the auth layout and brand. */
+.auth-card.auth-confirmation { min-width: 0; }
+.auth-confirmation .confirmation-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: var(--blush);
+  color: var(--wine);
+  margin-bottom: 20px;
+}
+.auth-card.auth-confirmation h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.12;
+}
+.auth-confirmation .auth-form { grid-template-columns: minmax(0, 1fr); }
+.auth-confirmation .confirmation-feedback { display: block; overflow-wrap: anywhere; }
+.auth-confirmation .confirmation-return { text-align: center; color: var(--muted); font-size: 14px; }
+.auth-confirmation .confirmation-return a { color: var(--wine); font-weight: 700; }

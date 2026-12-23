@@ -27,6 +27,7 @@ type BillingSummary = {
   subscriptionStatus?: string;
   checkoutPending?: boolean;
   checkoutExpiresAt?: string | null;
+  checkoutReference?: string | null;
   coupleAiAvailable?: boolean;
   planName?: string;
   subscriptionCurrency?: string;
@@ -64,6 +65,7 @@ export function BillingClient({
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
+  const [recoveryMessage, setRecoveryMessage] = useState("");
   const [billingCountryCode, setBillingCountryCode] = useState("");
   const [editingBillingCountry, setEditingBillingCountry] = useState(false);
   const [loadingQuote, setLoadingQuote] = useState(false);
@@ -132,6 +134,27 @@ export function BillingClient({
       document.removeEventListener("visibilitychange", refreshPendingPayment);
     };
   }, [pending]);
+
+  async function recoverExpiredCheckout() {
+    setCheckingPayment(true);
+    setRecoveryMessage("");
+    try {
+      const result = await apiRequest<{ status: string }>("/api/v1/billing/checkout/recover", {
+        method: "POST",
+      });
+      const latest = await apiRequest<BillingSummary>("/api/v1/billing/checkout", { cache: "no-store" });
+      setSummary(latest);
+      setRecoveryMessage(result.status === "released"
+        ? "Previous checkout confirmed closed. You may start a new checkout."
+        : latest.checkoutPending
+          ? "PayFast has not confirmed that the previous checkout is closed. Please contact support using the checkout reference below."
+          : "");
+    } catch {
+      setRecoveryMessage("Could not reconcile the checkout. Your payment status has not been reset.");
+    } finally {
+      setCheckingPayment(false);
+    }
+  }
 
   async function checkPaymentStatus() {
     setCheckingPayment(true);
@@ -302,7 +325,7 @@ export function BillingClient({
         : onTrial
           ? "Trial"
           : pending
-            ? "Awaiting PayFast confirmation"
+            ? pendingExpired ? "Checkout expired - confirmation required" : "Awaiting PayFast confirmation"
             : cancelled
               ? "Cancelled"
               : summary?.subscriptionStatus === "payment_required"
@@ -441,6 +464,7 @@ export function BillingClient({
               .
             </p>
           ) : null}
+          {recoveryMessage && <p role="status" className="text-yes-muted">{text(recoveryMessage)}</p>}
           {pending ? (
             <div className="grid justify-items-start gap-2">
               <p className="text-yes-muted">
@@ -459,7 +483,16 @@ export function BillingClient({
                 {text(checkingPayment ? "Checking payment status…" : "Check payment status")}
               </button>
               {pendingExpired ? (
-                <p className="text-yes-muted">
+                <div className="grid gap-2 rounded-xl border border-yes-line p-3">
+                  <p className="font-semibold">{text("Checkout expired - confirmation required")}</p>
+                  <p className="text-yes-muted">{text("We need to confirm the previous checkout was closed before allowing another payment.")}</p>
+                  {summary?.checkoutReference && (
+                    <p className="text-yes-muted">{text("Checkout reference:")} <code className="break-all">{summary.checkoutReference}</code></p>
+                  )}
+                  <button className="button button-secondary w-fit" type="button" disabled={checkingPayment} onClick={() => void recoverExpiredCheckout()}>
+                    {text(checkingPayment ? "Checking payment status." : "Resolve expired checkout")}
+                  </button>
+                  <p className="text-yes-muted">
                   {text(
                     "Still unresolved? Contact support before retrying to avoid a duplicate payment.",
                   )}{" "}
@@ -467,7 +500,8 @@ export function BillingClient({
                     {text("Contact support")}
                   </Link>
                   .
-                </p>
+                  </p>
+                </div>
               ) : null}
             </div>
           ) : null}

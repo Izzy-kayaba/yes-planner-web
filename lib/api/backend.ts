@@ -102,7 +102,11 @@ const httpBackend: BackendAdapter = {
   async login(input) {
     const result = await authClient.signIn.email(input);
     // Better Auth reports expected sign-in failures in `error`, not as thrown exceptions.
-    if (result.error) throw new Error(result.error.message ?? "Authentication failed.");
+    if (result.error) {
+      // Preserve the semantic verification failure even if the provider changes its message.
+      if (result.error.code === "EMAIL_NOT_VERIFIED") throw new Error("EMAIL_NOT_VERIFIED");
+      throw new Error(result.error.message ?? "Authentication failed.");
+    }
     return { userId: result.data?.user.id };
   },
   async register(input) {

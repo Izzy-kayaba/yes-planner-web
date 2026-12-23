@@ -204,6 +204,13 @@
   .hero-visual {
     min-height: 520px;
   }
+  /* Keep the floating cards inside the homepage content gutters on stacked layouts. */
+  .floating-budget {
+    left: 0;
+  }
+  .floating-guests {
+    right: 0;
+  }
   .feature-grid {
     grid-template-columns: 1fr;
   }
@@ -399,7 +406,7 @@
     min-width: 0;
     padding-inline: 8px;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: 14px;
   }
   .hero {
     padding-block: 35px 60px;
@@ -412,6 +419,10 @@
   }
   .hero-actions {
     flex-direction: column;
+    align-items: center;
+  }
+  .hero-actions > .button {
+    width: min(100%, 397px);
   }
   .hero-visual {
     min-height: 420px;
@@ -683,16 +694,6 @@
     grid-template-columns: 1fr;
     gap: 8px;
     padding: 8px;
-  }
-  .marketplace-search label {
-    min-width: 0;
-    padding-inline: 7px;
-  }
-  .marketplace-search label > svg {
-    flex: 0 0 auto;
-  }
-  .marketplace-search input {
-    min-width: 0;
   }
   .marketplace-search .button {
     width: 100%;
@@ -981,5 +982,25 @@
 
   .overview-quick-links {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 915px) {
+  .feature-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .feature-grid > .feature-card {
+    grid-column: span 2;
+  }
+  .feature-grid > .feature-card:last-child:nth-child(odd) {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (min-width: 381px) and (max-width: 768px) {
+  .landing-nav > .landing-actions .button {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: clamp(8px, 2vw, 16px);
   }
 }

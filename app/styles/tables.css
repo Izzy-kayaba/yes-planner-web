@@ -1,4 +1,11 @@
-/* Shared wedding table frame. Consumers define at least five grid tracks. */
+/* Shared table typography; each table retains its own column layout. */
+:root {
+  --table-heading-size: 12px;
+  --table-heading-tracking: 0.06em;
+  --table-heading-weight: 800;
+}
+
+/* Shared wedding table frame. Consumers define their own grid tracks. */
 .workspace-table-scroll {
   --workspace-table-min-width: 790px;
 
@@ -27,9 +34,9 @@
   min-height: 42px;
   background: var(--surface-soft);
   color: var(--muted);
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: 0.1em;
+  font-size: var(--table-heading-size);
+  font-weight: var(--table-heading-weight);
+  letter-spacing: var(--table-heading-tracking);
   text-transform: uppercase;
 }
 

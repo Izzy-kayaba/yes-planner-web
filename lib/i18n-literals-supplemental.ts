@@ -141,6 +141,17 @@ export const frenchSupplementalLiterals: Record<string, string> = {
     "Le paiement n’est pas encore confirmé. Si vous avez payé, vérifiez à nouveau dans quelques instants.",
   "Your trial is still active. We haven't confirmed your subscription setup yet. Check payment status before trying again.":
     "Votre période d'essai est toujours active. Nous n'avons pas encore confirmé la mise en place de votre abonnement. Vérifiez le statut du paiement avant de réessayer.",
+  "Checkout expired - confirmation required": "Paiement expiré - confirmation requise",
+  "Checkout reference:": "Référence du paiement :",
+  "Resolve expired checkout": "Résoudre le paiement expiré",
+  "We need to confirm the previous checkout was closed before allowing another payment.":
+    "Nous devons confirmer que le paiement précédent est clôturé avant de permettre un autre paiement.",
+  "Previous checkout confirmed closed. You may start a new checkout.":
+    "La clôture du paiement précédent est confirmée. Vous pouvez recommencer.",
+  "PayFast has not confirmed that the previous checkout is closed. Please contact support using the checkout reference below.":
+    "PayFast n'a pas confirmé la clôture du paiement précédent. Contactez l'assistance avec la référence ci-dessous.",
+  "Could not reconcile the checkout. Your payment status has not been reset.":
+    "Impossible de rapprocher le paiement. Son statut n'a pas été réinitialisé.",
   "Still unresolved? Contact support before retrying to avoid a duplicate payment.":
     "Le problème persiste ? Contactez l’assistance avant de réessayer afin d’éviter un double paiement.",
   "Checking payment status…": "Vérification du paiement…",
@@ -1195,6 +1206,8 @@ export const frenchSupplementalLiterals: Record<string, string> = {
   "We sent a verification link to": "Nous avons envoyé un lien de vérification à",
   "Verify this address before signing in. The link returns you to your account setup.":
     "Vérifiez cette adresse avant de vous connecter. Le lien vous ramènera à la configuration de votre compte.",
+  "Check your inbox and spam folder for the verification link. Open it, then return here to sign in.":
+    "Consultez votre boîte de réception et vos courriers indésirables pour trouver le lien de vérification. Ouvrez-le, puis revenez ici pour vous connecter.",
   "Already verified?": "Déjà vérifié ?",
   "Verify your email address before signing in. Enter your email below to request another verification link.":
     "Vérifiez votre adresse e-mail avant de vous connecter. Saisissez votre adresse ci-dessous pour demander un nouveau lien.",

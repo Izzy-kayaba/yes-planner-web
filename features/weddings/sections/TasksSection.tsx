@@ -97,11 +97,11 @@ export function TasksSection() {
           ])}
         >
           <div className="table-head task-table-head workspace-table-head">
-            <span>{text("Done")}</span>
             <span className="task-column-heading">{text("Task")}</span>
+            <span>{text("Status")}</span>
             <span>{text("Priority")}</span>
             <span>{text("Due date")}</span>
-            <span>{text("Actions")}</span>
+            <span className="sr-only">{text("Actions")}</span>
           </div>
           {shown.map((task) => (
             <div
@@ -116,6 +116,12 @@ export function TasksSection() {
               ])}
               key={task.id}
             >
+              <span className="task-copy">
+                <strong>{text(task.title)}</strong>
+                <small>
+                  {text(task.category)}
+                </small>
+              </span>
               <button
                 className="check-box"
                 aria-label={`${text("Mark")} ${text(task.title)} ${text(task.complete ? "open" : "complete")}`}
@@ -123,13 +129,6 @@ export function TasksSection() {
               >
                 {task.complete ? "✓" : ""}
               </button>
-              <span className="task-copy">
-                <strong>{text(task.title)}</strong>
-                <small>
-                  {text(task.category)}
-                  {task.assignee ? ` · ${text("Assigned to")} ${task.assignee}` : ""}
-                </small>
-              </span>
               <StatusPill
                 tone={
                   task.priority === "High"

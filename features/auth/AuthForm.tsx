@@ -143,9 +143,22 @@ export function AuthForm({
       toast.error(text("An account already exists with this email. Sign in instead."));
     }
     if (initialNotice === "verify-email") {
-      setResendMessage(text("You can sign in, but verify your email to unlock your workspace. Enter your email below to request another verification link."));
+      window.location.replace(getRegionalPath("/confirm-email"));
     }
   }, [initialNotice, text]);
+
+  useEffect(() => {
+    if (isRegister) return;
+    try {
+      const email = sessionStorage.getItem("yes-verification-email");
+      if (email) {
+        setValue("email", email);
+        sessionStorage.removeItem("yes-verification-email");
+      }
+    } catch {
+      // Signing in remains possible when storage is unavailable.
+    }
+  }, [isRegister, setValue]);
 
   async function submit(values: AuthValues) {
     // Zod remains the single definition of valid input while React Hook Form handles field state.
@@ -192,8 +205,14 @@ export function AuthForm({
       window.location.replace(getPostAuthPath(authenticatedRole));
     } catch (error) {
       const message = error instanceof Error ? error.message : "Authentication failed.";
-      if (!isRegister && /verify|verification|email_not_verified/i.test(message)) {
-        await requestVerification(watch("email").trim());
+      // Move verification to its own page without storing a password.
+      if (!isRegister && /email[_ ]not[_ ]verified|verify your email/i.test(message)) {
+        try {
+          sessionStorage.setItem("yes-verification-email", values.email.trim());
+        } catch {
+          // The confirmation page still accepts an email without storage.
+        }
+        window.location.assign(getRegionalPath("/confirm-email"));
       } else {
         toast.error(text(message));
       }
@@ -201,8 +220,8 @@ export function AuthForm({
   }
 
   async function requestVerification(email: string) {
-    if (!email) {
-      setError("email", { type: "validate", message: "Enter your email address first." });
+    if (!loginSchema.shape.email.safeParse(email).success) {
+      setError("email", { type: "validate", message: "Enter a valid email address." });
       setResendMessage(text("Enter your email address to request a verification link."));
       return;
     }
@@ -212,7 +231,9 @@ export function AuthForm({
       const result = await authClient.sendVerificationEmail({ email, callbackURL: "/api/v1/auth/complete" });
       setResendMessage(result.error
         ? text("We could not send a verification link just now. Please try again.")
-        : text("Verification email sent! Please check your inbox and follow the link to activate your account."));
+        : text(isRegister
+          ? "Verification email sent! Please check your inbox and follow the link to activate your account."
+          : "If this account needs verification, a new link has been sent."));
     } catch {
       setResendMessage(text("We could not send a verification link just now. Please try again."));
     } finally {
@@ -264,16 +285,6 @@ export function AuthForm({
 
   return (
     <form className="auth-form" onSubmit={handleSubmit(submit)} noValidate>
-      {resendMessage ? (
-        <div className="alert alert-info" role="status">
-          <p>{resendMessage}</p>
-          {!isRegister ? (
-            <Button disabled={resendBusy} onClick={() => void resendVerification()} type="button">
-              {text(resendBusy ? "Sending…" : "Resend verification email")}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
       {isRegister && (
         <fieldset className="grid gap-2 border-0 p-0">
           <legend>

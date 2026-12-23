@@ -631,6 +631,9 @@
   gap: 12px;
   margin-bottom: 36px;
 }
+.hero-actions > .button {
+  max-width: min(100%, 397px);
+}
 .play {
   width: 25px;
   height: 25px;

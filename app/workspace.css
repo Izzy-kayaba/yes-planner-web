@@ -902,11 +902,11 @@
 }
 .task-table-head {
   min-width: 0;
-  grid-template-columns: 40px minmax(220px, 1.5fr) minmax(100px, 0.75fr) minmax(110px, 0.8fr) 120px;
+  grid-template-columns: minmax(220px, 1fr) minmax(90px, 0.6fr) minmax(100px, 0.7fr) minmax(130px, 0.8fr) 104px;
   padding-inline: 20px;
 }
 .task-list .task-row {
-  grid-template-columns: 40px minmax(220px, 1.5fr) minmax(100px, 0.75fr) minmax(110px, 0.8fr) 120px;
+  grid-template-columns: minmax(220px, 1fr) minmax(90px, 0.6fr) minmax(100px, 0.7fr) minmax(130px, 0.8fr) 104px;
   padding-inline: 20px;
 }
 .task-table-head span:not(:first-child) {
@@ -915,10 +915,11 @@
 .task-table-head > span:first-child {
   text-align: center;
 }
-.task-table-head .task-column-heading {
-  grid-column: 2;
+.task-list .task-table-head > .task-column-heading {
+  grid-column: 1;
   text-align: left;
 }
+.task-list .task-row > .check-box,
 .task-row > .status-pill,
 .task-row > .task-due {
   justify-self: center;

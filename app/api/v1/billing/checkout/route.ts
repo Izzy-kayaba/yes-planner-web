@@ -122,6 +122,7 @@ export async function GET(request: Request) {
 
       subscriptionStatus: activeCouplePlan ? "active" : inPaymentGrace ? "payment_grace" : activeNeedsReconciliation ? "past_due" : pending ? "checkout_pending" : cancelled ? "cancelled" : "not_subscribed",
       checkoutPending: pending,
+      checkoutReference: pending && typeof couplePlan?.checkoutPaymentId === "string" ? couplePlan.checkoutPaymentId : null,
       checkoutExpiresAt: pending && couplePlan?.checkoutExpiresAt instanceof Date
         ? couplePlan.checkoutExpiresAt.toISOString()
         : null,
@@ -167,6 +168,7 @@ export async function GET(request: Request) {
     trialDaysRemaining: Math.max(0, Math.ceil((trialEndsAt.getTime() - Date.now()) / DAY_MS)),
     subscriptionStatus,
     checkoutPending,
+    checkoutReference: checkoutPending && typeof subscription?.checkoutPaymentId === "string" ? subscription.checkoutPaymentId : null,
     checkoutExpiresAt: checkoutPending && subscription?.checkoutExpiresAt instanceof Date
       ? subscription.checkoutExpiresAt.toISOString()
       : null,

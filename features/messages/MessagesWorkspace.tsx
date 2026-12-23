@@ -1,7 +1,7 @@
 "use client";
 // Purpose: implements features/messages/MessagesWorkspace.tsx for the Yes Planner web application.
 
-import { LoaderCircle, MessageCircle, Search, Send } from "lucide-react";
+import { LoaderCircle, MessageCircle, Send } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { apiRequest } from "@/lib/api/client";
 import type { PaginatedResult, Pagination as PaginationMetadata } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/date-time";
 import { getInitials } from "@/lib/initials";
+import { SearchField } from "@/components/forms/SearchField";
 import { CharacterCount } from "@/components/forms/CharacterCount";
 import { Pagination } from "@/components/ui/Pagination";
 
@@ -175,19 +176,13 @@ export function MessagesWorkspace() {
   return (
     <section className="messages-panel">
       <aside>
-        <label className="table-search">
-          <Search size={15} />
-          <input
-            id="conversation-search"
-            name="conversationSearch"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={text("Search conversations")}
-          />
-          <button aria-label={text("Search")} className="table-search-button" type="button">
-            <Search aria-hidden="true" size={15} />
-          </button>
-        </label>
+        <SearchField
+          id="conversation-search"
+          name="conversationSearch"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search conversations"
+        />
         {filtered.map((conversation) => (
           <button
             className={conversation.id === activeId ? "active" : ""}
