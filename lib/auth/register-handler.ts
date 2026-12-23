@@ -1,9 +1,15 @@
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { z } from "zod";
 
+// Vendor signup has no personal-name fields; blank optional values must not fail validation.
+const optionalPersonalName = z.preprocess(
+  (value) => typeof value === "string" && !value.trim() ? undefined : value,
+  z.string().trim().min(2).max(80).optional(),
+);
+
 const registrationSchema = z.object({
-  firstName: z.string().trim().min(2).max(80).optional(),
-  lastName: z.string().trim().min(2).max(80).optional(),
+  firstName: optionalPersonalName,
+  lastName: optionalPersonalName,
   email: z.string().trim().email().max(254),
   phoneNumber: z.string().trim(),
   password: z.string().min(8).max(128),

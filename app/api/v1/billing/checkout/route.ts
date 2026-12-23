@@ -8,7 +8,6 @@ import {
   getUsdZarQuote,
   monthlyPlanFor,
   payFastConfig,
-  payFastSignature,
   payFastOrderedSignature,
   payFastModeAllowed,
   subscriptionTaxForCountry,
@@ -365,9 +364,8 @@ export async function POST(request: Request) {
     frequency: "3",
     cycles: "0",
   };
-  fields.signature = accountType === "Couple"
-    ? payFastOrderedSignature(fields, config.passphrase)
-    : payFastSignature(fields, config.passphrase);
+  // All hosted checkout forms must sign in the submitted field order, including Vendor and Venue trials.
+  fields.signature = payFastOrderedSignature(fields, config.passphrase);
 
   try {
     await mongoDb.collection("billingPayments").insertOne({

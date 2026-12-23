@@ -180,9 +180,10 @@ export function AuthForm({
           accountType: registration.accountType,
           email: registration.email,
           password: registration.password,
-          firstName: registration.firstName,
-          lastName: registration.lastName,
-          ...(registration.accountType === "Vendor" ? { publicBusinessName: registration.publicBusinessName } : {}),
+          // Vendor signup only requests the public business name; personal names are collected during onboarding.
+          ...(registration.accountType === "Vendor"
+            ? { publicBusinessName: registration.publicBusinessName }
+            : { firstName: registration.firstName, lastName: registration.lastName }),
           phoneNumber: parsePhoneNumber(registration.phoneNumber).number,
         });
         // The server returns success only after Better Auth awaited the verification email send.

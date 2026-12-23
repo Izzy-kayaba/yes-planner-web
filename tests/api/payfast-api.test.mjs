@@ -8,6 +8,7 @@ const {
   getUsdZarQuote,
   monthlyPlanFor,
   payFastApiHeaders,
+  payFastOrderedSignature,
   payFastConfig,
   payFastModeAllowed,
   subscriptionTaxForCountry,
@@ -215,4 +216,13 @@ test("PayFast form actions are limited to the selected deployment mode", () => {
   assert.equal(payFastFormActionForEnv("production", "main", "sandbox"), "");
   assert.equal(payFastFormActionForEnv("production", "main", "live"), " https://www.payfast.co.za");
   assert.equal(payFastFormActionForEnv("production", "staging", "live"), " https://www.payfast.co.za");
+});
+
+
+test("hosted Vendor and Venue trial checkout uses posted field order and preserves zero initial amount", () => {
+  for (const accountType of ["Vendor", "Venue"]) {
+    const fields = { merchant_id: "10000100", merchant_key: "sandbox-test", amount: "0.00", item_name: `Yes Planner ${accountType} monthly plan`, subscription_type: "1", billing_date: "2027-01-22", recurring_amount: "306.84", frequency: "3", cycles: "0" };
+    const expected = `merchant_id=10000100&merchant_key=sandbox-test&amount=0.00&item_name=Yes+Planner+${accountType}+monthly+plan&subscription_type=1&billing_date=2027-01-22&recurring_amount=306.84&frequency=3&cycles=0&passphrase=Test+%21`;
+    assert.equal(payFastOrderedSignature(fields, "Test !"), createHash("md5").update(expected).digest("hex"));
+  }
 });
